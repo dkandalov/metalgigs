@@ -6,7 +6,8 @@ Accepted. Recorded 2026-08-25, describing `GigCorrection.kt` and the url each so
 Gigantic's ticket over any other. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-22: a
 source can read a page served with a 200 as the venue saying not found. Amended 2026-11-22: a night a venue lists
 twice under one title is paired while both urls are still listed. Amended 2026-11-28: so is one listed twice under
-a rewritten title, where its picture was uploaded again.
+a rewritten title, where its picture was uploaded again. Amended 2026-11-28: a deleted page nothing
+stands in for is recorded as withdrawn.
 
 ## Context
 
@@ -51,8 +52,8 @@ real moves. Retsu at Helgi's gained two supports and scored 0.2; Cart and Horses
 with its poster replaced; both old urls were answering with a redirect nobody asked for, and both nights stood
 on the page as two gigs. Similarity survives where a candidate still has to be guessed, inside the `Gone` branch.
 
-What that costs is a request per gig a venue has stopped listing, repeated every run for the ones it cannot
-pair, since a run that pairs nothing records nothing. Read against what a run already spends: on 2026-09-17 the
+What that costs is a request per gig a venue has stopped listing, repeated every run for the ones it neither
+pairs nor withdraws, since a run that does neither records nothing. Read against what a run already spends: on 2026-09-17 the
 log held 1288 future gigs at the 20 of 36 venues whose sources fetch a page per gig for its description, so the
 ask is a rounding error against traffic the run makes anyway.
 
@@ -86,6 +87,26 @@ is present rather than the event's markup where it is absent, so a theme that re
 at `Live`, as it was, rather than reading every gig Windmill stops listing as deleted. On 2026-11-22 four
 nights stood in the log twice this way, one of them on the page - Hyperdense, Rampressure, Doubt Point, moved
 when Neuro Placid joined the bill - scoring 0.50, 0.50, 0.63 and 0.67 against the gig that replaced each.
+
+### Withdrawing a gig its venue deleted
+
+A `Gone` answer with no look-alike that night used to say nothing, and the gig stayed current - asked about
+again every run, and printed on the page as a link to a 404 until its night had passed. The Black Heart
+deleted KID BOOKIE's 29 November page some time after 2026-09-18, the last run to see it listed, and listed
+nothing else that night; it was on the page ten weeks later.
+
+So the venue deleting a page with nothing standing in for it is recorded as `GigWithdrawn`, and
+`currentGigs` leaves the gig out from then on (ADR 1). A deleted page is the venue's own statement,
+as a redirect is, and is taken from the same request, which is now asked once rather than every run.
+Whether the gig was cancelled or moved somewhere this source cannot see makes no difference to the page:
+neither is a gig at that url.
+
+Only `Gone` withdraws. A page still served is the venue not saying the gig is off, and a redirect to
+something it does not list as a gig - its "what's on" page, next year's festival - points away from the gig
+rather than deleting it; both are left as they were, current and asked about again. A venue whose listing
+failed or was withheld asks nothing, so a broken listing withdraws nothing either. What this gives up is a
+gig a venue's site answers a 404 for by mistake on one run: it is off the page until the venue lists it
+again, when it is observed afresh and is current once more.
 
 ### Pairing a night its venue lists twice
 
@@ -138,7 +159,7 @@ its Saturday ticket - which looks exactly like a sitting.
 ## Consequences
 
 A venue that renames a gig past recognition is paired now, and one that moves it to another night is too if it
-redirects. What is still out of reach is a venue that neither redirects nor deletes, and whose page for a
+redirects; one that deletes it is withdrawn. What is still out of reach is a venue that neither redirects nor deletes, and whose page for a
 dropped url no source has been taught to read. Windmill Brixton was recorded here as that venue - it stops
 listing a gig and its url goes on answering 200 - and accounted for five of the eleven nights the log held
 twice on 2026-09-17; what those urls were serving was not looked at then, and in November it was a not-found

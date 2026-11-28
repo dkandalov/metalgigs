@@ -615,6 +615,35 @@ class GigsStoreTest {
         expectThat(log.currentGigs().map { it.id }).isEqualTo(listOf(earlier.id, later.id))
     }
 
+    @Test
+    fun `reads back a withdrawal`() {
+        val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
+
+        val log = GigsLog(file).apply { append(listOf(GigWithdrawn(gigAt("https://example.com/kid-bookie").id, recordedAt))) }
+
+        expectThat(GigsLog(file).entries).isEqualTo(log.entries)
+    }
+
+    @Test
+    fun `leaves a gig its venue has withdrawn out of the current gigs`() {
+        val withdrawn = gigAt("https://example.com/kid-bookie")
+        val listed = gigAt("https://example.com/the-darker-my-horizon")
+        val log = gigsLog(listOf(GigObserved(withdrawn, recordedAt), GigObserved(listed, recordedAt), GigWithdrawn(withdrawn.id, recordedAt)))
+
+        expectThat(log.currentGigs()).isEqualTo(listOf(listed))
+    }
+
+    @Test
+    fun `takes a withdrawn gig its venue lists again as current, and as new to the scrape`() {
+        val gig = gigAt("https://example.com/kid-bookie")
+        val withdrawn = gigsLog(listOf(GigObserved(gig, recordedAt), GigWithdrawn(gig.id, recordedAt)))
+
+        expectThat(withdrawn.newOrChangedGigs(listOf(gig))).isEqualTo(listOf(gig))
+
+        withdrawn.append(listOf(GigObserved(gig, recordedAt)))
+        expectThat(withdrawn.currentGigs()).isEqualTo(listOf(gig))
+    }
+
     // A gig moved between rooms is a gig at another venue, and nothing about a replacement says the
     // two are the same venue's - what makes them one gig is the venue saying so, not where it is.
     @Test

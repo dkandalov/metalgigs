@@ -2,7 +2,8 @@
 
 Accepted. Recorded 2026-08-21, describing a design that has stood since 7730c89 (2026-08-08). Amended
 2026-08-25: compaction keeps each gig's earliest observation as well as its newest, for `firstSeenAt`. Amended
-2026-09-22: a replacement a later one reverses no longer stands.
+2026-09-22: a replacement a later one reverses no longer stands. Amended 2026-11-28: a gig its venue deleted is
+recorded as withdrawn, until it is observed again.
 
 ## Context
 
@@ -22,7 +23,7 @@ what is true now.
 ## Decision
 
 `events.ndjson` is one append-only file of `LogEntry` values, one JSON object per line: `GigObserved`,
-`GigClassified`, `GigReplaced`, `GigsRendered`. `GigsLog.append` is the only writer, and it only ever
+`GigClassified`, `GigReplaced`, `GigWithdrawn`, `GigsRendered`. `GigsLog.append` is the only writer, and it only ever
 appends. No entry is updated or deleted in place.
 
 Every state the application acts on is a projection - a function over `entries`, computed on read. There
@@ -30,7 +31,7 @@ is no separate current-state file that could disagree with the log:
 
 | Projection | Answers |
 | --- | --- |
-| `currentGigs` | the newest observation of each gig, less those a venue has relisted elsewhere |
+| `currentGigs` | the newest observation of each gig, less those a venue has relisted elsewhere or withdrawn since |
 | `newOrChangedGigs` | what this scrape saw that the log does not already hold |
 | `lastScrapedAt` | which venues are outside the scrape cooldown |
 | `firstSeenAt` | when each gig arrived, and so which are recently added |
@@ -47,7 +48,7 @@ a venue was seen, and `firstSeenAt`, which asks when a gig arrived, both read it
 Compaction is the one operation that destroys anything, and it is defined by what it must preserve
 rather than by what it drops: **a compacted log must project identically to the log it replaces.**
 `GigsLog.compact` keeps the earliest and the newest observation per gig and the one classification
-`effectiveClassification` would pick, and keeps every render and every replacement whole. It hands back
+`effectiveClassification` would pick, and keeps every render, every replacement and every withdrawal whole. It hands back
 entries rather than writing them, so `compactLog` can write the compacted copy alongside, read it back,
 and check six projections agree before anything overwrites `events.ndjson`.
 
@@ -76,6 +77,12 @@ page, and both walks never ending. So a replacement stands only while it is the 
 gig it replaced; a later one saying a gig moved *to* it supersedes it. Each step of a walk then goes back
 through the log, which is what keeps any walk from coming round again. The superseded entry stays in the
 log and survives compaction like any other replacement, since what stands is decided on read.
+
+A withdrawal (ADR 5) stands against the observations before it and not after: a gig is current while its
+newest observation is later than its latest `GigWithdrawn`. So a venue listing a withdrawn gig again needs
+nothing undone - the scrape no longer holds it as current, reads it as new, observes it, and that
+observation is later. Compaction keeps a gig's newest observation and every withdrawal, which is all that
+comparison reads.
 
 ## Consequences
 

@@ -54,6 +54,15 @@ data class GigReplaced(
     override fun withSeq(seq: Long) = copy(seq = seq)
 }
 
+// A gig whose page its venue deleted, with nothing it listed that night standing in for it.
+data class GigWithdrawn(
+    val id: GigId,
+    override val recordedAt: Instant,
+    override val seq: Long = UNSEQUENCED,
+) : LogEntry {
+    override fun withSeq(seq: Long) = copy(seq = seq)
+}
+
 // logicalDate is the date the page was rendered as of - gigs before it are left off - which is
 // today for a normal render but any date for a backdated one. Distinct from recordedAt, the wall
 // clock: without it two renders of very different pages are told apart only by their gig count.

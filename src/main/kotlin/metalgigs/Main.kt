@@ -165,13 +165,13 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     // being one no page prints.
     //
     // Costs one request per gig the venue has stopped listing, spent whether or not anything listed
-    // that night looks like it, and repeated every run for the gigs it cannot pair.
+    // that night looks like it, and repeated every run for the gigs it neither pairs nor withdraws.
     val withheldVenues = validation.withheld.map { it.id.venueId }.toSet()
     val alreadyReplaced = log.replacements()
     val listings = scrapedByVenue.mapValues { (_, listing) -> withoutReplacedCopies(listing, alreadyReplaced) }
-    val replacements = listings.filterKeys { it !in withheldVenues }
-        .flatMap { (venueId, listing) ->
-            replacementsIn(
+    val corrections = listings.filterKeys { it !in withheldVenues }
+        .map { (venueId, listing) ->
+            correctionsIn(
                 scraped = listing,
                 previous = currentGigs.filter { it.id.venueId == venueId },
                 from = GigDate(LocalDate.now()),
@@ -180,16 +180,18 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
                 missingGigSays(unredirectedClient, it, sourcesByVenueId.getValue(venueId)::saysNotFound)
             }
         }
-        .map { (replaced, by) -> GigReplaced(replaced, by, now) }
+    val replacements = corrections.flatMap { it.replaced }.map { (replaced, by) -> GigReplaced(replaced, by, now) }
+    val withdrawals = corrections.flatMap { it.withdrawn }.map { GigWithdrawn(it, now) }
     val gigs = keepingFlyerReadings(
         scraped = keepingDhpPosters(scraped = listings.values.flatten(), logged = currentGigs, replacements = replacements),
         logged = currentGigs,
     )
     val toObserve = log.newOrChangedGigs(gigs)
     replacements.forEach { println("  ${venue(it.replaced.venueId)} relisted ${it.replaced.url} as ${it.by.url}") }
+    withdrawals.forEach { println("  ${venue(it.id.venueId)} withdrew ${it.id.url}") }
 
     val observed = toObserve.filterNot { it.id.venueId in withheldVenues }.map { gig -> GigObserved(gig, now) }
-    log.append(observed + replacements)
+    log.append(observed + replacements + withdrawals)
     val withheld = toObserve.size - observed.size
     println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
         if (withheld > 0) ", withholding $withheld that failed validation" else "")
@@ -200,7 +202,8 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
         attempts.mapNotNull { attempt -> attempt.gigs.failureOrNull()?.let { attempt.venueId to (it.message ?: it.toString()) } } +
             validation.reports.flatMap { it.problems }.map { it.venueId to it.detail } +
             withheldVenues.map { it to "listing withheld" } +
-            replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" }
+            replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" } +
+            withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" }
         ).groupBy({ it.first }, { it.second })
 
     return venueRunsFrom(

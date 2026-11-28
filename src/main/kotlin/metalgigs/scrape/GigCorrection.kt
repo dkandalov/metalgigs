@@ -24,27 +24,37 @@ internal sealed interface MissingGig {
     data object Live : MissingGig
 }
 
-internal fun replacementsIn(
+internal data class Corrections(
+    val replaced: List<Pair<GigId, GigId>>,
+    val withdrawn: List<GigId>,
+)
+
+internal fun correctionsIn(
     scraped: List<Gig>,
     previous: List<Gig>,
     from: GigDate,
     samePicture: (PosterUrl, PosterUrl) -> Boolean,
     missingGigSays: (GigUrl) -> MissingGig,
-): List<Pair<GigId, GigId>> {
+): Corrections {
     val listed = scraped.map { it.id }.toSet()
     val listedTwice = listedTwiceIn(scraped, previous, from, samePicture)
     val kept = scraped.filterNot { gig -> listedTwice.any { (replaced, _) -> replaced == gig.id } }
     val byUrl = kept.associateBy { it.id.url }
 
-    return listedTwice + previous.filter { it.date >= from && it.id !in listed }
-        .mapNotNull { missing ->
-            when (val says = missingGigSays(missing.id.url)) {
-                is MissingGig.MovedTo -> byUrl[says.url]
-                MissingGig.Gone -> kept.filter { it.date == missing.date && it.looksLike(missing) }
-                    .maxByOrNull { titleSimilarity(it, missing) }
-                MissingGig.Live -> kept.firstOrNull { it.date == missing.date && it.title == missing.title }
-            }?.let { replacement -> missing.id to replacement.id }
-        }
+    val answers = previous.filter { it.date >= from && it.id !in listed }.map { it to missingGigSays(it.id.url) }
+    val replaced = answers.mapNotNull { (missing, says) ->
+        when (says) {
+            is MissingGig.MovedTo -> byUrl[says.url]
+            MissingGig.Gone -> kept.filter { it.date == missing.date && it.looksLike(missing) }
+                .maxByOrNull { titleSimilarity(it, missing) }
+            MissingGig.Live -> kept.firstOrNull { it.date == missing.date && it.title == missing.title }
+        }?.let { replacement -> missing.id to replacement.id }
+    }
+    val withdrawn = answers
+        .filter { (missing, says) -> says == MissingGig.Gone && replaced.none { it.first == missing.id } }
+        .map { (missing, _) -> missing.id }
+
+    return Corrections(listedTwice + replaced, withdrawn)
 }
 
 internal fun withoutReplacedCopies(listing: List<Gig>, replacements: Map<GigId, GigId>): List<Gig> {

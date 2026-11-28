@@ -37,11 +37,13 @@ class GigsLog(private val file: File) {
     // some replacement's `replaced`.
     fun currentGigs(): List<Gig> {
         val replaced = standingReplacements().map { it.replaced }.toSet()
+        val withdrawnAt = entries.filterIsInstance<GigWithdrawn>().associate { it.id to it.seq }
         return entries.filterIsInstance<GigObserved>()
             .groupBy { it.id }
             .values
-            .map { observations -> observations.maxBy { it.seq }.gig }
-            .filterNot { it.id in replaced }
+            .map { observations -> observations.maxBy { it.seq } }
+            .filterNot { it.id in replaced || it.seq < (withdrawnAt[it.id] ?: UNSEQUENCED) }
+            .map { it.gig }
     }
 
     // scraped gigs not yet in the log, or that differ from their latest logged observation (e.g. a
@@ -118,9 +120,10 @@ class GigsLog(private val file: File) {
             .mapNotNull { (_, classifications) -> effectiveClassification(classifications) }
         val renders = entries.filterIsInstance<GigsRendered>()
         val replacements = entries.filterIsInstance<GigReplaced>()
+        val withdrawals = entries.filterIsInstance<GigWithdrawn>()
 
         return CompactedLog(
-            entries = (observations + classifications + renders + replacements).sortedBy { it.seq },
+            entries = (observations + classifications + renders + replacements + withdrawals).sortedBy { it.seq },
             observationsDropped = entries.count { it is GigObserved } - observations.size,
             classificationsDropped = entries.count { it is GigClassified } - classifications.size,
         )
@@ -199,6 +202,7 @@ internal object JLogEntry : JSealed<LogEntry>() {
         "classified" to JGigClassified,
         "rendered" to JGigsRendered,
         "replaced" to JGigReplaced,
+        "withdrawn" to JGigWithdrawn,
     )
 
     override fun extractTypeName(obj: LogEntry): String = when (obj) {
@@ -206,6 +210,7 @@ internal object JLogEntry : JSealed<LogEntry>() {
         is GigClassified -> "classified"
         is GigsRendered -> "rendered"
         is GigReplaced -> "replaced"
+        is GigWithdrawn -> "withdrawn"
     }
 }
 
@@ -259,6 +264,15 @@ private object JGigReplaced : JAny<GigReplaced>() {
         recordedAt = +recordedAt,
         seq = +seq,
     )
+}
+
+private object JGigWithdrawn : JAny<GigWithdrawn>() {
+    private val seq by num(GigWithdrawn::seq)
+    private val venue by str(JVenueId) { id.venueId }
+    private val url by str(JGigUrl) { id.url }
+    private val recordedAt by str(GigWithdrawn::recordedAt)
+
+    override fun JsonNodeObject.deserializeOrThrow() = GigWithdrawn(GigId(+venue, +url), +recordedAt, +seq)
 }
 
 private object JGigsRendered : JAny<GigsRendered>() {

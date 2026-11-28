@@ -146,4 +146,23 @@ class LogCompactionTest {
         )
         expectThat(gigsLog(compacted.entries).currentGigs()).isEqualTo(listOf(gigB))
     }
+
+    @Test
+    fun `keeps every withdrawal, so a gig withdrawn and listed again stays current and one withdrawn stays off`() {
+        val entries = listOf(
+            GigObserved(gigA, at(1)),
+            GigObserved(gigB, at(1)),
+            GigObserved(gigA.copy(title = GigTitle("Gig A - SOLD OUT")), at(2)),
+            GigWithdrawn(gigA.id, at(3)),
+            GigWithdrawn(gigB.id, at(3)),
+            GigObserved(gigA, at(4)),
+        )
+        val before = gigsLog(entries)
+
+        val compacted = before.compact()
+
+        expectThat(compacted.entries.filterIsInstance<GigWithdrawn>().map { it.id }).isEqualTo(listOf(gigA.id, gigB.id))
+        expectThat(gigsLog(compacted.entries).currentGigs()).isEqualTo(before.currentGigs())
+        expectThat(before.currentGigs()).isEqualTo(listOf(gigA))
+    }
 }
