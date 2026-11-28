@@ -5,7 +5,8 @@ Accepted. Recorded 2026-08-25, describing `GigCorrection.kt` and the url each so
 2026-09-22: a still-served url is paired with a gig that night under the very same title. Amended 2026-09-22: AMG takes
 Gigantic's ticket over any other. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-22: a
 source can read a page served with a 200 as the venue saying not found. Amended 2026-11-22: a night a venue lists
-twice under one title is paired while both urls are still listed.
+twice under one title is paired while both urls are still listed. Amended 2026-11-28: so is one listed twice under
+a rewritten title, where its picture was uploaded again.
 
 ## Context
 
@@ -107,6 +108,32 @@ next be taken for the *newer* of the pair. `withoutReplacedCopies` therefore dro
 gig the log holds as replaced by another that listing still carries, directly or through the urls between.
 Only while the replacement is listed: AMG moving a gig back to a url it had left lists that url alone, and
 it has to be read to be paired the other way.
+
+### Pairing a night its venue lists twice under a rewritten title
+
+Cart and Horses relisted Ronnie Rising's 15 January night on 2026-11-27 as 605816, "RONNIE RISING - RAINBOW/
+DIO/ SABBATH Tribute - Sweden", beside 603392's "RONNIE RISING · A TRIBUTE TO RONNIE JAMES DIO", with new copy
+and the poster uploaded again under a new url. The titles share 0.50 of their words, so the identical title
+above missed it, and both stood on the page.
+
+Similarity alone would pass every pair of sittings (ADR 4), but the poster tells them apart the other way
+round from how it was first expected to. Matching poster urls finds the sittings - each of the seven
+look-alike pairs of separate events in the log on 2026-11-28 shared one url - and misses the relistings, all
+three of Cart and Horses' (Ronnie Rising, The Stiffmeisters, Atomic Rooster) having a url of their own. Behind
+those urls was one picture each time: identical pixels, in two of the three not identical bytes, the upload
+having been re-encoded. So two gigs a venue lists on one night are also one gig when their titles look alike
+by the `Gone` branch's 0.4 *and* their posters are different urls to the same pixels. The copy kept is the one
+the log saw last, as for an identical title, and `withoutReplacedCopies` drops the older url thereafter.
+
+Pixels are compared, not bytes, by ImageMagick, and exactly, every re-upload seen being exact. The pictures come
+from the download cache, filled for these urls a few steps later anyway, so a pair asked about costs at most the
+two downloads that run was going to make. A picture that won't download says nothing is the same. The title is
+asked first and the picture last, so a night of unrelated gigs downloads nothing.
+
+What this gives up is a venue uploading one generic picture afresh for each of two different gigs on one night
+under titles sharing 0.4 of their words; none has been seen. What it still misses is a relisting whose poster
+url did not change - O2 venues' Kodaline and Satinder Sartaaj, The Underworld's Booze and Glory weekend beside
+its Saturday ticket - which looks exactly like a sitting.
 
 ## Consequences
 

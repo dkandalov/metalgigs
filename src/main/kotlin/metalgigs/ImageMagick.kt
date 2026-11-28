@@ -7,14 +7,20 @@ import java.util.concurrent.TimeUnit
 // shrinks an image to what the page actually displays and re-encodes it as webp. Kept as a plain
 // external process rather than a library because the JDK has no webp encoder at all, and the only
 // pure-JVM options are native-code bindings that would need shipping per platform
-fun convertToWebp(source: File, target: File) =
+fun convertToWebp(source: File, target: File) {
     runMagick("converting $source to webp", listOf(source.path, "-resize", RESIZE_GEOMETRY, "-strip", "-quality", "$WEBP_QUALITY", target.path))
+}
 
 // Why a flyer is enlarged before a model reads it: docs/adr/0011-the-devs-month-flyer-is-a-source-read-by-a-local-model.md
-fun enlargeForReading(source: File, target: File) =
+fun enlargeForReading(source: File, target: File) {
     runMagick("enlarging $source", listOf(source.path, "-resize", ENLARGE_GEOMETRY, target.path))
+}
 
-private fun runMagick(what: String, arguments: List<String>) {
+// Why pixels and not bytes: docs/adr/0005-a-gig-is-identified-by-the-url-it-lives-at.md
+fun samePixels(one: File, other: File): Boolean =
+    runMagick("comparing $one with $other", listOf("compare", "-metric", "AE", one.path, other.path, "null:"), acceptedExits = setOf(0, 1)) == 0
+
+private fun runMagick(what: String, arguments: List<String>, acceptedExits: Set<Int> = setOf(0)): Int {
     // magick writes little, but a pipe nobody drains can still deadlock a process, so both streams
     // go to a file that's read only once the process has exited
     val log = File.createTempFile("magick", ".log")
@@ -31,9 +37,10 @@ private fun runMagick(what: String, arguments: List<String>) {
         }
         // judged on the exit code alone: several of these images convert perfectly well while
         // printing warnings (the PNGs with duplicate eXIf chunks, for one), so output isn't failure
-        check(process.exitValue() == 0) {
+        check(process.exitValue() in acceptedExits) {
             "Failed $what (exit ${process.exitValue()}): ${log.readText().trim()}"
         }
+        return process.exitValue()
     } finally {
         log.delete()
     }

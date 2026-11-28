@@ -4,6 +4,7 @@ import metalgigs.Gig
 import metalgigs.GigDate
 import metalgigs.GigId
 import metalgigs.GigUrl
+import metalgigs.PosterUrl
 import org.http4k.core.HttpHandler
 import org.http4k.core.Method.GET
 import org.http4k.core.Request
@@ -27,10 +28,11 @@ internal fun replacementsIn(
     scraped: List<Gig>,
     previous: List<Gig>,
     from: GigDate,
+    samePicture: (PosterUrl, PosterUrl) -> Boolean,
     missingGigSays: (GigUrl) -> MissingGig,
 ): List<Pair<GigId, GigId>> {
     val listed = scraped.map { it.id }.toSet()
-    val listedTwice = listedTwiceIn(scraped, previous, from)
+    val listedTwice = listedTwiceIn(scraped, previous, from, samePicture)
     val kept = scraped.filterNot { gig -> listedTwice.any { (replaced, _) -> replaced == gig.id } }
     val byUrl = kept.associateBy { it.id.url }
 
@@ -50,19 +52,34 @@ internal fun withoutReplacedCopies(listing: List<Gig>, replacements: Map<GigId, 
     return listing.filterNot { gig -> generateSequence(replacements[gig.id]) { replacements[it] }.any { it in listed } }
 }
 
-private fun listedTwiceIn(scraped: List<Gig>, previous: List<Gig>, from: GigDate): List<Pair<GigId, GigId>> {
+private fun listedTwiceIn(
+    scraped: List<Gig>,
+    previous: List<Gig>,
+    from: GigDate,
+    samePicture: (PosterUrl, PosterUrl) -> Boolean,
+): List<Pair<GigId, GigId>> {
     // previous comes in the order the log first saw each gig, the only thing saying which copy is the later.
     val seen = previous.withIndex().associate { (index, gig) -> gig.id to index }
 
     return scraped.filter { it.date >= from }
         .distinctBy { it.id }
-        .groupBy { Triple(it.id.venueId, it.date, it.title) }
-        .values.filter { it.size > 1 }
+        .groupBy { it.id.venueId to it.date }
+        .values.flatMap { night -> groupsOf(night) { one, other -> one.title == other.title || one.isReuploadOf(other, samePicture) } }
+        .filter { it.size > 1 }
         .flatMap { copies ->
             val latest = copies.maxBy { seen[it.id] ?: Int.MAX_VALUE }
             (copies - latest).map { it.id to latest.id }
         }
 }
+
+private fun Gig.isReuploadOf(other: Gig, samePicture: (PosterUrl, PosterUrl) -> Boolean) =
+    posterUrl != other.posterUrl && titleSimilarity(this, other) >= LEAST_SIMILAR_TITLE && samePicture(posterUrl, other.posterUrl)
+
+private fun <T> groupsOf(items: List<T>, same: (T, T) -> Boolean): List<List<T>> =
+    items.fold(emptyList()) { groups, item ->
+        val (joined, apart) = groups.partition { group -> group.any { same(it, item) } }
+        apart + listOf(joined.flatten() + item)
+    }
 
 private fun Gig.looksLike(missing: Gig) =
     titleSimilarity(this, missing) >= LEAST_SIMILAR_TITLE || posterUrl == missing.posterUrl

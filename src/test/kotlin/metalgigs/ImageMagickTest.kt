@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import strikt.api.expectThat
 import strikt.assertions.contains
 import strikt.assertions.isEqualTo
+import strikt.assertions.isFalse
 import strikt.assertions.isTrue
 import java.awt.Color
 import java.awt.image.BufferedImage
@@ -25,14 +26,14 @@ class ImageMagickTest {
         File.createTempFile("magick-test", suffix).apply { deleteOnExit() }
 
     // a plain gradient, which unlike a flat colour is actually worth compressing
-    private fun writePng(width: Int, height: Int): File {
+    private fun writeImage(width: Int, height: Int, format: String = "png", blue: Int = 128): File {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         for (x in 0 until width) {
             for (y in 0 until height) {
-                image.setRGB(x, y, Color(x * 255 / width, y * 255 / height, 128).rgb)
+                image.setRGB(x, y, Color(x * 255 / width, y * 255 / height, blue).rgb)
             }
         }
-        return tempFile(".png").also { ImageIO.write(image, "png", it) }
+        return tempFile(".$format").also { ImageIO.write(image, format, it) }
     }
 
     private fun dimensions(file: File): String {
@@ -44,7 +45,7 @@ class ImageMagickTest {
     @Test
     fun `shrinks a large image so its shorter side hits the target`() {
         assumeTrue(magickAvailable())
-        val source = writePng(width = 2000, height = 1600)
+        val source = writeImage(width = 2000, height = 1600)
         val target = tempFile(".webp")
 
         convertToWebp(source, target)
@@ -59,7 +60,7 @@ class ImageMagickTest {
     @Test
     fun `leaves an image smaller than the target at its own size`() {
         assumeTrue(magickAvailable())
-        val source = writePng(width = 300, height = 200)
+        val source = writeImage(width = 300, height = 200)
         val target = tempFile(".webp")
 
         convertToWebp(source, target)
@@ -72,7 +73,7 @@ class ImageMagickTest {
         assumeTrue(magickAvailable())
         val target = tempFile(".webp")
 
-        convertToWebp(writePng(width = 900, height = 900), target)
+        convertToWebp(writeImage(width = 900, height = 900), target)
 
         // RIFF....WEBP header, so this is a real webp rather than a png with a webp name
         val header = target.readBytes().take(12).toByteArray().decodeToString()
@@ -88,5 +89,29 @@ class ImageMagickTest {
         val error = assertFailsWith<IllegalStateException> { convertToWebp(notAnImage, tempFile(".webp")) }
 
         expectThat(error.message!!).contains(notAnImage.name)
+    }
+
+    @Test
+    fun `takes one picture written to two files of different bytes as the same`() {
+        assumeTrue(magickAvailable())
+        val png = writeImage(width = 300, height = 200)
+        val bmp = writeImage(width = 300, height = 200, format = "bmp")
+
+        expectThat(png.readBytes().contentEquals(bmp.readBytes())).isFalse()
+        expectThat(samePixels(png, bmp)).isTrue()
+    }
+
+    @Test
+    fun `tells two pictures of one size apart`() {
+        assumeTrue(magickAvailable())
+
+        expectThat(samePixels(writeImage(width = 300, height = 200), writeImage(width = 300, height = 200, blue = 0))).isFalse()
+    }
+
+    @Test
+    fun `tells two pictures of different sizes apart`() {
+        assumeTrue(magickAvailable())
+
+        expectThat(samePixels(writeImage(width = 300, height = 200), writeImage(width = 200, height = 300))).isFalse()
     }
 }

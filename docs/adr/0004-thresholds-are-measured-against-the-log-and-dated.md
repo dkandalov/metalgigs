@@ -1,7 +1,8 @@
 # 4. Every threshold is measured against the log, dated, and set where a real listing cannot reach
 
 Accepted. Recorded 2026-08-25, describing the constants in `validate/GigValidation.kt` and `scrape/GigCorrection.kt`.
-Amended 2026-11-22: what an identical title finds among gigs still listed.
+Amended 2026-11-22: what an identical title finds among gigs still listed. Amended 2026-11-28: what a picture
+uploaded again adds to 0.4 among gigs still listed.
 
 ## Context
 
@@ -47,7 +48,12 @@ Where a number cannot separate the cases, the answer is a different question rat
   only under the identical title, where no number is involved: of 3868 gigs the log held on 2026-11-22, two
   pairs shared a venue, a night and a title, both of them Cart and Horses' relistings and neither a sitting -
   every sitting in the log names itself ("(Matinee)", "(Early Show)", ": Evening"). The same 0.4 that pairs a
-  deleted url, asked of gigs still listed, named 13 future pairs, five of them Union Chapel's sittings.
+  deleted url, asked of gigs still listed, named 13 future pairs, five of them Union Chapel's sittings. On
+  2026-11-28 it named 13 again: six sittings and an afterparty, each pair sharing one poster url; three
+  unpaired moves and ticket types at other venues, also sharing one; and three Cart and Horses relistings
+  each with a poster url of its own and the same pixels behind it. So 0.4 pairs a still-listed night only
+  alongside a picture uploaded again (ADR 5), which takes the number out of the separating and leaves it
+  ruling out a placeholder uploaded per gig.
 - *A count cannot find a placeholder poster.* 20 sits deliberately above Live Nation's own
   `defualt-event-image-amg.jpg`, which stands in for 3 gigs at O2 Academy Islington - the same picture doing
   the same job as a residency's artwork, and a venue whose artwork is late is not a broken source.

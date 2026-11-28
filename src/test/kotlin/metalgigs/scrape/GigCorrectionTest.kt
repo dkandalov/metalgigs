@@ -27,6 +27,7 @@ class GigCorrectionTest {
             scraped = listOf(lolaRelisted),
             previous = listOf(lolaAsListed),
             from = today,
+            samePicture = pictureIsItsUrl,
             missingGigSays = { MissingGig.MovedTo(lolaRelisted.id.url) },
         )
 
@@ -41,6 +42,7 @@ class GigCorrectionTest {
             scraped = listOf(lolaRelisted),
             previous = listOf(lolaAsListed),
             from = today,
+            samePicture = pictureIsItsUrl,
             missingGigSays = { MissingGig.MovedTo(GigUrl("https://dice.fm/venue/signature-brew-haggerston")) },
         )
 
@@ -55,6 +57,7 @@ class GigCorrectionTest {
             scraped = listOf(lolaRelisted),
             previous = listOf(lolaAsListed),
             from = today,
+            samePicture = pictureIsItsUrl,
             missingGigSays = { MissingGig.Gone },
         )
 
@@ -69,7 +72,7 @@ class GigCorrectionTest {
         val another = gig(GigTitle("Camden Fringe: Getting to Iona 28 AUG"), "https://example.com/iona", realText, PosterUrl("https://example.com/iona.jpg"), GigDate(2026, 9, 10))
         val asked = mutableListOf<GigUrl>()
 
-        val replacements = replacementsIn(listOf(another), listOf(dropped), today) {
+        val replacements = replacementsIn(listOf(another), listOf(dropped), today, pictureIsItsUrl) {
             asked += it
             MissingGig.Gone
         }
@@ -86,7 +89,7 @@ class GigCorrectionTest {
         val moved = gig(GigTitle("Primus"), "https://example.com/primus", realText, PosterUrl("https://example.com/primus.jpg"), GigDate(2026, 9, 10))
         val relisted = gig(GigTitle("Kawehi"), "https://example.com/kawehi", realText, PosterUrl("https://example.com/kawehi.jpg"), GigDate(2026, 9, 10))
 
-        val replacements = replacementsIn(listOf(relisted), listOf(moved), today) { MissingGig.MovedTo(relisted.id.url) }
+        val replacements = replacementsIn(listOf(relisted), listOf(moved), today, pictureIsItsUrl) { MissingGig.MovedTo(relisted.id.url) }
 
         expectThat(replacements).isEqualTo(listOf(moved.id to relisted.id))
     }
@@ -100,7 +103,7 @@ class GigCorrectionTest {
         val moved = gig(GigTitle("LESBIAN BED DEATH + SUBATOMIC CHILDREN"), "https://example.com/534086-subatomic", realText, poster, GigDate(2026, 9, 10))
         val relisted = gig(GigTitle("Some Other Billing Entirely"), "https://example.com/534086-better-dead", realText, poster, GigDate(2026, 9, 10))
 
-        val replacements = replacementsIn(listOf(relisted), listOf(moved), today) { MissingGig.Gone }
+        val replacements = replacementsIn(listOf(relisted), listOf(moved), today, pictureIsItsUrl) { MissingGig.Gone }
 
         expectThat(replacements).isEqualTo(listOf(moved.id to relisted.id))
     }
@@ -112,7 +115,7 @@ class GigCorrectionTest {
         val matinee = gig(GigTitle("Kate Rusby at Christmas: Matinee"), "https://example.com/matinee", realText, date = GigDate(2026, 9, 10))
         val evening = gig(GigTitle("Kate Rusby at Christmas: Evening"), "https://example.com/evening", realText, date = GigDate(2026, 9, 10))
 
-        val replacements = replacementsIn(listOf(evening), listOf(matinee), today) { MissingGig.Live }
+        val replacements = replacementsIn(listOf(evening), listOf(matinee), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(replacements).isEqualTo(emptyList())
     }
@@ -125,7 +128,7 @@ class GigCorrectionTest {
         val onGigantic = gig(GigTitle("Beast In Black: Resurrection Tour 2026"), "https://www.gigantic.com/beast-in-black-tickets/london-o2-forum-kentish-town/2026-10-26-19-00", realText, date = GigDate(2026, 10, 26))
         val onTicketmaster = gig(GigTitle("Beast In Black: Resurrection Tour 2026"), "https://www.ticketmaster.co.uk/event/3E00634FC5C65A4D", realText, date = GigDate(2026, 10, 26))
 
-        val replacements = replacementsIn(listOf(onTicketmaster), listOf(onGigantic), today) { MissingGig.Live }
+        val replacements = replacementsIn(listOf(onTicketmaster), listOf(onGigantic), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(replacements).isEqualTo(listOf(onGigantic.id to onTicketmaster.id))
     }
@@ -136,7 +139,7 @@ class GigCorrectionTest {
     fun `pairs a deleted url only with a gig on its own night`() {
         val otherNight = gig(GigTitle("LOLA (AUS) + Lucky Hit | London"), "https://dice.fm/event/eo6xmw-lola-11th-sep", realText, date = GigDate(2026, 9, 11))
 
-        val replacements = replacementsIn(listOf(otherNight), listOf(lolaAsListed), today) { MissingGig.Gone }
+        val replacements = replacementsIn(listOf(otherNight), listOf(lolaAsListed), today, pictureIsItsUrl) { MissingGig.Gone }
 
         expectThat(replacements).isEqualTo(emptyList())
     }
@@ -148,7 +151,7 @@ class GigCorrectionTest {
         val played = gig(GigTitle("LOLA (AUS) | London"), "https://dice.fm/event/lola-aus-london-1st-aug", realText, date = GigDate(2026, 8, 1))
         val asked = mutableListOf<GigUrl>()
 
-        val replacements = replacementsIn(listOf(lolaRelisted), listOf(played, lolaRelisted), today) {
+        val replacements = replacementsIn(listOf(lolaRelisted), listOf(played, lolaRelisted), today, pictureIsItsUrl) {
             asked += it
             MissingGig.Gone
         }
@@ -162,7 +165,7 @@ class GigCorrectionTest {
     fun `takes the likeliest of the gigs listed that night`() {
         val unrelated = gig(GigTitle("Doom Night with three bands"), "https://example.com/doom", realText, date = GigDate(2026, 9, 10))
 
-        val replacements = replacementsIn(listOf(unrelated, lolaRelisted), listOf(lolaAsListed), today) { MissingGig.Gone }
+        val replacements = replacementsIn(listOf(unrelated, lolaRelisted), listOf(lolaAsListed), today, pictureIsItsUrl) { MissingGig.Gone }
 
         expectThat(replacements).isEqualTo(listOf(lolaAsListed.id to lolaRelisted.id))
     }
@@ -175,7 +178,7 @@ class GigCorrectionTest {
         val relisted = gig(GigTitle("LESBIAN BED DEATH + THE BETTER DEAD"), "https://www.cartandhorses.london/news-offers-events/534086-the-better-dead/", realText, date = GigDate(2026, 9, 10))
         val venue = FakeVenue("/news-offers-events/534086-the-better-dead/")
 
-        val replacements = replacementsIn(listOf(relisted), listOf(moved), today) { url -> missingGigSays(venue, url) { false } }
+        val replacements = replacementsIn(listOf(relisted), listOf(moved), today, pictureIsItsUrl) { url -> missingGigSays(venue, url) { false } }
 
         expectThat(replacements).isEqualTo(listOf(moved.id to relisted.id))
     }
@@ -188,7 +191,7 @@ class GigCorrectionTest {
         val relisted = gig(GigTitle("Hyperdense, Rampressure, Neuro Placid, Doubt Point"), "https://www.windmillbrixton.co.uk/events/2026-12-23-hyperdense-rampressure-neuro-placid-doubt-point-the-windmill", realText, PosterUrl("https://example.com/four-bands.jpg"), GigDate(2026, 12, 23))
         val venue: HttpHandler = { Response(OK).body("""<main><div class="NotFound">Not Found</div></main>""") }
 
-        val replacements = replacementsIn(listOf(relisted), listOf(asListed), today) { url ->
+        val replacements = replacementsIn(listOf(relisted), listOf(asListed), today, pictureIsItsUrl) { url ->
             missingGigSays(venue, url) { page -> page.select(".NotFound").isNotEmpty() }
         }
 
@@ -205,7 +208,7 @@ class GigCorrectionTest {
     fun `pairs a night listed twice under one title, keeping the copy the log saw last`() {
         val asked = mutableListOf<GigUrl>()
 
-        val replacements = replacementsIn(listOf(asEvent602480, asEvent547967), listOf(asEvent547967, asEvent602480), today) {
+        val replacements = replacementsIn(listOf(asEvent602480, asEvent547967), listOf(asEvent547967, asEvent602480), today, pictureIsItsUrl) {
             asked += it
             MissingGig.Live
         }
@@ -216,7 +219,7 @@ class GigCorrectionTest {
 
     @Test
     fun `keeps the copy the log has never seen over the one it holds`() {
-        val replacements = replacementsIn(listOf(asEvent547967, asEvent602480), listOf(asEvent547967), today) { MissingGig.Live }
+        val replacements = replacementsIn(listOf(asEvent547967, asEvent602480), listOf(asEvent547967), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(replacements).isEqualTo(listOf(asEvent547967.id to asEvent602480.id))
     }
@@ -226,7 +229,7 @@ class GigCorrectionTest {
         val matinee = gig(GigTitle("Kate Rusby at Christmas: Matinee"), "https://example.com/matinee", realText, date = GigDate(2026, 12, 22))
         val evening = gig(GigTitle("Kate Rusby at Christmas: Evening"), "https://example.com/evening", realText, date = GigDate(2026, 12, 22))
 
-        val replacements = replacementsIn(listOf(matinee, evening), listOf(matinee, evening), today) { MissingGig.Live }
+        val replacements = replacementsIn(listOf(matinee, evening), listOf(matinee, evening), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(replacements).isEqualTo(emptyList())
     }
@@ -237,9 +240,49 @@ class GigCorrectionTest {
         val thisWeek = gig(GigTitle("Karaoke"), "https://example.com/karaoke-10th", realText, date = GigDate(2026, 9, 10))
         val nextWeek = gig(GigTitle("Karaoke"), "https://example.com/karaoke-17th", realText, date = GigDate(2026, 9, 17))
 
-        val replacements = replacementsIn(listOf(thisWeek, nextWeek), listOf(thisWeek, nextWeek), today) { MissingGig.Live }
+        val replacements = replacementsIn(listOf(thisWeek, nextWeek), listOf(thisWeek, nextWeek), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(replacements).isEqualTo(emptyList())
+    }
+
+    private val asEvent603392 = gig(GigTitle("RONNIE RISING · A TRIBUTE TO RONNIE JAMES DIO"), "https://www.cartandhorses.london/news-offers-events/603392-ronnie-rising-a-tribute-to-ronnie-james-dio/", realText, PosterUrl("https://example.com/191126-ronnie-poster.png"), GigDate(2027, 1, 15))
+    private val asEvent605816 = gig(GigTitle("RONNIE RISING - RAINBOW/ DIO/ SABBATH Tribute - Sweden"), "https://www.cartandhorses.london/news-offers-events/605816-ronnie-rising-rainbow-dio-sabbath-tribute-sweden/", realText, PosterUrl("https://example.com/271126-ronnie-poster.png"), GigDate(2027, 1, 15))
+
+    // Cart and Horses published Ronnie Rising again under a new event number and a new title, the
+    // same poster uploaded again beside it, and went on listing the old one
+    @Test
+    fun `pairs a night listed twice under a rewritten title and a picture uploaded again`() {
+        val replacements = replacementsIn(listOf(asEvent603392, asEvent605816), listOf(asEvent603392, asEvent605816), today, { _, _ -> true }) { MissingGig.Live }
+
+        expectThat(replacements).isEqualTo(listOf(asEvent603392.id to asEvent605816.id))
+    }
+
+    @Test
+    fun `leaves two look-alike gigs on one night alone when their pictures differ`() {
+        val replacements = replacementsIn(listOf(asEvent603392, asEvent605816), listOf(asEvent603392, asEvent605816), today, { _, _ -> false }) { MissingGig.Live }
+
+        expectThat(replacements).isEqualTo(emptyList())
+    }
+
+    // Union Chapel's sittings share one poster url, where every relisting seen came with an upload of its own
+    @Test
+    fun `leaves two sittings sharing one poster alone`() {
+        val matinee = gig(GigTitle("Kate Rusby at Christmas: Matinee"), "https://example.com/matinee", realText, date = GigDate(2026, 12, 22))
+        val evening = gig(GigTitle("Kate Rusby at Christmas: Evening"), "https://example.com/evening", realText, date = GigDate(2026, 12, 22))
+
+        val replacements = replacementsIn(listOf(matinee, evening), listOf(matinee, evening), today, { _, _ -> true }) { MissingGig.Live }
+
+        expectThat(replacements).isEqualTo(emptyList())
+    }
+
+    @Test
+    fun `asks about no picture of two gigs on one night whose titles are unlike`() {
+        val doom = gig(GigTitle("Doom Night with three bands"), "https://example.com/doom", realText, PosterUrl("https://example.com/doom.jpg"), GigDate(2027, 1, 15))
+        val asked = mutableListOf<PosterUrl>()
+
+        replacementsIn(listOf(asEvent603392, doom), listOf(asEvent603392, doom), today, { one, _ -> asked += one; true }) { MissingGig.Live }
+
+        expectThat(asked.toList()).isEqualTo(emptyList())
     }
 
     // the venue lists both urls for as long as it likes, and the log holds the older as replaced -
@@ -281,6 +324,8 @@ class GigCorrectionTest {
         expectThat(says).isEqualTo(MissingGig.Live)
     }
 }
+
+private val pictureIsItsUrl: (PosterUrl, PosterUrl) -> Boolean = { one, other -> one == other }
 
 // answers every request with the redirect a venue would, so what is under test is how a Location is
 // read rather than what any site does with one
