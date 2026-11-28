@@ -51,7 +51,7 @@ internal fun correctionsIn(
         }?.let { replacement -> missing.id to replacement.id }
     }
     val withdrawn = answers
-        .filter { (missing, says) -> says == MissingGig.Gone && replaced.none { it.first == missing.id } }
+        .filter { (missing, says) -> missing.date > from && says == MissingGig.Gone && replaced.none { it.first == missing.id } }
         .map { (missing, _) -> missing.id }
 
     return Corrections(listedTwice + replaced, withdrawn)

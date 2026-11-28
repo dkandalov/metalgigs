@@ -104,7 +104,9 @@ neither is a gig at that url.
 Only `Gone` withdraws. A page still served is the venue not saying the gig is off, and a redirect to
 something it does not list as a gig - its "what's on" page, next year's festival - points away from the gig
 rather than deleting it; both are left as they were, current and asked about again. A venue whose listing
-failed or was withheld asks nothing, so a broken listing withdraws nothing either. What this gives up is a
+failed or was withheld asks nothing, so a broken listing withdraws nothing either. Nor is tonight's gig
+withdrawn, though it is still paired: a venue may drop the night's show from its listing on the day, and a
+gig that has a few hours left on the page costs less than one taken off it while the doors are open. What this gives up is a
 gig a venue's site answers a 404 for by mistake on one run: it is off the page until the venue lists it
 again, when it is observed afresh and is current once more.
 

@@ -94,6 +94,17 @@ class GigCorrectionTest {
     }
 
     @Test
+    fun `withdraws nothing on tonight's bill, while still pairing it`() {
+        val tonight = gig(GigTitle("KID BOOKIE"), "https://www.ourblackheart.com/events/2026/9/1/kid-bookie", realText, PosterUrl("https://example.com/kid-bookie.jpg"), today)
+        val tonightAsListed = lolaAsListed.copy(date = today)
+        val tonightRelisted = lolaRelisted.copy(date = today)
+
+        val corrections = correctionsIn(listOf(tonightRelisted), listOf(tonight, tonightAsListed), today, pictureIsItsUrl) { MissingGig.Gone }
+
+        expectThat(corrections).isEqualTo(Corrections(replaced = listOf(tonightAsListed.id to tonightRelisted.id), withdrawn = emptyList()))
+    }
+
+    @Test
     fun `withdraws nothing it pairs a deleted url with`() {
         val corrections = correctionsIn(listOf(lolaRelisted), listOf(lolaAsListed), today, pictureIsItsUrl) { MissingGig.Gone }
 
