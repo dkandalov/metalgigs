@@ -21,7 +21,7 @@ fun validateGigs(
     val failedVenues = mutableSetOf<VenueId>()
     val reports = checks.mapNotNull { check ->
         val problems = scraped.flatMap { (venueId, gigs) ->
-            check.problems(venueId, gigs, previousByVenue[venueId].orEmpty())
+            check.problems(venueId, scraped = gigs, previous = previousByVenue[venueId].orEmpty())
         }
         // containsAll would say the opposite of an empty set.
         val worthSaying = problems.filterNot { it.gigs.isNotEmpty() && spokenFor.containsAll(it.gigs) }

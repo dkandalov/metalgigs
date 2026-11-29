@@ -14,7 +14,7 @@ val theBlackHeart = Venue(VenueId("black-heart"), "The Black Heart")
 
 class TheBlackHeartGigsSource(client: HttpHandler) :
     GigsSource by WithLineupsOnDiceAt(
-        "The Black Heart",
+        venueOnDice = "The Black Heart",
         WithBilledGuests(SquarespaceEventsGigsSource(client, url = "https://www.ourblackheart.com/events", venue = theBlackHeart)),
         client,
     )
@@ -23,7 +23,7 @@ val theDome = Venue(VenueId("dome"), "The Dome")
 
 class DomeLondonGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
     GigsSource by WithLineupsOnDiceAt(
-        "The Dome",
+        venueOnDice = "The Dome",
         WithSupportsBilledInTheOpeningLine(SquarespaceEventsGigsSource(client, url = "https://www.domelondon.co.uk/whatson", venue = theDome), joinedActs),
         client,
     )

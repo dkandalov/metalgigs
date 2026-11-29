@@ -22,7 +22,7 @@ val theGrace = Venue(VenueId("the-grace"), "The Grace")
 
 class TheGraceGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
     GigsSource by WithLineupsOnDiceAt(
-        "The Grace",
+        venueOnDice = "The Grace",
         AltTicketsVenueGigsSource(client, joinedActs, url = "https://www.alttickets.com/venue/london/the-grace", venue = theGrace),
         client,
     )
@@ -33,7 +33,7 @@ val osloHackney = Venue(VenueId("oslo-hackney"), "Oslo Hackney")
 // room "Oslo" where Dice calls it "Oslo Hackney".
 class OsloHackneyGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
     GigsSource by WithLineupsOnDiceAt(
-        "Oslo Hackney",
+        venueOnDice = "Oslo Hackney",
         AltTicketsVenueGigsSource(client, joinedActs, url = "https://www.alttickets.com/venue/london/oslo", venue = osloHackney),
         client,
     )

@@ -12,7 +12,7 @@ internal fun List<Gig>.withLineupsOnDiceAt(venueOnDice: String, client: HttpHand
     withLineups(DiceLineups(venueOnDice, DicePartnerApi(client)::eventsAt))
 
 internal fun List<Gig>.withLineups(onDice: DiceLineups) =
-    map { gig -> gig.copy(lineup = preferred(gig.lineup, onDice.lineupFor(gig))) }
+    map { gig -> gig.copy(lineup = preferred(own = gig.lineup, onDice = onDice.lineupFor(gig))) }
 
 internal class WithLineupsOnDiceAt(
     private val venueOnDice: String,
@@ -41,11 +41,12 @@ internal class DiceLineups(private val venueOnDice: String, private val eventsAt
 internal fun eventFor(gig: Gig, events: List<DicePartnerEvent>): DicePartnerEvent? {
     val listedAs = lettersOf(gig.title.value)
     return events.filter { it.startsOn == gig.date }
-        .filter { event -> sameName(listedAs, lettersOf(event.name)) || event.artists.any { named(it, listedAs) } }
+        .filter { event -> sameName(listedAs, lettersOf(event.name)) || event.artists.any { named(name = it, within = listedAs) } }
         .maxByOrNull { it.artists.size }
 }
 
-private fun sameName(one: String, other: String) = one == other || named(one, other) || named(other, one)
+private fun sameName(one: String, other: String) =
+    one == other || named(name = one, within = other) || named(name = other, within = one)
 
 private fun named(name: String, within: String) = lettersOf(name).let { it.length >= shortestName && within.contains(it) }
 
@@ -53,5 +54,5 @@ private const val shortestName = 4
 
 internal fun actsOn(event: DicePartnerEvent): List<String> =
     event.artists.filterNot { artist ->
-        event.artists.count { other -> other != artist && named(other, lettersOf(artist)) } >= 2
+        event.artists.count { other -> other != artist && named(name = other, within = lettersOf(artist)) } >= 2
     }

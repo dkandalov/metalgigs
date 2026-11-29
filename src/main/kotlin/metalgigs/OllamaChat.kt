@@ -71,7 +71,7 @@ internal fun Chat.Companion.Ollama(
                     ChatResponse.Metadata(
                         ResponseId.of(reply.createdAt),
                         ModelName.of(reply.model),
-                        TokenUsage(reply.promptEvalCount, reply.evalCount),
+                        TokenUsage(input = reply.promptEvalCount, output = reply.evalCount),
                     ),
                 ),
             )
