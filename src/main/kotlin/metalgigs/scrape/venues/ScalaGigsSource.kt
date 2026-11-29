@@ -32,7 +32,7 @@ class ScalaGigsSource(private val client: HttpHandler, private val joinedActs: J
                     GigTitle(link.text()),
                     GigDate(year.toInt(), Month.valueOf(monthName.uppercase()), day.toInt()),
                     posterUrlFrom(gigUrl, backgroundImageUrlPattern.find(item.select(".tb-event-feature-pic").attr("style"))?.groupValues?.get(1)),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage),
                     status = null,
                 )

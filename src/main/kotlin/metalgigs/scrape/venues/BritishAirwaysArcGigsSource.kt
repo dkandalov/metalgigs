@@ -32,7 +32,7 @@ class BritishAirwaysArcGigsSource(private val client: HttpHandler, private val j
             strapline?.let { billedTitle(it, listedAs) } ?: listedAs,
             startDateOf(card),
             posterUrlFrom(gigUrl, posterOn(eventPage)),
-            descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+            descriptionFrom(eventPageContent(eventPage), gigUrl),
             strapline?.let { billedLineup(it) } ?: Lineup.none,
             status = null,
         )

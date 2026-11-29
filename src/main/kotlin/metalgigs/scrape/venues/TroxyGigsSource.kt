@@ -29,7 +29,7 @@ class TroxyGigsSource(private val client: HttpHandler) : GigsSource {
                     titleWithStatus(card),
                     dateOf(card),
                     posterUrlFrom(gigUrl, ticketmasterUpload(card.select(".troxy-whatson-card__upper__img img").attr("abs:src"))),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     Lineup.none,
                     statusOf(card),
                 )

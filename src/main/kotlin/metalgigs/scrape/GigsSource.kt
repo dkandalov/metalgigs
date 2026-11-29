@@ -28,11 +28,11 @@ internal fun fetchPage(client: HttpHandler, url: String, headers: List<Pair<Stri
 }
 
 internal fun fetchDescription(client: HttpHandler, url: GigUrl, content: (Document) -> String?) =
-    descriptionFrom(Jsoup.parse(fetchPage(client, url.value), url.value), url, content)
+    descriptionFrom(content(Jsoup.parse(fetchPage(client, url.value), url.value)), url)
 
-internal fun descriptionFrom(page: Document, url: GigUrl, content: (Document) -> String?) =
+internal fun descriptionFrom(content: String?, url: GigUrl) =
     GigDescription(
-        content(page)
+        content
             ?: error("No description found on event page $url - the venue's selectors may no longer match it")
     )
 

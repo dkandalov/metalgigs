@@ -38,7 +38,7 @@ class DingwallsGigsSource(private val client: HttpHandler, private val joinedAct
                     listedAs,
                     date,
                     posterUrlFrom(gigUrl, item.select(".elementor-widget-theme-post-featured-image img").attr("abs:src")),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage, listedAs),
                     status = null,
                 )

@@ -39,7 +39,7 @@ class NewCrossInnGigsSource(private val client: HttpHandler) : GigsSource {
                     titleWithLineup(listedAs, performers) ?: listedAs,
                     GigDate(year.toInt(), monthsByShortName.getValue(month), day.toInt()),
                     posterUrlFrom(gigUrl, item.select("img").attr("abs:src")),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     lineupFrom(performers),
                     status = null,
                 )

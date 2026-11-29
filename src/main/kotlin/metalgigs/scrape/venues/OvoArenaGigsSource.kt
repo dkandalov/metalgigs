@@ -38,7 +38,7 @@ class OvoArenaGigsSource(private val client: HttpHandler, private val joinedActs
                     titleFrom(event.title),
                     date,
                     posterUrlFrom(gigUrl(event, date), event.imageUrl),
-                    descriptionFrom(eventPage, GigUrl(event.url), ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), GigUrl(event.url)),
                     billedLineup(eventPage),
                     status = null,
                 )

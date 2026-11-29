@@ -58,7 +58,7 @@ internal class AltTicketsVenueGigsSource(
                 GigDate(event.startDate.take(10)),
                 // Why this size: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
                 posterUrlFrom(gigUrl, posterIn(eventPage)),
-                descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                descriptionFrom(eventPageContent(eventPage), gigUrl),
                 billedLineup(eventPage),
                 status = null,
             )

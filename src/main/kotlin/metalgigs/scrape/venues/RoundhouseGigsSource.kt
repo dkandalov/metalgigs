@@ -39,7 +39,7 @@ class RoundhouseGigsSource(private val client: HttpHandler) : GigsSource {
                         item.select(".event-card__image img").attr("abs:src")
                             .ifBlank { eventPage.select(".event-hero img").attr("abs:src") }
                     ),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     Lineup.none,
                     status = null,
                 )

@@ -28,7 +28,7 @@ class AlexandraPalaceGigsSource(private val client: HttpHandler, private val joi
                     // A couple of events have no image at all - no img tag, not just a missing srcset.
                     // Why the widest srcset entry: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
                     posterUrlFrom(gigUrl, item.select(".event_img img").widestImageUrl()),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage),
                     status = null,
                 )

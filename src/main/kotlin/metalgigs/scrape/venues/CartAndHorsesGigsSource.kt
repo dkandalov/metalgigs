@@ -36,7 +36,7 @@ class CartAndHorsesGigsSource(private val client: HttpHandler, private val joine
                 GigDate(currentYear, monthsByShortName.getValue(month), entry.selectFirst(".calendar-list__day")!!.text().toInt()),
                 // Why the page's image: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
                 posterUrlFrom(gigUrl, eventPage.selectFirst("a.hb-single")?.attr("abs:href")),
-                descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                descriptionFrom(eventPageContent(eventPage), gigUrl),
                 lineupHeadedBy(listedAs, joinedActs),
                 status = null,
             )

@@ -43,7 +43,7 @@ class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private v
                     GigTitle(link.text()),
                     GigDate(currentYear, month, item.select(".event__item__date__numeric").text().toInt()),
                     posterUrlFrom(gigUrl, thumbnailSuffixPattern.replace(thumbnailUrl, "$1")),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage),
                     status = null,
                 )

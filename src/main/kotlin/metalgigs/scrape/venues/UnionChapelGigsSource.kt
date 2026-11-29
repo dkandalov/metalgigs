@@ -29,7 +29,7 @@ class UnionChapelGigsSource(private val client: HttpHandler, private val joinedA
                     GigTitle(item.select(".card-title").first()!!.text()),
                     GigDate(item.attr("data-chron").substringBefore(' ')),
                     posterUrlFrom(gigUrl, backgroundImageUrlPattern.find(item.select(".card-image").attr("style"))?.groupValues?.get(1)),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage),
                     status = null,
                 )

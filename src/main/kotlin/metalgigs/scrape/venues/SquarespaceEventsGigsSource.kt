@@ -77,7 +77,7 @@ internal class SquarespaceEventsGigsSource(
                                 item.select(".eventlist-excerpt").textOrNull()
                                     ?: error("No excerpt on the listing for $gigUrl - the venue's listing selector may no longer match it")
                             )
-                            else -> descriptionFrom(eventPage, gigUrl, ::eventPageContent)
+                            else -> descriptionFrom(eventPageContent(eventPage), gigUrl)
                         },
                         Lineup.none,
                         status = null,

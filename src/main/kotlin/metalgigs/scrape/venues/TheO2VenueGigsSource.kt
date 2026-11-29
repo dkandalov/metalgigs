@@ -51,7 +51,7 @@ internal class TheO2VenueGigsSource(
                     // each card carries a 480x281 crop and a square one of at least 564px, and it's
                     // the square that survives render's own square crop rather than being letterboxed
                     posterUrlFrom(gigUrl, item.select(".thumb img.square").attr("abs:src")),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     billedLineup(eventPage),
                     status = null,
                 )

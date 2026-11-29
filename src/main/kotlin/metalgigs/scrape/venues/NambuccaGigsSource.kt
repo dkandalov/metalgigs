@@ -33,7 +33,7 @@ class NambuccaGigsSource(private val client: HttpHandler, private val joinedActs
                     listedAs,
                     GigDate(currentYear, month, card.select(".eventlist_day").text().trim().toInt()),
                     posterUrlFrom(gigUrl, posterOn(eventPage)),
-                    descriptionFrom(eventPage, gigUrl, ::eventPageContent),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
                     lineupHeadedBy(listedAs, joinedActs),
                     status = null,
                 )
