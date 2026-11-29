@@ -75,6 +75,7 @@ data class VenueId(val value: String) {
     override fun toString() = value
 }
 
-data class Venue(val id: VenueId, val name: String) {
+// Why a venue has other spellings: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
+data class Venue(val id: VenueId, val name: String, val alsoWrittenAs: List<String> = emptyList()) {
     override fun toString() = name
 }

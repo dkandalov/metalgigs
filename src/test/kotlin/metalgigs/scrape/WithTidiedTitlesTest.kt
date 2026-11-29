@@ -170,7 +170,59 @@ class WithTidiedTitlesTest {
         expectThat(titlesListedAs(meantAsWritten)).isEqualTo(meantAsWritten.map(::GigTitle))
     }
 
-    // OVO Arena's heading leads into a tagline the page sets apart from it
+    @Test
+    fun `drops the venue's own name a title ends on`() {
+        val cartAndHorses = Venue(someVenue, "Cart & Horses")
+        expectThat(
+            titlesListedAs(
+                listOf(
+                    "ATOMIC ROOSTER at Cart & Horses",
+                    "Wrong Jovi – Live at Cart & Horses, London",
+                    "BRITISH LION's 6 NIGHTS RESIDENCY at CART & HORSES E15 - ON SALE NOW‼️",
+                    "UP THE IRONS: London's Debut At Cart & Horses",
+                    // the comma it ended on was all that kept the bill from being separated
+                    "WE THREE KINGS + THE HEAT INC @ The Cart & Horses, London",
+                    "WHITESNAKES UK – Halloween Special at Cart & Horses - SOLD OUT",
+                ),
+                cartAndHorses,
+            )
+        ).isEqualTo(
+            listOf(
+                GigTitle("ATOMIC ROOSTER"),
+                GigTitle("Wrong Jovi"),
+                GigTitle("BRITISH LION's 6 NIGHTS RESIDENCY"),
+                GigTitle("UP THE IRONS: London's Debut"),
+                GigTitle("WE THREE KINGS / THE HEAT INC"),
+                GigTitle("WHITESNAKES UK – Halloween Special - SOLD OUT"),
+            )
+        )
+        expectThat(titlesListedAs(listOf("Propaganda - Indie Club Night at Barfly!"), Venue(someVenue, "Barfly")))
+            .isEqualTo(listOf(GigTitle("Propaganda - Indie Club Night")))
+        expectThat(titlesListedAs(listOf("Maze live at the 229"), Venue(someVenue, "229")))
+            .isEqualTo(listOf(GigTitle("Maze")))
+    }
+
+    @Test
+    fun `drops the venue under the name its own listing writes it`() {
+        val taproom = Venue(someVenue, "Blondies Brewery Taproom", listOf("Blondies Taproom"))
+        expectThat(titlesListedAs(listOf("Savanah | Sleeping Mountain at Blondies Taproom"), taproom))
+            .isEqualTo(listOf(GigTitle("Savanah | Sleeping Mountain")))
+    }
+
+    @Test
+    fun `leaves a venue that isn't the gig's own`() {
+        val meantAsWritten = listOf("COFFINS @ DOWNSTAIRS AT THE DOME", "SABBAT @ HELGIS / VENOMWOLF")
+        expectThat(titlesListedAs(meantAsWritten, Venue(someVenue, "The Black Heart")))
+            .isEqualTo(meantAsWritten.map(::GigTitle))
+    }
+
+    @Test
+    fun `leaves a venue the title says something with`() {
+        val meantAsWritten = listOf("ION MAIDEN Live at Cart & Horses - 1st Night!!!", "Live at Cart & Horses with Ed Gamble")
+        expectThat(titlesListedAs(meantAsWritten, Venue(someVenue, "Cart & Horses")))
+            .isEqualTo(meantAsWritten.map(::GigTitle))
+    }
+
     @Test
     fun `drops a comma a title ends on`() {
         expectThat(titlesListedAs(listOf("Within Temptation,", "FOSSILIZATION + PHOBOCOSM ,")))
@@ -183,9 +235,9 @@ class WithTidiedTitlesTest {
         expectThat(titlesListedAs(meantAsWritten)).isEqualTo(meantAsWritten.map(::GigTitle))
     }
 
-    private fun titlesListedAs(titles: List<String>): List<GigTitle> {
+    private fun titlesListedAs(titles: List<String>, at: Venue = Venue(someVenue, "Some Venue")): List<GigTitle> {
         val listing = object : GigsSource {
-            override val venue = Venue(someVenue, "Some Venue")
+            override val venue = at
             override fun latestGigs() =
                 titles.mapIndexed { i, title -> gig(GigTitle(title), "https://example.com/$i", realText) }
         }

@@ -127,7 +127,7 @@ val signatureBrewBlackhorseRoad = Venue(VenueId("signature-brew-blackhorse-road"
 class SignatureBrewBlackhorseRoadGigsSource(client: HttpHandler) :
     GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Signature Brew Blackhorse Road", venue = signatureBrewBlackhorseRoad)
 
-val blondiesBreweryTaproom = Venue(VenueId("blondies-taproom"), "Blondies Brewery Taproom")
+val blondiesBreweryTaproom = Venue(VenueId("blondies-taproom"), "Blondies Brewery Taproom", listOf("Blondies Taproom"))
 
 class BlondiesBreweryTaproomGigsSource(client: HttpHandler) :
     GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Blondies Brewery", venue = blondiesBreweryTaproom)
