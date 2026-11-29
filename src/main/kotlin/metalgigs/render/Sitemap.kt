@@ -3,14 +3,12 @@ package metalgigs.render
 import java.io.File
 import java.time.LocalDate
 
-private const val siteUrl = "https://metalgigs.london/"
-
 fun sitemapXml(lastModified: LocalDate): String =
     """
         <?xml version="1.0" encoding="UTF-8"?>
         <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url>
-                <loc>$siteUrl</loc>
+                <loc>https://metalgigs.london/</loc>
                 <lastmod>$lastModified</lastmod>
             </url>
         </urlset>

@@ -175,7 +175,10 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
                 scraped = listing,
                 previous = currentGigs.filter { it.id.venueId == venueId },
                 from = GigDate(LocalDate.now()),
-                samePicture = { one, other -> samePicture(client, one, other) },
+                samePicture = { one, other ->
+                    resultFrom { samePixels(downloadToCache(client, one, imageCacheDir), downloadToCache(client, other, imageCacheDir)) }
+                        .valueOrNull() ?: false
+                },
             ) {
                 missingGigSays(unredirectedClient, it, sourcesByVenueId.getValue(venueId)::saysNotFound)
             }
@@ -430,10 +433,6 @@ private fun cacheImagesReportingFailures(client: HttpHandler, gigs: List<Gig>, w
         failures.forEach { println("  $it") }
     }
 }
-
-private fun samePicture(client: HttpHandler, one: PosterUrl, other: PosterUrl): Boolean =
-    resultFrom { samePixels(downloadToCache(client, one, imageCacheDir), downloadToCache(client, other, imageCacheDir)) }
-        .valueOrNull() ?: false
 
 // keep is every metal gig, not just the rendered ones, so a gig off either end of the page's window
 // - already played, or further than a year out - doesn't take its image with it. Only an image no

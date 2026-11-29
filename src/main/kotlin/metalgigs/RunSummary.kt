@@ -92,15 +92,15 @@ internal fun withClassifications(
 private val tableColumns = listOf("Venue", "Listed", "New", "Changed", "Old", "Took", "Classified", "Problems")
 
 // Venues with nothing to count sink to the bottom, where their state is the only thing to read.
-private val listingsFirst = compareBy<VenueRun> { rank(it.listing) }
+private val listingsFirst = compareBy<VenueRun> {
+    when (it.listing) {
+        is VenueListing.Listed -> 0
+        VenueListing.Failed -> 1
+        VenueListing.SkippedByCooldown -> 2
+    }
+}
     .thenByDescending { (it.listing as? VenueListing.Listed)?.listed ?: 0 }
     .thenBy { venue(it.venueId).name }
-
-private fun rank(listing: VenueListing) = when (listing) {
-    is VenueListing.Listed -> 0
-    VenueListing.Failed -> 1
-    VenueListing.SkippedByCooldown -> 2
-}
 
 private fun cellsFor(run: VenueRun): List<String> =
     listOf(venue(run.venueId).name) + countCells(run.listing) +

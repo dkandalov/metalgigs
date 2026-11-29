@@ -53,7 +53,9 @@ fun downloadToCache(client: HttpHandler, imageUrl: PosterUrl, cacheDir: File): F
     val file = cachedImageFile(cacheDir, imageUrl)
     if (!file.exists()) {
         cacheDir.mkdirs()
-        file.writeBytes(fetchBytes(client, imageUrl.value, "image at $imageUrl"))
+        val response = client(Request(GET, imageUrl.value))
+        check(response.status.successful) { "Failed to fetch image at $imageUrl: ${response.status}" }
+        file.writeBytes(response.body.stream.readBytes())
     }
     return file
 }
@@ -73,9 +75,3 @@ fun imageUrlExtension(url: String): String =
 
 private fun shortHash(value: String): String =
     MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }.take(8)
-
-private fun fetchBytes(client: HttpHandler, url: String, errorContext: String): ByteArray {
-    val response = client(Request(GET, url))
-    check(response.status.successful) { "Failed to fetch $errorContext: ${response.status}" }
-    return response.body.stream.readBytes()
-}
