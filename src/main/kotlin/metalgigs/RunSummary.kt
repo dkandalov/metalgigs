@@ -57,11 +57,11 @@ internal fun venueRunsFrom(
 }
 
 internal fun withClassifications(
-    scraped: List<VenueRun>,
+    scrapeRuns: List<VenueRun>,
     classified: Map<VenueId, Int>,
     failedToClassify: Map<VenueId, Int>,
 ) =
-    scraped.map { run ->
+    scrapeRuns.map { run ->
         run.copy(
             classified = classified[run.venueId] ?: 0,
             problems = run.problems + couldNotClassify(failedToClassify[run.venueId]),

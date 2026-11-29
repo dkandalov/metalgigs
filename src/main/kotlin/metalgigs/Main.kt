@@ -83,7 +83,7 @@ private fun dailyUpdate(today: LocalDate = LocalDate.now(), force: Boolean = fal
     }
 
     println("== scrape ==")
-    val scraped = scrapeGigs(force = force)
+    val scrapeRuns = scrapeGigs(force = force)
 
     println()
     println("== classify ==")
@@ -94,7 +94,7 @@ private fun dailyUpdate(today: LocalDate = LocalDate.now(), force: Boolean = fal
     println()
     println("== venues ==")
     val venueRuns = withClassifications(
-        scraped,
+        scrapeRuns,
         classified = classification.classified.groupingBy { it.id.venueId }.eachCount(),
         failedToClassify = classification.failed.groupingBy { (gig, _) -> gig.id.venueId }.eachCount(),
     )
