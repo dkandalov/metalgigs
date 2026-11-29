@@ -18,7 +18,7 @@ class LogCompactionTest {
 
     private fun gigsLog(entries: List<LogEntry>): GigsLog {
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
-        return GigsLog(file).apply { appendEntries(entries) }
+        return GigsLog(file).apply { append(entries) }
     }
 
     // the earliest is kept for firstSeenAt; between the two ends is history nothing reads

@@ -196,7 +196,7 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     withdrawals.forEach { println("  ${venueWithId(it.id.venueId)} withdrew ${it.id.url}") }
 
     val observed = toObserve.filterNot { it.id.venueId in withheldVenues }.map { gig -> GigObserved(gig, now) }
-    log.appendEntries(observed + replacements + withdrawals)
+    log.append(observed + replacements + withdrawals)
     val withheld = toObserve.size - observed.size
     println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
         if (withheld > 0) ", withholding $withheld that failed validation" else "")
@@ -247,7 +247,7 @@ private fun classifyUnclassifiedGigs(venueIds: Set<VenueId> = emptySet(), limit:
     val classifier = WithAlwaysMetalVenues(LlmGigClassifier(client, chat))
     val run = classifyGigs(toConsider, settled, recordedAt, limit, classifier)
     val classifications = run.classified
-    log.appendEntries(classifications)
+    log.append(classifications)
 
     val affectedKeys = classifications.map { it.id }.toSet()
     val statusByGig = log.classificationStatus()
@@ -290,7 +290,7 @@ private fun renderGigsHtml(today: LocalDate = LocalDate.now(), force: Boolean = 
     val publishedHtml = indexFile.takeIf { it.exists() }?.readText()
     val archived = archiveRender(html, renderedDir, indexFile, renderedAt)
     val sitemapUpdated = updateSitemap(sitemapFile, publishedHtml, html, today)
-    log.appendEntries(listOf(GigsRendered(archived.name, gigs.size, today, renderedAt)))
+    log.append(listOf(GigsRendered(archived.name, gigs.size, today, renderedAt)))
 
     println("Rendered ${gigs.size} gig(s) as of $today to $indexFile, archived as $archived")
     println(if (sitemapUpdated) "  $sitemapFile now says lastmod $today" else "  page unchanged, so $sitemapFile keeps its lastmod")
@@ -324,7 +324,7 @@ private fun overrideGigGenre(url: String, genre: Genre) {
     val gig = log.currentGigs().find { it.id.url == GigUrl(url) }
         ?: error("No current gig found with url $url")
 
-    log.appendEntries(listOf(
+    log.append(listOf(
         GigClassified(gig.id, Instant.now(), genre, ClassificationSource.User),
     ))
 }
@@ -336,7 +336,7 @@ private fun compactLog() {
 
     val compactedFile = File("events-compacted.ndjson").apply { delete() }
     try {
-        GigsLog(compactedFile).appendEntries(compacted.entries)
+        GigsLog(compactedFile).append(compacted.entries)
         val compactedLog = GigsLog(compactedFile)
 
         check(compactedLog.currentGigs().toSet() == log.currentGigs().toSet()) { "Compacted log holds different gigs" }

@@ -23,7 +23,7 @@ class GigsLog(private val file: File) {
     var entries: List<LogEntry> = if (file.exists()) readLogEntries(file) else emptyList()
         private set
 
-    fun appendEntries(newEntries: List<LogEntry>) {
+    fun append(newEntries: List<LogEntry>) {
         val sequenced = sequenced(newEntries)
         FileWriter(file, true).buffered().use { writer ->
             toNdJson(JLogEntry)(sequenced).forEach { writer.appendLine(it) }
