@@ -7,13 +7,13 @@ import java.io.PrintStream
 
 // The columns of venueRunTable that are known while venues are still being scraped: new, changed
 // and old need every listing held against the log, and classified is the step after.
-internal class ScrapeTable(venues: List<VenueId>, private val toScrape: Int, private val console: PrintStream) {
+internal class ScrapeTable(venueIds: List<VenueId>, private val toScrape: Int, private val console: PrintStream) {
     // What System.out has to be while a venue is scraped: a source prints what it skipped as it
     // goes, which would otherwise land on the end of that venue's open row.
     val sourceOutput = PrintStream(SourceOutput(), true, console.charset())
 
     private val widths = listOf(
-        (venues.map { venue(it).name } + columns.first()).maxOf { it.length },
+        (venueIds.map { venue(it).name } + columns.first()).maxOf { it.length },
         listOf(columns[1], FAILED, SKIPPED).maxOf { it.length },
         WIDEST_TOOK.length,
         0,

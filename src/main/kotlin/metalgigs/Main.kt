@@ -483,10 +483,10 @@ private fun printBreakdown(label: String, gigs: List<Gig>, statusByGig: Map<GigI
     println("  Pending: ${gigs.size - metal - other}")
 }
 
-fun fetchPosterForClassifying(client: HttpHandler, imageUrl: PosterUrl): Content.Image {
+fun fetchPosterForClassifying(client: HttpHandler, posterUrl: PosterUrl): Content.Image {
     val resized = File.createTempFile("classify-poster", ".webp")
     try {
-        convertToWebp(source = downloadToCache(client, imageUrl, imageCacheDir), target = resized)
+        convertToWebp(source = downloadToCache(client, posterUrl, imageCacheDir), target = resized)
         return Content.Image(Resource.Binary(Base64Blob.encode(resized.readBytes()), MimeType.IMAGE_WEBP))
     } finally {
         resized.delete()

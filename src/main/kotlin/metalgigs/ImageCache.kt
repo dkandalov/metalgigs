@@ -49,12 +49,12 @@ fun unpublishedImageFiles(keptGigs: List<Gig>, publishedFiles: List<File>): List
     return publishedFiles.filter { it.name !in expectedFileNames }
 }
 
-fun downloadToCache(client: HttpHandler, imageUrl: PosterUrl, cacheDir: File): File {
-    val file = cachedImageFile(cacheDir, imageUrl)
+fun downloadToCache(client: HttpHandler, posterUrl: PosterUrl, cacheDir: File): File {
+    val file = cachedImageFile(cacheDir, posterUrl)
     if (!file.exists()) {
         cacheDir.mkdirs()
-        val response = client(Request(GET, imageUrl.value))
-        check(response.status.successful) { "Failed to fetch image at $imageUrl: ${response.status}" }
+        val response = client(Request(GET, posterUrl.value))
+        check(response.status.successful) { "Failed to fetch image at $posterUrl: ${response.status}" }
         file.writeBytes(response.body.stream.readBytes())
     }
     return file
@@ -63,8 +63,8 @@ fun downloadToCache(client: HttpHandler, imageUrl: PosterUrl, cacheDir: File): F
 fun publishedImageFileName(gig: Gig): String =
     "${gig.date}-${gig.id.venueId}-${shortHash(gig.posterUrl.value)}.webp"
 
-private fun cachedImageFile(cacheDir: File, imageUrl: PosterUrl): File =
-    File(cacheDir, "${shortHash(imageUrl.value)}.${imageUrlExtension(imageUrl.value)}")
+private fun cachedImageFile(cacheDir: File, posterUrl: PosterUrl): File =
+    File(cacheDir, "${shortHash(posterUrl.value)}.${imageUrlExtension(posterUrl.value)}")
 
 // only the last path segment is looked at, because a url whose own file name has no extension - the
 // Music Glue CDN names Windmill Brixton's posters after the event, extensionless - would otherwise

@@ -69,8 +69,8 @@ class GigsLog(private val file: File) {
             .groupBy { it.id }
             .mapValues { (_, observations) -> observations.minOf { it.recordedAt } }
 
-        return own.mapValues { (gig, _) ->
-            generateSequence(gig) { replacedBy[it] }.mapNotNull { own[it] }.min()
+        return own.mapValues { (id, _) ->
+            generateSequence(id) { replacedBy[it] }.mapNotNull { own[it] }.min()
         }
     }
 
@@ -87,7 +87,7 @@ class GigsLog(private val file: File) {
                 effectiveClassification(classifications)
                     ?.let { ClassificationStatus.Classified(it.genre) } ?: ClassificationStatus.Pending
             }
-        return inheritedFrom(own.keys).mapNotNull { (gig, answers) -> own[answers]?.let { gig to it } }.toMap() + own
+        return inheritedFrom(own.keys).mapNotNull { (id, answers) -> own[answers]?.let { id to it } }.toMap() + own
     }
 
     fun metalGigs(): List<Gig> {
@@ -147,8 +147,8 @@ class GigsLog(private val file: File) {
     private fun inheritedFrom(known: Set<GigId>): Map<GigId, GigId> {
         val replacedBy = replacedBy()
         return replacedBy.keys.filterNot { it in known }
-            .mapNotNull { gig ->
-                generateSequence(replacedBy[gig]) { replacedBy[it] }.firstOrNull { it in known }?.let { gig to it }
+            .mapNotNull { id ->
+                generateSequence(replacedBy[id]) { replacedBy[it] }.firstOrNull { it in known }?.let { id to it }
             }
             .toMap()
     }
