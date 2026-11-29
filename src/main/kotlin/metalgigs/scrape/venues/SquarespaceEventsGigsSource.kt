@@ -10,6 +10,37 @@ import java.text.Normalizer
 import kotlin.text.RegexOption.COMMENTS
 import kotlin.text.RegexOption.IGNORE_CASE
 
+val theBlackHeart = Venue(VenueId("black-heart"), "The Black Heart")
+
+class TheBlackHeartGigsSource(client: HttpHandler) :
+    GigsSource by WithLineupsOnDiceAt(
+        "The Black Heart",
+        WithBilledGuests(SquarespaceEventsGigsSource(client, url = "https://www.ourblackheart.com/events", venue = theBlackHeart)),
+        client,
+    )
+
+val theDome = Venue(VenueId("dome"), "The Dome")
+
+class DomeLondonGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
+    GigsSource by WithLineupsOnDiceAt(
+        "The Dome",
+        WithSupportsBilledInTheOpeningLine(SquarespaceEventsGigsSource(client, url = "https://www.domelondon.co.uk/whatson", venue = theDome), joinedActs),
+        client,
+    )
+
+val fiddlersElbow = Venue(VenueId("fiddlers-elbow"), "The Fiddler's Elbow")
+
+class FiddlersElbowGigsSource(client: HttpHandler) :
+    GigsSource by SquarespaceEventsGigsSource(
+        client,
+        url = "https://www.thefiddlerselbow.co.uk/whos-playing",
+        venue = fiddlersElbow,
+        descriptionFrom = SquarespaceDescription.ListingExcerpt,
+        skippableGigs = setOf(
+            GigUrl("https://www.thefiddlerselbow.co.uk/whos-playing/s-for-sierra-ep-launch-party1992026"),
+        ),
+    )
+
 // most Squarespace venues write a gig's blurb on its own event page, but The Fiddler's Elbow leaves
 // every one of those empty and puts the whole thing in the listing's excerpt instead - which also
 // means one request for the listing rather than one more per gig
@@ -83,8 +114,6 @@ internal class SquarespaceEventsGigsSource(
     // in its place, so the boundaries are marked with a character no promoter types and cut after.
     private val lineMark = "\u241E"
 }
-
-val theBlackHeart = Venue(VenueId("black-heart"), "The Black Heart")
 
 // Why a title is composed from the bill: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
 internal class WithBilledGuests(private val source: GigsSource) : GigsSource by source {
@@ -172,22 +201,6 @@ internal class WithBilledGuests(private val source: GigsSource) : GigsSource by 
     private val guestsInTitle = 3
 }
 
-class TheBlackHeartGigsSource(client: HttpHandler) :
-    GigsSource by WithLineupsOnDiceAt(
-        "The Black Heart",
-        WithBilledGuests(SquarespaceEventsGigsSource(client, url = "https://www.ourblackheart.com/events", venue = theBlackHeart)),
-        client,
-    )
-
-val theDome = Venue(VenueId("dome"), "The Dome")
-
-class DomeLondonGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
-    GigsSource by WithLineupsOnDiceAt(
-        "The Dome",
-        WithSupportsBilledInTheOpeningLine(SquarespaceEventsGigsSource(client, url = "https://www.domelondon.co.uk/whatson", venue = theDome), joinedActs),
-        client,
-    )
-
 // The Dome's copy opens on who presents the gig and who plays it - "Action! presents URNE with special
 // guests The Grey and Moon Reaper live at The Dome" - on 49 of the 55 gigs listed on 2026-11-15, the
 // promoter's name sometimes on a line of its own above it.
@@ -206,16 +219,3 @@ internal class WithSupportsBilledInTheOpeningLine(private val source: GigsSource
     private val promoterAlone = Regex("""\bpresents?\s*$""", IGNORE_CASE)
     private val supportsBilled = Regex("""\b(?:plus|with)\s+(?:very\s+)?(?:special\s+guests?|supports?)\b.*?(?=\s+live\b|$)""", IGNORE_CASE)
 }
-
-val fiddlersElbow = Venue(VenueId("fiddlers-elbow"), "The Fiddler's Elbow")
-
-class FiddlersElbowGigsSource(client: HttpHandler) :
-    GigsSource by SquarespaceEventsGigsSource(
-        client,
-        url = "https://www.thefiddlerselbow.co.uk/whos-playing",
-        venue = fiddlersElbow,
-        descriptionFrom = SquarespaceDescription.ListingExcerpt,
-        skippableGigs = setOf(
-            GigUrl("https://www.thefiddlerselbow.co.uk/whos-playing/s-for-sierra-ep-launch-party1992026"),
-        ),
-    )

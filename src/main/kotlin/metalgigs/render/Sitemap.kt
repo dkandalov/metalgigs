@@ -3,17 +3,6 @@ package metalgigs.render
 import java.io.File
 import java.time.LocalDate
 
-fun sitemapXml(lastModified: LocalDate): String =
-    """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-            <url>
-                <loc>https://metalgigs.london/</loc>
-                <lastmod>$lastModified</lastmod>
-            </url>
-        </urlset>
-    """.trimIndent() + "\n"
-
 // The scheduled job renders three times a day and most of those runs produce the html that is
 // already published, so a lastmod taken from the render instant would announce a change on every
 // one of them. A crawler that finds the date unreliable stops believing it, hence dating the page
@@ -24,3 +13,14 @@ fun updateSitemap(sitemapFile: File, publishedHtml: String?, html: String, on: L
     sitemapFile.writeText(sitemapXml(on))
     return true
 }
+
+fun sitemapXml(lastModified: LocalDate): String =
+    """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url>
+                <loc>https://metalgigs.london/</loc>
+                <lastmod>$lastModified</lastmod>
+            </url>
+        </urlset>
+    """.trimIndent() + "\n"

@@ -8,6 +8,102 @@ import org.http4k.core.Request
 import org.http4k.core.Status.Companion.NOT_FOUND
 import org.jsoup.parser.Parser
 
+val twoTwoNine = Venue(VenueId("229"), "229")
+
+class TwoTwoNineGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "229", venue = twoTwoNine)
+
+val signatureBrewHaggerston = Venue(VenueId("signature-brew-haggerston"), "Signature Brew Haggerston")
+
+class SignatureBrewHaggerstonGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Signature Brew Haggerston", venue = signatureBrewHaggerston, notAGig = comedyIncorporated)
+
+// Comedy Incorporated runs a stand-up night rather than a gig, seven of the 45 events this venue
+// listed on 2026-08-29 - five under its name alone and two subtitled "Killer 10s".
+private val comedyIncorporated = namedLike(Regex("""Comedy Incorporated""", RegexOption.IGNORE_CASE))
+
+val signatureBrewBlackhorseRoad = Venue(VenueId("signature-brew-blackhorse-road"), "Signature Brew Blackhorse Road")
+
+class SignatureBrewBlackhorseRoadGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Signature Brew Blackhorse Road", venue = signatureBrewBlackhorseRoad)
+
+val blondiesBreweryTaproom = Venue(VenueId("blondies-taproom"), "Blondies Brewery Taproom", listOf("Blondies Taproom"))
+
+class BlondiesBreweryTaproomGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Blondies Brewery", venue = blondiesBreweryTaproom)
+
+val blondiesBar = Venue(VenueId("blondies-bar"), "Blondies Bar")
+
+class BlondiesBarGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Blondies", venue = blondiesBar)
+
+val helgis = Venue(VenueId("helgis"), "Helgi's")
+
+class HelgisGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Helgi's", venue = helgis)
+
+val barfly = Venue(VenueId("barfly"), "Barfly")
+
+class BarflyGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(
+        client,
+        venueFilter = "Barfly Camden",
+        venue = barfly,
+        skippableGigs = setOf(
+            // published with no image: `images` is empty and every size under `event_images` null, the
+            // only one of the 27 events listed on 2026-11-25
+            GigUrl("https://dice.fm/event/5wo55w-mock-tudors-31st-jan-barfly-camden-london-tickets"),
+        ),
+    )
+
+val strongroom = Venue(VenueId("strongroom"), "Strongroom")
+
+class StrongroomGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Strongroom", venue = strongroom, notAGig = strongroomsOtherNights)
+
+// The bar's standing nights that aren't gigs, four of the 23 events it listed on 2026-11-19: Kino's
+// film screening twice, the monthly quiz and Fireworks Comedy's stand-up.
+private val strongroomsOtherNights = namedLike(Regex("""Short Film Open Screen|Quiz Night|Fireworks Comedy""", RegexOption.IGNORE_CASE))
+
+val shacklewellArms = Venue(VenueId("shacklewell-arms"), "The Shacklewell Arms")
+
+// DJ nights are more than half of what it lists, 51 of the 96 events on 2026-11-26 under fifteen
+// names, so they are dropped by how Dice files them rather than by name.
+class ShacklewellArmsGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(
+        client,
+        venueFilter = "The Shacklewell Arms",
+        venue = shacklewellArms,
+        notAGig = { event -> !event.isFiledAsAGig },
+        placeholderCopy = supportsUnannounced,
+    )
+
+// What the venue writes where a promoter wrote nothing, the whole description of ten of its 45
+// gigs on 2026-11-26 - nine as "Support act(s): tbc" and one as "Support acts(s): tbc".
+private val supportsUnannounced = Regex("""Support acts?\(s\): tbc""", RegexOption.IGNORE_CASE)
+
+val earth = Venue(VenueId("earth"), "EartH")
+
+// Dice's filter also answers with a night shared between venues - Pitchfork's Dalston Takeover, at
+// "Various Venues: EartH, Shacklewell Arms, ..." - and 13 of the 65 events listed on 2026-11-26 were
+// DJ nights, comedy, talks and a record fair.
+class EarthGigsSource(client: HttpHandler) :
+    GigsSource by DicePartnerVenueGigsSource(
+        client,
+        venueFilter = "EartH",
+        venue = earth,
+        notAGig = { event -> !event.isFiledAsAGig || event.venue != "EartH" },
+        venuesOwnLines = earthsOwnLines,
+    )
+
+// The venue opens each listing on its room and closes it on its access FAQ, its studios and
+// sometimes a levy, each a line of its own around the promoter's copy.
+// Why they are cut: docs/adr/0007-a-description-is-the-gigs-own-copy.md
+private val earthsOwnLines = Regex(
+    """This event will take place in EartH \w+\.|For more information on access at EartH.*|EartH is a social enterprise.*|Ticket price includes a £[\d.]+ venue restoration levy\.?""",
+    RegexOption.IGNORE_CASE,
+)
+
 // shared by every venue listed through Dice.
 // Why the partner API and its public key: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md
 private class DicePartnerVenueGigsSource(
@@ -107,101 +203,5 @@ private class DicePartnerVenueGigsSource(
 // WithTidiedTitles normalises one a venue typed its own way (ADR 6).
 internal const val cancelledSuffix = " - CANCELLED"
 internal const val soldOutSuffix = " - SOLD OUT"
-
-val twoTwoNine = Venue(VenueId("229"), "229")
-
-class TwoTwoNineGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "229", venue = twoTwoNine)
-
-val signatureBrewHaggerston = Venue(VenueId("signature-brew-haggerston"), "Signature Brew Haggerston")
-
-class SignatureBrewHaggerstonGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Signature Brew Haggerston", venue = signatureBrewHaggerston, notAGig = comedyIncorporated)
-
-// Comedy Incorporated runs a stand-up night rather than a gig, seven of the 45 events this venue
-// listed on 2026-08-29 - five under its name alone and two subtitled "Killer 10s".
-private val comedyIncorporated = namedLike(Regex("""Comedy Incorporated""", RegexOption.IGNORE_CASE))
-
-val signatureBrewBlackhorseRoad = Venue(VenueId("signature-brew-blackhorse-road"), "Signature Brew Blackhorse Road")
-
-class SignatureBrewBlackhorseRoadGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Signature Brew Blackhorse Road", venue = signatureBrewBlackhorseRoad)
-
-val blondiesBreweryTaproom = Venue(VenueId("blondies-taproom"), "Blondies Brewery Taproom", listOf("Blondies Taproom"))
-
-class BlondiesBreweryTaproomGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Blondies Brewery", venue = blondiesBreweryTaproom)
-
-val blondiesBar = Venue(VenueId("blondies-bar"), "Blondies Bar")
-
-class BlondiesBarGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Blondies", venue = blondiesBar)
-
-val helgis = Venue(VenueId("helgis"), "Helgi's")
-
-class HelgisGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Helgi's", venue = helgis)
-
-val barfly = Venue(VenueId("barfly"), "Barfly")
-
-class BarflyGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(
-        client,
-        venueFilter = "Barfly Camden",
-        venue = barfly,
-        skippableGigs = setOf(
-            // published with no image: `images` is empty and every size under `event_images` null, the
-            // only one of the 27 events listed on 2026-11-25
-            GigUrl("https://dice.fm/event/5wo55w-mock-tudors-31st-jan-barfly-camden-london-tickets"),
-        ),
-    )
-
-val strongroom = Venue(VenueId("strongroom"), "Strongroom")
-
-class StrongroomGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Strongroom", venue = strongroom, notAGig = strongroomsOtherNights)
-
-// The bar's standing nights that aren't gigs, four of the 23 events it listed on 2026-11-19: Kino's
-// film screening twice, the monthly quiz and Fireworks Comedy's stand-up.
-private val strongroomsOtherNights = namedLike(Regex("""Short Film Open Screen|Quiz Night|Fireworks Comedy""", RegexOption.IGNORE_CASE))
-
-val shacklewellArms = Venue(VenueId("shacklewell-arms"), "The Shacklewell Arms")
-
-// DJ nights are more than half of what it lists, 51 of the 96 events on 2026-11-26 under fifteen
-// names, so they are dropped by how Dice files them rather than by name.
-class ShacklewellArmsGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(
-        client,
-        venueFilter = "The Shacklewell Arms",
-        venue = shacklewellArms,
-        notAGig = { event -> !event.isFiledAsAGig },
-        placeholderCopy = supportsUnannounced,
-    )
-
-// What the venue writes where a promoter wrote nothing, the whole description of ten of its 45
-// gigs on 2026-11-26 - nine as "Support act(s): tbc" and one as "Support acts(s): tbc".
-private val supportsUnannounced = Regex("""Support acts?\(s\): tbc""", RegexOption.IGNORE_CASE)
-
-val earth = Venue(VenueId("earth"), "EartH")
-
-// Dice's filter also answers with a night shared between venues - Pitchfork's Dalston Takeover, at
-// "Various Venues: EartH, Shacklewell Arms, ..." - and 13 of the 65 events listed on 2026-11-26 were
-// DJ nights, comedy, talks and a record fair.
-class EarthGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(
-        client,
-        venueFilter = "EartH",
-        venue = earth,
-        notAGig = { event -> !event.isFiledAsAGig || event.venue != "EartH" },
-        venuesOwnLines = earthsOwnLines,
-    )
-
-// The venue opens each listing on its room and closes it on its access FAQ, its studios and
-// sometimes a levy, each a line of its own around the promoter's copy.
-// Why they are cut: docs/adr/0007-a-description-is-the-gigs-own-copy.md
-private val earthsOwnLines = Regex(
-    """This event will take place in EartH \w+\.|For more information on access at EartH.*|EartH is a social enterprise.*|Ticket price includes a £[\d.]+ venue restoration levy\.?""",
-    RegexOption.IGNORE_CASE,
-)
 
 private fun namedLike(pattern: Regex): (DicePartnerEvent) -> Boolean = { event -> pattern.containsMatchIn(event.name) }

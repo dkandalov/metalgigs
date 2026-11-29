@@ -9,7 +9,30 @@ import metalgigs.scrape.*
 import org.http4k.core.HttpHandler
 import org.jsoup.Jsoup
 
-// shared by every Academy Music Group venue; the venue-specific classes below supply the venue and
+val o2ForumKentishTown = Venue(VenueId("o2-forum-kentish-town"), "O2 Forum Kentish Town")
+
+class O2ForumKentishTownGigsSource(client: HttpHandler) :
+    GigsSource by AmgVenueGigsSource(client, 5597, venue = o2ForumKentishTown)
+
+val o2AcademyBrixton = Venue(VenueId("o2-academy-brixton"), "O2 Academy Brixton")
+
+class O2AcademyBrixtonGigsSource(client: HttpHandler) :
+    GigsSource by AmgVenueGigsSource(client, 3919, venue = o2AcademyBrixton)
+
+val o2AcademyIslington = Venue(VenueId("o2-academy-islington"), "O2 Academy Islington")
+
+// its listing page covers both the main room and the smaller "Academy2" upstairs (which has no
+// listing page of its own), so both are scraped together under the one venue name, exactly as the
+// site itself presents them
+class O2AcademyIslingtonGigsSource(client: HttpHandler) :
+    GigsSource by AmgVenueGigsSource(client, 4361, 4258, venue = o2AcademyIslington)
+
+val o2ShepherdsBushEmpire = Venue(VenueId("o2-shepherds-bush-empire"), "O2 Shepherd's Bush Empire")
+
+class O2ShepherdsBushEmpireGigsSource(client: HttpHandler) :
+    GigsSource by AmgVenueGigsSource(client, 4051, venue = o2ShepherdsBushEmpire)
+
+// shared by every Academy Music Group venue; the venue-specific classes above supply the venue and
 // AMG's own numeric id(s) for it, more than one where a site lists several rooms together.
 // Why the search API rather than the page: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md
 private class AmgVenueGigsSource(private val client: HttpHandler, vararg amgVenueIds: Int, override val venue: Venue) : GigsSource {
@@ -70,29 +93,6 @@ private class AmgVenueGigsSource(private val client: HttpHandler, vararg amgVenu
         "?VenueIds=${amgVenueIds.joinToString(",")}&IncludePostponed=true&IncludeCancelled=true&PageSize=500&Page=1" +
         "&siteId=www.academymusicgroup.com"
 }
-
-val o2ForumKentishTown = Venue(VenueId("o2-forum-kentish-town"), "O2 Forum Kentish Town")
-
-class O2ForumKentishTownGigsSource(client: HttpHandler) :
-    GigsSource by AmgVenueGigsSource(client, 5597, venue = o2ForumKentishTown)
-
-val o2AcademyBrixton = Venue(VenueId("o2-academy-brixton"), "O2 Academy Brixton")
-
-class O2AcademyBrixtonGigsSource(client: HttpHandler) :
-    GigsSource by AmgVenueGigsSource(client, 3919, venue = o2AcademyBrixton)
-
-val o2AcademyIslington = Venue(VenueId("o2-academy-islington"), "O2 Academy Islington")
-
-// its listing page covers both the main room and the smaller "Academy2" upstairs (which has no
-// listing page of its own), so both are scraped together under the one venue name, exactly as the
-// site itself presents them
-class O2AcademyIslingtonGigsSource(client: HttpHandler) :
-    GigsSource by AmgVenueGigsSource(client, 4361, 4258, venue = o2AcademyIslington)
-
-val o2ShepherdsBushEmpire = Venue(VenueId("o2-shepherds-bush-empire"), "O2 Shepherd's Bush Empire")
-
-class O2ShepherdsBushEmpireGigsSource(client: HttpHandler) :
-    GigsSource by AmgVenueGigsSource(client, 4051, venue = o2ShepherdsBushEmpire)
 
 // Neither isVisible nor ticketStatus separates a ticket with a link from one without, and the order
 // the tickets come in is not stable: Beast In Black listed Gigantic and Ticketmaster first in turn.

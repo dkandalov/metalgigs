@@ -10,6 +10,19 @@ import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import java.time.Month
 
+val indigoAtTheO2 = Venue(VenueId("indigo-at-the-o2"), "indigo at The O2")
+
+class IndigoAtTheO2GigsSource(client: HttpHandler, joinedActs: JoinedActs) :
+    GigsSource by TheO2VenueGigsSource(client, joinedActs, theO2VenueId = 2, venue = indigoAtTheO2)
+
+val theO2Arena = Venue(VenueId("the-o2-arena"), "The O2 Arena")
+
+// The arena's programme is far wider than its indigo room's - boxing, awards ceremonies, family
+// shows - and the site's own genre filter has no metal in it, only Rock. So everything it lists is
+// taken and left to the classifier, as at Alexandra Palace and Eventim Apollo.
+class TheO2ArenaGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
+    GigsSource by TheO2VenueGigsSource(client, joinedActs, theO2VenueId = 1, venue = theO2Arena)
+
 // shared by the two rooms The O2 lists on its own site - the arena and indigo - which differ only
 // in the site's own numeric id for each, as the listing page's own "Load More" button carries
 internal class TheO2VenueGigsSource(
@@ -100,16 +113,3 @@ internal class TheO2VenueGigsSource(
     // The fragments carry absolute urls of their own; this only gives Jsoup a base to resolve against
     private val siteUrl = "https://www.theo2.co.uk/"
 }
-
-val indigoAtTheO2 = Venue(VenueId("indigo-at-the-o2"), "indigo at The O2")
-
-class IndigoAtTheO2GigsSource(client: HttpHandler, joinedActs: JoinedActs) :
-    GigsSource by TheO2VenueGigsSource(client, joinedActs, theO2VenueId = 2, venue = indigoAtTheO2)
-
-val theO2Arena = Venue(VenueId("the-o2-arena"), "The O2 Arena")
-
-// The arena's programme is far wider than its indigo room's - boxing, awards ceremonies, family
-// shows - and the site's own genre filter has no metal in it, only Rock. So everything it lists is
-// taken and left to the classifier, as at Alexandra Palace and Eventim Apollo.
-class TheO2ArenaGigsSource(client: HttpHandler, joinedActs: JoinedActs) :
-    GigsSource by TheO2VenueGigsSource(client, joinedActs, theO2VenueId = 1, venue = theO2Arena)

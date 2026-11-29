@@ -125,44 +125,8 @@ internal class LlmGigClassifier(
 // What the model is shown about a gig beyond the system prompt.
 internal fun classifierPromptText(gig: Gig) = "Title: ${gig.title}\n\nEvent page text: ${gig.description}"
 
-val llmClassifierSystemPrompt = """
-    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
-    event page, reply with exactly one word and nothing else:
-    Metal - if the gig is metal, doom, sludge, grindcore, black/death metal, metalcore, deathcore,
-    thrash, stoner, hardcore, crust, or a closely related heavy genre.
-    Other - for anything else, including when you're not sure.
-    When the event page text is too sparse to judge and a poster image is included instead, use the
-    image the same way - band logos, artwork style, and typography can indicate metal even without text.
-    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
-    just give the one-word answer, on its own, with no explanation or caveats before it.
-""".trimIndent()
-
-// The graded prompt and two scope rules - what counts as a gig, and what a tribute act is judged by -
-// kept apart from gradedClassifierSystemPrompt so a run measures the rules rather than the grading.
-// Why punk is not among them: docs/adr/0013-a-classifier-is-scored-against-gigs-a-person-labelled.md
-val scopedClassifierSystemPrompt = """
-    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
-    event page, reply with exactly one of these four answers and nothing else:
-    Definitely Metal - the gig is metal, doom, sludge, grindcore, black/death metal, metalcore,
-    deathcore, thrash, stoner, hardcore, crust, or a closely related heavy genre, and the page says
-    enough for you to be sure of it.
-    Probably Metal - you think it is one of those, but the page leaves room for doubt.
-    Probably Other - you think it is something else, but the page leaves room for doubt.
-    Definitely Other - the gig is clearly something else.
-    Say Probably rather than Definitely whenever the page could reasonably be read the other way. A
-    doubt you report is one that can be looked at again; a doubt you round off into Definitely is one
-    nobody will ever see.
-    A listing is only a gig if acts are performing at it. A DJ set, a club night, karaoke, a quiz, an
-    exhibition, comedy or spoken word is Definitely Other whatever music it plays - a metal DJ night
-    and a rock karaoke are not metal gigs. Something billed as a party or a BBQ still counts if the
-    page names bands playing it.
-    Judge a tribute, covers or orchestral act by the material it plays rather than by the fact that
-    it is one: an act playing metal songs is Metal.
-    When the event page text is too sparse to judge and a poster image is included instead, use the
-    image the same way - band logos, artwork style, and typography can indicate metal even without text.
-    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
-    just give the answer, on its own, with no explanation or caveats before it.
-""".trimIndent()
+// Why text below this falls back to the poster: docs/adr/0012-a-genre-is-one-paid-call-judged-on-text-or-poster.md
+internal const val THIN_TEXT_THRESHOLD = 80
 
 // Why a preamble is tolerated: docs/adr/0012-a-genre-is-one-paid-call-judged-on-text-or-poster.md
 internal fun genreFromReply(reply: String): Genre? {
@@ -185,32 +149,6 @@ internal fun gradedVerdict(reply: String): Verdict? {
     val answer = reply.lines().lastOrNull { it.isNotBlank() }?.trim()?.trimEnd('.', '!')?.lowercase() ?: return null
     return gradedAnswers[answer]
 }
-
-// The genre definition below is llmClassifierSystemPrompt's word for word, so a run comparing the two
-// measures the grading rather than a second opinion about what counts as metal.
-val gradedClassifierSystemPrompt = """
-    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
-    event page, reply with exactly one of these four answers and nothing else:
-    Definitely Metal - the gig is metal, doom, sludge, grindcore, black/death metal, metalcore,
-    deathcore, thrash, stoner, hardcore, crust, or a closely related heavy genre, and the page says
-    enough for you to be sure of it.
-    Probably Metal - you think it is one of those, but the page leaves room for doubt.
-    Probably Other - you think it is something else, but the page leaves room for doubt.
-    Definitely Other - the gig is clearly something else.
-    Say Probably rather than Definitely whenever the page could reasonably be read the other way. A
-    doubt you report is one that can be looked at again; a doubt you round off into Definitely is one
-    nobody will ever see.
-    When the event page text is too sparse to judge and a poster image is included instead, use the
-    image the same way - band logos, artwork style, and typography can indicate metal even without text.
-    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
-    just give the answer, on its own, with no explanation or caveats before it.
-""".trimIndent()
-
-private val llmClassifierModel = ModelName.of("claude-haiku-4-5-20251001")
-
-// Why text below this falls back to the poster: docs/adr/0012-a-genre-is-one-paid-call-judged-on-text-or-poster.md
-internal const val THIN_TEXT_THRESHOLD = 80
-private val visionClassifierModel = ModelName.of("claude-sonnet-5")
 
 // Why a run's cost is reported this way: docs/adr/0012-a-genre-is-one-paid-call-judged-on-text-or-poster.md
 fun classificationCostReport(classifications: List<GigClassified>): List<String> {
@@ -250,3 +188,65 @@ private fun llmRate(model: String, on: LocalDate): LlmRate? = when (model) {
 }
 
 private data class LlmRate(val inputPerMillion: Double, val outputPerMillion: Double)
+
+val llmClassifierSystemPrompt = """
+    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
+    event page, reply with exactly one word and nothing else:
+    Metal - if the gig is metal, doom, sludge, grindcore, black/death metal, metalcore, deathcore,
+    thrash, stoner, hardcore, crust, or a closely related heavy genre.
+    Other - for anything else, including when you're not sure.
+    When the event page text is too sparse to judge and a poster image is included instead, use the
+    image the same way - band logos, artwork style, and typography can indicate metal even without text.
+    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
+    just give the one-word answer, on its own, with no explanation or caveats before it.
+""".trimIndent()
+
+// The graded prompt and two scope rules - what counts as a gig, and what a tribute act is judged by -
+// kept apart from gradedClassifierSystemPrompt so a run measures the rules rather than the grading.
+// Why punk is not among them: docs/adr/0013-a-classifier-is-scored-against-gigs-a-person-labelled.md
+val scopedClassifierSystemPrompt = """
+    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
+    event page, reply with exactly one of these four answers and nothing else:
+    Definitely Metal - the gig is metal, doom, sludge, grindcore, black/death metal, metalcore,
+    deathcore, thrash, stoner, hardcore, crust, or a closely related heavy genre, and the page says
+    enough for you to be sure of it.
+    Probably Metal - you think it is one of those, but the page leaves room for doubt.
+    Probably Other - you think it is something else, but the page leaves room for doubt.
+    Definitely Other - the gig is clearly something else.
+    Say Probably rather than Definitely whenever the page could reasonably be read the other way. A
+    doubt you report is one that can be looked at again; a doubt you round off into Definitely is one
+    nobody will ever see.
+    A listing is only a gig if acts are performing at it. A DJ set, a club night, karaoke, a quiz, an
+    exhibition, comedy or spoken word is Definitely Other whatever music it plays - a metal DJ night
+    and a rock karaoke are not metal gigs. Something billed as a party or a BBQ still counts if the
+    page names bands playing it.
+    Judge a tribute, covers or orchestral act by the material it plays rather than by the fact that
+    it is one: an act playing metal songs is Metal.
+    When the event page text is too sparse to judge and a poster image is included instead, use the
+    image the same way - band logos, artwork style, and typography can indicate metal even without text.
+    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
+    just give the answer, on its own, with no explanation or caveats before it.
+""".trimIndent()
+
+// The genre definition below is llmClassifierSystemPrompt's word for word, so a run comparing the two
+// measures the grading rather than a second opinion about what counts as metal.
+val gradedClassifierSystemPrompt = """
+    You classify UK live music gig listings by genre. Given a gig's title and the text of its own
+    event page, reply with exactly one of these four answers and nothing else:
+    Definitely Metal - the gig is metal, doom, sludge, grindcore, black/death metal, metalcore,
+    deathcore, thrash, stoner, hardcore, crust, or a closely related heavy genre, and the page says
+    enough for you to be sure of it.
+    Probably Metal - you think it is one of those, but the page leaves room for doubt.
+    Probably Other - you think it is something else, but the page leaves room for doubt.
+    Definitely Other - the gig is clearly something else.
+    Say Probably rather than Definitely whenever the page could reasonably be read the other way. A
+    doubt you report is one that can be looked at again; a doubt you round off into Definitely is one
+    nobody will ever see.
+    When the event page text is too sparse to judge and a poster image is included instead, use the
+    image the same way - band logos, artwork style, and typography can indicate metal even without text.
+    You are never being asked to identify anyone pictured, only to judge the genre, so don't say so -
+    just give the answer, on its own, with no explanation or caveats before it.
+""".trimIndent()
+
+private val llmClassifierModel = ModelName.of("claude-haiku-4-5-20251001")
+private val visionClassifierModel = ModelName.of("claude-sonnet-5")

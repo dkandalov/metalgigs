@@ -26,40 +26,6 @@ internal fun venueRunTable(runs: List<VenueRun>): List<String> {
     return (listOf(tableColumns) + rows).map { alignedRow(it, widths) }
 }
 
-internal fun alignedRow(cells: List<String>, widths: List<Int>): String =
-    cells.mapIndexed { column, cell ->
-        when (column) {
-            0 -> cell.padEnd(widths[column])
-            cells.lastIndex -> cell
-            else -> cell.padStart(widths[column])
-        }
-    }.joinToString("  ").trimEnd()
-
-// The counts are what the venue's listing said rather than what was logged from it, so they always
-// add up to what it listed: a venue whose gigs validation withheld still listed them, and the
-// problems are where that shows.
-internal data class VenueRun(
-    val venueId: VenueId,
-    val listing: VenueListing,
-    val classified: Int = 0,
-    val took: Duration? = null,
-    val problems: List<String> = emptyList(),
-)
-
-// A venue scrape gets no further than its own source, so a venue that failed still took whatever it
-// spent finding that out - a listing that ends in a timeout is one of the slowest of the run.
-internal data class ScrapeAttempt(val venueId: VenueId, val gigs: Result4k<List<Gig>, Exception>, val took: Duration)
-
-internal sealed interface VenueListing {
-    data class Listed(val listed: Int, val new: Int, val changed: Int) : VenueListing {
-        val old = listed - new - changed
-    }
-
-    data object Failed : VenueListing
-
-    data object SkippedByCooldown : VenueListing
-}
-
 // A gig the log has never held is new and one it holds under an older listing has changed, which
 // newOrChangedGigs answers as the one set. alreadyLogged is what tells them apart, so it has to be
 // the gigs the log held before this run appended to it.
@@ -101,6 +67,40 @@ internal fun withClassifications(
             problems = run.problems + couldNotClassify(failedToClassify[run.venueId]),
         )
     }
+
+// The counts are what the venue's listing said rather than what was logged from it, so they always
+// add up to what it listed: a venue whose gigs validation withheld still listed them, and the
+// problems are where that shows.
+internal data class VenueRun(
+    val venueId: VenueId,
+    val listing: VenueListing,
+    val classified: Int = 0,
+    val took: Duration? = null,
+    val problems: List<String> = emptyList(),
+)
+
+// A venue scrape gets no further than its own source, so a venue that failed still took whatever it
+// spent finding that out - a listing that ends in a timeout is one of the slowest of the run.
+internal data class ScrapeAttempt(val venueId: VenueId, val gigs: Result4k<List<Gig>, Exception>, val took: Duration)
+
+internal sealed interface VenueListing {
+    data class Listed(val listed: Int, val new: Int, val changed: Int) : VenueListing {
+        val old = listed - new - changed
+    }
+
+    data object Failed : VenueListing
+
+    data object SkippedByCooldown : VenueListing
+}
+
+internal fun alignedRow(cells: List<String>, widths: List<Int>): String =
+    cells.mapIndexed { column, cell ->
+        when (column) {
+            0 -> cell.padEnd(widths[column])
+            cells.lastIndex -> cell
+            else -> cell.padStart(widths[column])
+        }
+    }.joinToString("  ").trimEnd()
 
 private fun cellsFor(run: VenueRun): List<String> =
     listOf(venue(run.venueId).name) + countCells(run.listing) +

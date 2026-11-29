@@ -57,6 +57,20 @@ internal fun correctionsIn(
     return Corrections(listedTwice + replaced, withdrawn)
 }
 
+internal fun missingGigSays(client: HttpHandler, url: GigUrl, saysNotFound: (Document) -> Boolean): MissingGig {
+    val browserUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+    val response = client(Request(GET, url.value).header("User-Agent", browserUserAgent))
+    return when {
+        response.status.redirection -> response.header("location")
+            ?.let { MissingGig.MovedTo(GigUrl(Uri.of(url.value).relative(it).toString())) } ?: MissingGig.Live
+        response.status == NOT_FOUND || response.status == GONE -> MissingGig.Gone
+        response.status.successful && saysNotFound(Jsoup.parse(response.bodyString(), url.value)) -> MissingGig.Gone
+        else -> MissingGig.Live
+    }
+}
+
 internal fun withoutReplacedCopies(listing: List<Gig>, replacements: Map<GigId, GigId>): List<Gig> {
     val listed = listing.map { it.id }.toSet()
     return listing.filterNot { gig -> generateSequence(replacements[gig.id]) { replacements[it] }.any { it in listed } }
@@ -105,17 +119,3 @@ private fun wordsIn(title: String) =
     title.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 }.toSet()
 
 private const val LEAST_SIMILAR_TITLE = 0.4
-
-internal fun missingGigSays(client: HttpHandler, url: GigUrl, saysNotFound: (Document) -> Boolean): MissingGig {
-    val browserUserAgent =
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-
-    val response = client(Request(GET, url.value).header("User-Agent", browserUserAgent))
-    return when {
-        response.status.redirection -> response.header("location")
-            ?.let { MissingGig.MovedTo(GigUrl(Uri.of(url.value).relative(it).toString())) } ?: MissingGig.Live
-        response.status == NOT_FOUND || response.status == GONE -> MissingGig.Gone
-        response.status.successful && saysNotFound(Jsoup.parse(response.bodyString(), url.value)) -> MissingGig.Gone
-        else -> MissingGig.Live
-    }
-}
