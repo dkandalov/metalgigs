@@ -106,6 +106,8 @@ private fun dailyUpdate(today: LocalDate = LocalDate.now(), force: Boolean = fal
 }
 
 private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = false): List<VenueRun> {
+    val scrapeCooldown: Duration = Duration.ofDays(1)
+
     // Most sources want a redirect followed - Paper Dress Vintage links its gigs by shortlink - but
     // the Dice ones read a gig's own url off the redirect itself, so they take the client that hands
     // one back rather than the one that follows it.
@@ -362,6 +364,10 @@ private fun compactLog() {
 }
 
 private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): List<GigsSource> {
+    // AltTickets answered a 429 some 95 requests into a run with no pause on 2026-11-04, and none across
+    // 150 event pages at two or three a second.
+    val altTicketsPause: Duration = Duration.ofMillis(500)
+
     val joinedActs = JoinedActsReadByModel(Chat.Ollama(httpClient(ollamaCallTimeout), SystemPrompt.of(billReadingSystemPrompt)))
     return listOf(
         CartAndHorsesGigsSource(client, joinedActs, LocalDate.now().year),
@@ -410,12 +416,6 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         DevGigSource(client, Chat.Ollama(httpClient(ollamaCallTimeout), SystemPrompt.of(flyerExtractionSystemPrompt)), joinedActs),
     ).map(::WithTidiedTitles)
 }
-
-private val scrapeCooldown: Duration = Duration.ofDays(1)
-
-// AltTickets answered a 429 some 95 requests into a run with no pause on 2026-11-04, and none across
-// 150 event pages at two or three a second.
-private val altTicketsPause: Duration = Duration.ofMillis(500)
 
 private fun GigsProblem.where() = when {
     gigs.isEmpty() -> ""

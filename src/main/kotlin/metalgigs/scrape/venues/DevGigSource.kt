@@ -122,11 +122,13 @@ class DevGigSource(private val client: HttpHandler, private val chat: Chat, priv
         val response = client(Request(GET, imageUrl))
         check(response.status.successful) { "Failed to fetch image at $imageUrl: ${response.status}" }
         val bytes = enlarged(response.body.stream.readBytes())
-        check(bytes.size <= MAX_IMAGE_BYTES) {
-            "Image at $imageUrl is ${bytes.size} bytes, too large to send (limit ~$MAX_IMAGE_BYTES)"
+        check(bytes.size <= maxImageBytes) {
+            "Image at $imageUrl is ${bytes.size} bytes, too large to send (limit ~$maxImageBytes)"
         }
         return Content.Image(Resource.Binary(Base64Blob.encode(bytes), MimeType.IMAGE_JPG))
     }
+
+    private val maxImageBytes = 7_000_000
 
     // written out and back because magick is a process against files, and jpeg on the way out
     // whatever went in, so what the model is sent is one format rather than the poster's own
@@ -220,9 +222,6 @@ private val flyerRowPattern = Regex("""(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)""")
 private fun withSpacedSlashes(title: String) = title.replace(slashSeparator, " / ")
 
 private val slashSeparator = Regex("""\s*/\s*""")
-
-
-private const val MAX_IMAGE_BYTES = 7_000_000
 
 // The payload sits inside Meta's own script envelope - an array of instructions the page replays -
 // so the timeline is cut out of it by balancing braces from the field that holds it, rather than by

@@ -59,12 +59,14 @@ internal class ScrapeTable(venues: List<VenueId>, private val toScrape: Int, pri
 
         override fun flush() = console.flush()
     }
+
+    private companion object {
+        val columns = listOf("Venue", "Listed", "Took", "Problems")
+
+        const val FAILED = "failed"
+        const val SKIPPED = "skipped"
+
+        // A scrape that outlasts this pushes only its own row out of line.
+        const val WIDEST_TOOK = "999m59s"
+    }
 }
-
-private val columns = listOf("Venue", "Listed", "Took", "Problems")
-
-private const val FAILED = "failed"
-private const val SKIPPED = "skipped"
-
-// A scrape that outlasts this pushes only its own row out of line.
-private const val WIDEST_TOOK = "999m59s"

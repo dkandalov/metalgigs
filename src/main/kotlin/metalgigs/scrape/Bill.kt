@@ -14,15 +14,17 @@ internal fun lineupBilledBy(strapline: String, joinedActs: JoinedActs): Lineup =
 
 // A bill a promoter wrote as a line of its own in a gig's copy. Prose sits beside it there, so the
 // line has to say what it is - guests or support - where a line under a heading need only open "plus".
-internal fun lineupBilledInCopy(lines: List<String>, joinedActs: JoinedActs): Lineup =
-    lines.map { it.trim() }.firstOrNull { it.length <= longestBillInCopy && it.matches(billInCopy) }
+internal fun lineupBilledInCopy(lines: List<String>, joinedActs: JoinedActs): Lineup {
+    val longestBillInCopy = 120
+
+    return lines.map { it.trim() }.firstOrNull { it.length <= longestBillInCopy && it.matches(billInCopy) }
         ?.let { lineupBilledBy(it, joinedActs) } ?: Lineup.none
+}
 
 private val billInCopy = Regex(
     """(?:(?:plus|with|w/|\+)\s*)?(?:very\s+)?(?:special\s+guests?|supports?(?:\s+from)?)\b\s*[:,-]?\s*\S.*""",
     RegexOption.IGNORE_CASE,
 )
-private const val longestBillInCopy = 120
 
 // A heading that is itself the bill: acts joined by "+" or "/", and by commas where a venue lists them
 // so. It is taken whole or not at all - a piece that is more than a name leaves the gig with no lineup.

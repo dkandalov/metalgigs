@@ -47,12 +47,14 @@ data class GigTitle(val value: String) {
         }
     }
     override fun toString() = value
-}
 
-// None was in a scraped title as of the migration on 2026-08-21, and none has a place in one: a
-// zero-width space, a byte order mark or a soft hyphen reaches a title only by being carried out of
-// markup along with it.
-private val invisibleCharacters = setOf('​', '‌', '‍', '﻿', '­')
+    private companion object {
+        // None was in a scraped title as of the migration on 2026-08-21, and none has a place in one: a
+        // zero-width space, a byte order mark or a soft hyphen reaches a title only by being carried out of
+        // markup along with it.
+        val invisibleCharacters = setOf('​', '‌', '‍', '﻿', '­')
+    }
+}
 
 data class GigDate(val value: LocalDate) : Comparable<GigDate> {
     val year: Int get() = value.year

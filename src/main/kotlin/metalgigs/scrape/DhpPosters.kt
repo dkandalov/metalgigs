@@ -5,6 +5,7 @@ import metalgigs.GigReplaced
 
 // Why a listed gig keeps what the log holds: docs/adr/0014-a-venue-that-changes-platform-keeps-its-artwork.md
 internal fun keepingDhpPosters(scraped: List<Gig>, logged: List<Gig>, replacements: List<GigReplaced>): List<Gig> {
+    val dhpHosts = listOf("https://www.thegarage.london/", "https://www.thegrace.london/")
     val loggedById = logged.associateBy { it.id }
     val replacedBy = replacements.associate { it.by to it.replaced }
 
@@ -15,5 +16,3 @@ internal fun keepingDhpPosters(scraped: List<Gig>, logged: List<Gig>, replacemen
         else gig
     }
 }
-
-private val dhpHosts = listOf("https://www.thegarage.london/", "https://www.thegrace.london/")

@@ -7,6 +7,19 @@ import java.time.Duration
 // Only daily-update can print this: scrape doesn't know what will be classified, and classify
 // doesn't know what was listed.
 internal fun venueRunTable(runs: List<VenueRun>): List<String> {
+    val tableColumns = listOf("Venue", "Listed", "New", "Changed", "Old", "Took", "Classified", "Problems")
+
+    // Venues with nothing to count sink to the bottom, where their state is the only thing to read.
+    val listingsFirst = compareBy<VenueRun> {
+        when (it.listing) {
+            is VenueListing.Listed -> 0
+            VenueListing.Failed -> 1
+            VenueListing.SkippedByCooldown -> 2
+        }
+    }
+        .thenByDescending { (it.listing as? VenueListing.Listed)?.listed ?: 0 }
+        .thenBy { venue(it.venueId).name }
+
     val rows = runs.sortedWith(listingsFirst).map(::cellsFor)
     val widths = tableColumns.indices.map { column -> (rows + listOf(tableColumns)).maxOf { it[column].length } }
 
@@ -89,19 +102,6 @@ internal fun withClassifications(
         )
     }
 
-private val tableColumns = listOf("Venue", "Listed", "New", "Changed", "Old", "Took", "Classified", "Problems")
-
-// Venues with nothing to count sink to the bottom, where their state is the only thing to read.
-private val listingsFirst = compareBy<VenueRun> {
-    when (it.listing) {
-        is VenueListing.Listed -> 0
-        VenueListing.Failed -> 1
-        VenueListing.SkippedByCooldown -> 2
-    }
-}
-    .thenByDescending { (it.listing as? VenueListing.Listed)?.listed ?: 0 }
-    .thenBy { venue(it.venueId).name }
-
 private fun cellsFor(run: VenueRun): List<String> =
     listOf(venue(run.venueId).name) + countCells(run.listing) +
         listOf(run.took?.let(::elapsedText).orEmpty(), "${run.classified}", problemCell(run.problems))
@@ -117,13 +117,14 @@ private fun countCells(listing: VenueListing): List<String> = when (listing) {
     VenueListing.SkippedByCooldown -> listOf("skipped", "", "", "")
 }
 
-// Every problem is printed in full above the table, so a cell long enough to stretch it past a
-// terminal's width is cut here rather than left to wrap.
-private const val MAX_PROBLEM_CHARS = 70
+private fun problemCell(problems: List<String>): String {
+    // Every problem is printed in full above the table, so a cell long enough to stretch it past a
+    // terminal's width is cut here rather than left to wrap.
+    val maxProblemChars = 70
 
-private fun problemCell(problems: List<String>): String =
-    problems.joinToString("; ")
-        .let { if (it.length <= MAX_PROBLEM_CHARS) it else it.take(MAX_PROBLEM_CHARS - 3) + "..." }
+    return problems.joinToString("; ")
+        .let { if (it.length <= maxProblemChars) it else it.take(maxProblemChars - 3) + "..." }
+}
 
 private fun couldNotClassify(failed: Int?): List<String> =
     if (failed == null || failed == 0) emptyList() else listOf("$failed gig(s) could not be classified")

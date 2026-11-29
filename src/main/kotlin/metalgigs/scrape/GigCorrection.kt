@@ -107,6 +107,9 @@ private fun wordsIn(title: String) =
 private const val LEAST_SIMILAR_TITLE = 0.4
 
 internal fun missingGigSays(client: HttpHandler, url: GigUrl, saysNotFound: (Document) -> Boolean): MissingGig {
+    val browserUserAgent =
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
     val response = client(Request(GET, url.value).header("User-Agent", browserUserAgent))
     return when {
         response.status.redirection -> response.header("location")
@@ -116,6 +119,3 @@ internal fun missingGigSays(client: HttpHandler, url: GigUrl, saysNotFound: (Doc
         else -> MissingGig.Live
     }
 }
-
-private const val browserUserAgent =
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
