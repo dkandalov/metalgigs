@@ -170,6 +170,13 @@ class WithTidiedTitlesTest {
         expectThat(titlesListedAs(meantAsWritten)).isEqualTo(meantAsWritten.map(::GigTitle))
     }
 
+    // OVO Arena's heading leads into a tagline the page sets apart from it
+    @Test
+    fun `drops a comma a title ends on`() {
+        expectThat(titlesListedAs(listOf("Within Temptation,", "FOSSILIZATION + PHOBOCOSM ,")))
+            .isEqualTo(listOf(GigTitle("Within Temptation"), GigTitle("FOSSILIZATION / PHOBOCOSM")))
+    }
+
     @Test
     fun `leaves a title that is nothing but the note`() {
         val meantAsWritten = listOf("[FREE ENTRY]", "FREE ENTRY:", "UK Death Dealers presents:")

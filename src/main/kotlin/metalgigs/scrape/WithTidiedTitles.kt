@@ -29,6 +29,8 @@ internal fun tidied(title: String): String {
         .replace(trailingCancelled, cancelledSuffix)
         .replace(trailingCity, "")
         .replace(trailingSoldOut, soldOutSuffix)
+        // before the bill, whose separators are left alone in a title with a comma in it
+        .replace(trailingComma, "")
         .let(::bandsSeparated)
         .trim()
     return tidied.ifBlank { title }
@@ -41,6 +43,10 @@ private fun bandsSeparated(title: String) =
 
 // Signature Brew ends its titles with where the gig is, and every venue here is in London.
 private val trailingCity = Regex("""\s*\|\s*London(?=(${Regex.escape(cancelledSuffix)})?\s*$)""", IGNORE_CASE)
+
+// OVO Arena titled Within Temptation's night "Within Temptation," - the heading leading into a tagline
+// ("Through Fire & Ashes Tour 2027") the page sets apart from it, which leaves the comma joining nothing.
+private val trailingComma = Regex("""\s*,+\s*$""")
 
 // Spaced, so a "+" written against a word - part of a name rather than a bill - is left alone.
 private val billSeparator = Regex("""\s+\+\s+""")
