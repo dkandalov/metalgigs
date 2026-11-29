@@ -26,7 +26,7 @@ class TheUnderworldGigsSource(private val client: HttpHandler) : GigsSource {
                 Gig(
                     GigId(venue.id, gigUrl),
                     billedTitle(eventPage, listedAs) ?: listedAs,
-                    GigDate.parse(item.select("time").first()!!.attr("datetime")),
+                    GigDate(item.select("time").first()!!.attr("datetime")),
                     posterUrlFrom(gigUrl, imgixUrlWithoutWidth(item.select(".list-image img").attr("abs:src"))),
                     descriptionFrom(eventPage, gigUrl, ::eventPageContent),
                     lineupOn(eventPage),

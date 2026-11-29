@@ -213,7 +213,7 @@ private val monthsByName: Map<String, Month> =
 
 private fun flyerRows(reply: String): List<Pair<GigDate, String>> =
     reply.lines().mapNotNull { line ->
-        flyerRowPattern.matchEntire(line.trim())?.let { m -> GigDate.parse(m.groupValues[1]) to withSpacedSlashes(m.groupValues[2].trim()) }
+        flyerRowPattern.matchEntire(line.trim())?.let { m -> GigDate(m.groupValues[1]) to withSpacedSlashes(m.groupValues[2].trim()) }
     }
 
 private val flyerRowPattern = Regex("""(\d{4}-\d{2}-\d{2})\s*\|\s*(.+)""")

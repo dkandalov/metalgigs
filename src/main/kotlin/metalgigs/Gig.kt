@@ -62,13 +62,10 @@ data class GigDate(val value: LocalDate) : Comparable<GigDate> {
 
     constructor(year: Int, month: Month, dayOfMonth: Int) : this(LocalDate.of(year, month, dayOfMonth))
     constructor(year: Int, month: Int, dayOfMonth: Int) : this(LocalDate.of(year, month, dayOfMonth))
+    constructor(text: String) : this(LocalDate.parse(text))
 
     override fun compareTo(other: GigDate) = value.compareTo(other.value)
     override fun toString() = value.toString()
-
-    companion object {
-        fun parse(text: String) = GigDate(LocalDate.parse(text))
-    }
 }
 
 data class PosterUrl(val value: String) {

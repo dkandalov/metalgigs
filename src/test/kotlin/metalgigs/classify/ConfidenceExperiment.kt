@@ -14,7 +14,7 @@ import metalgigs.classify.labelling.splitOf
 import metalgigs.httpClient
 import metalgigs.llmCallTimeout
 import metalgigs.ollamaCallTimeout
-import metalgigs.venue
+import metalgigs.venueWithId
 import org.http4k.ai.llm.chat.AnthropicAI
 import org.http4k.ai.llm.chat.Chat
 import org.http4k.ai.model.ApiKey
@@ -209,7 +209,7 @@ private fun inconclusive(offPage: List<LabelledGig>, modelVerdicts: Map<GigId, G
         "| gig | venue | a person says | the model said | judged on | model |",
         "|---|---|---|---|---|---|",
     ) + verdicts.map { (labelled, verdict) ->
-        "| ${labelled.gig.title.value.replace("|", "/")} | ${venue(labelled.gig.id.venueId)} | ${labelled.genre} | " +
+        "| ${labelled.gig.title.value.replace("|", "/")} | ${venueWithId(labelled.gig.id.venueId)} | ${labelled.genre} | " +
             "${verdict?.genre ?: "-"} | ${judgedOn(verdict)} | ${verdict?.llmModel ?: "-"} |"
     } + ""
 }

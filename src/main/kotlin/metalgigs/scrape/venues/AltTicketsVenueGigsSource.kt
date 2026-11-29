@@ -55,7 +55,7 @@ internal class AltTicketsVenueGigsSource(
                 GigId(venue.id, gigUrl),
                 billedTitle(eventPage, listedAs) ?: listedAs,
                 // e.g. "2026-11-07T18:00:00+00:00"
-                GigDate.parse(event.startDate.take(10)),
+                GigDate(event.startDate.take(10)),
                 // Why this size: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
                 posterUrlFrom(gigUrl, posterIn(eventPage)),
                 descriptionFrom(eventPage, gigUrl, ::eventPageContent),

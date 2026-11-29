@@ -13,7 +13,7 @@ internal class ScrapeTable(venueIds: List<VenueId>, private val toScrape: Int, p
     val sourceOutput = PrintStream(SourceOutput(), true, console.charset())
 
     private val widths = listOf(
-        (venueIds.map { venue(it).name } + columns.first()).maxOf { it.length },
+        (venueIds.map { venueWithId(it).name } + columns.first()).maxOf { it.length },
         listOf(columns[1], FAILED, SKIPPED).maxOf { it.length },
         WIDEST_TOOK.length,
         0,
@@ -32,15 +32,15 @@ internal class ScrapeTable(venueIds: List<VenueId>, private val toScrape: Int, p
     fun finished(place: Int, attempt: ScrapeAttempt) {
         val listed = attempt.gigs.valueOrNull()?.let { "${it.size}" } ?: FAILED
         val problem = attempt.gigs.failureOrNull()?.let { it.message ?: it.toString() }.orEmpty()
-        val row = row(place(place), listOf(venue(attempt.venueId).name, listed, elapsedText(attempt.took), problem))
+        val row = row(place(place), listOf(venueWithId(attempt.venueId).name, listed, elapsedText(attempt.took), problem))
 
         console.println(if (rowIsOpen) row.removePrefix(opening(place, attempt.venueId)) else row)
         rowIsOpen = false
     }
 
-    fun skipped(venueId: VenueId) = console.println(row("", listOf(venue(venueId).name, SKIPPED, "", "")))
+    fun skipped(venueId: VenueId) = console.println(row("", listOf(venueWithId(venueId).name, SKIPPED, "", "")))
 
-    private fun opening(place: Int, venueId: VenueId) = row(place(place), listOf(venue(venueId).name))
+    private fun opening(place: Int, venueId: VenueId) = row(place(place), listOf(venueWithId(venueId).name))
 
     private fun row(place: String, cells: List<String>) = "${place.padStart(placeWidth)}  ${alignedRow(cells, widths)}"
 

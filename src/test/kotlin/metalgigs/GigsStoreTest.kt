@@ -17,7 +17,7 @@ class GigsStoreTest {
 
     private fun gigsLog(entries: List<LogEntry>): GigsLog {
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
-        return GigsLog(file).apply { append(entries) }
+        return GigsLog(file).apply { appendEntries(entries) }
     }
 
     @Test
@@ -31,7 +31,7 @@ class GigsStoreTest {
         )
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(entries) }
+        val log = GigsLog(file).apply { appendEntries(entries) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
     }
@@ -42,8 +42,8 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-08-01T12:00:00Z")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        GigsLog(file).append(listOf(GigObserved(gig, recordedAt), GigClassified(gig.id, recordedAt, Genre.Metal, ClassificationSource.LLM)))
-        GigsLog(file).append(listOf(GigObserved(gig.copy(title = GigTitle("Test Gig - SOLD OUT")), recordedAt)))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig, recordedAt), GigClassified(gig.id, recordedAt, Genre.Metal, ClassificationSource.LLM)))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig.copy(title = GigTitle("Test Gig - SOLD OUT")), recordedAt)))
 
         expectThat(GigsLog(file).entries.map { it.seq }).isEqualTo(listOf(0L, 1L, 2L))
     }
@@ -56,7 +56,7 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-08-01T12:00:00Z")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        GigsLog(file).append(listOf(GigObserved(gig, recordedAt, seq = 7), GigObserved(gig, recordedAt, seq = 9)))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig, recordedAt, seq = 7), GigObserved(gig, recordedAt, seq = 9)))
 
         expectThat(GigsLog(file).entries.map { it.seq }).isEqualTo(listOf(7L, 9L))
     }
@@ -67,7 +67,7 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-08-01T12:00:00Z")
         val log = gigsLog(listOf(GigObserved(gig, recordedAt, seq = 5)))
 
-        assertFailsWith<IllegalArgumentException> { log.append(listOf(GigObserved(gig, recordedAt, seq = 5))) }
+        assertFailsWith<IllegalArgumentException> { log.appendEntries(listOf(GigObserved(gig, recordedAt, seq = 5))) }
     }
 
     @Test
@@ -80,7 +80,7 @@ class GigsStoreTest {
             Instant.parse("2026-08-01T12:00:00Z"),
         )
 
-        GigsLog(file).append(listOf(rendered))
+        GigsLog(file).appendEntries(listOf(rendered))
 
         expectThat(file.readText().trim()).isEqualTo(
             """{"_type": "rendered", "seq": 0, "file": "2026-08-01T12-00-00Z.html", "gigCount": 42, "logicalDate": "2026-08-01", "recordedAt": "2026-08-01T12:00:00Z"}""",
@@ -103,7 +103,7 @@ class GigsStoreTest {
             seq = 0,
         )
 
-        GigsLog(file).append(listOf(classified))
+        GigsLog(file).appendEntries(listOf(classified))
 
         expectThat(GigsLog(file).entries).isEqualTo(listOf(classified))
     }
@@ -136,7 +136,7 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-08-01T12:00:00Z")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        GigsLog(file).append(listOf(GigObserved(gig, recordedAt), GigObserved(gig.copy(description = GigDescription("Doom metal night")), recordedAt.plusSeconds(60))))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig, recordedAt), GigObserved(gig.copy(description = GigDescription("Doom metal night")), recordedAt.plusSeconds(60))))
 
         expectThat(GigsLog(file).entries).isEqualTo(
             listOf(
@@ -152,7 +152,7 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-11-15T12:00:00Z")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        GigsLog(file).append(listOf(GigObserved(gig, recordedAt)))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig, recordedAt)))
 
         expectThat(GigsLog(file).entries).isEqualTo(listOf(GigObserved(gig, recordedAt, seq = 0)))
         expectThat(file.readText()).contains(""""lineup": ["Trivium", "In Flames", "Beaux Gris Gris & The Magic Three"]""")
@@ -164,7 +164,7 @@ class GigsStoreTest {
         val recordedAt = Instant.parse("2026-11-17T12:00:00Z")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        GigsLog(file).append(listOf(GigObserved(gig, recordedAt)))
+        GigsLog(file).appendEntries(listOf(GigObserved(gig, recordedAt)))
 
         expectThat(GigsLog(file).entries).isEqualTo(listOf(GigObserved(gig, recordedAt, seq = 0)))
         expectThat(file.readText()).contains(""""status": "SoldOut"""")
@@ -179,7 +179,7 @@ class GigsStoreTest {
         val copy = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
         val entries = GigsLog(file).entries
-        GigsLog(copy).append(entries)
+        GigsLog(copy).appendEntries(entries)
 
         expectThat((entries.single() as GigObserved).gig.lineup).isEqualTo(Lineup.none)
         expectThat((entries.single() as GigObserved).gig.status).isEqualTo(null)
@@ -478,7 +478,7 @@ class GigsStoreTest {
         val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(listOf(GigReplaced(moved.id, listed.id, recordedAt))) }
+        val log = GigsLog(file).apply { appendEntries(listOf(GigReplaced(moved.id, listed.id, recordedAt))) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
     }
@@ -619,7 +619,7 @@ class GigsStoreTest {
     fun `reads back a withdrawal`() {
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(listOf(GigWithdrawn(gigAt("https://example.com/kid-bookie").id, recordedAt))) }
+        val log = GigsLog(file).apply { appendEntries(listOf(GigWithdrawn(gigAt("https://example.com/kid-bookie").id, recordedAt))) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
     }
@@ -640,7 +640,7 @@ class GigsStoreTest {
 
         expectThat(withdrawn.newOrChangedGigs(listOf(gig))).isEqualTo(listOf(gig))
 
-        withdrawn.append(listOf(GigObserved(gig, recordedAt)))
+        withdrawn.appendEntries(listOf(GigObserved(gig, recordedAt)))
         expectThat(withdrawn.currentGigs()).isEqualTo(listOf(gig))
     }
 
@@ -652,7 +652,7 @@ class GigsStoreTest {
         val listed = GigId(VenueId("Blondies Brewery Taproom"), GigUrl("https://example.com/eo6xmw-lola-aus"))
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(listOf(GigReplaced(moved, listed, recordedAt))) }
+        val log = GigsLog(file).apply { appendEntries(listOf(GigReplaced(moved, listed, recordedAt))) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
         expectThat(GigsLog(file).entries.filterIsInstance<GigReplaced>().single().by.venueId).isEqualTo(VenueId("Blondies Brewery Taproom"))

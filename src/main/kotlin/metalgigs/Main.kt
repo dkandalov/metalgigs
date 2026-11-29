@@ -157,7 +157,7 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     val validation = validateGigs(scrapedByVenue, GigDate(LocalDate.now()), currentGigs)
     validation.reports.forEach { (heading, problems) ->
         println(heading)
-        problems.forEach { println("  ${venue(it.venueId)} (${it.detail}) ${it.where()}".trimEnd()) }
+        problems.forEach { println("  ${venueWithId(it.venueId)} (${it.detail}) ${it.where()}".trimEnd()) }
     }
 
     // Only this run can see a gig go missing: by the next one the old url is no longer current and
@@ -192,11 +192,11 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
         logged = currentGigs,
     )
     val toObserve = log.newOrChangedGigs(gigs)
-    replacements.forEach { println("  ${venue(it.replaced.venueId)} relisted ${it.replaced.url} as ${it.by.url}") }
-    withdrawals.forEach { println("  ${venue(it.id.venueId)} withdrew ${it.id.url}") }
+    replacements.forEach { println("  ${venueWithId(it.replaced.venueId)} relisted ${it.replaced.url} as ${it.by.url}") }
+    withdrawals.forEach { println("  ${venueWithId(it.id.venueId)} withdrew ${it.id.url}") }
 
     val observed = toObserve.filterNot { it.id.venueId in withheldVenues }.map { gig -> GigObserved(gig, now) }
-    log.append(observed + replacements + withdrawals)
+    log.appendEntries(observed + replacements + withdrawals)
     val withheld = toObserve.size - observed.size
     println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
         if (withheld > 0) ", withholding $withheld that failed validation" else "")
@@ -247,7 +247,7 @@ private fun classifyUnclassifiedGigs(venueIds: Set<VenueId> = emptySet(), limit:
     val classifier = WithAlwaysMetalVenues(LlmGigClassifier(client, chat))
     val run = classifyGigs(toConsider, settled, recordedAt, limit, classifier)
     val classifications = run.classified
-    log.append(classifications)
+    log.appendEntries(classifications)
 
     val affectedKeys = classifications.map { it.id }.toSet()
     val statusByGig = log.classificationStatus()
@@ -271,7 +271,7 @@ private fun renderGigsHtml(today: LocalDate = LocalDate.now(), force: Boolean = 
         val shown = if (fullUnresolved) unresolved else unresolved.take(5)
         val listing = shown.joinToString("\n") { gig ->
             val status = statusByGig[gig.id] ?: ClassificationStatus.Pending
-            "  ${gig.date}  ${venue(gig.id.venueId)}  ${gig.title}\n  $status\n  ${gig.id.url}"
+            "  ${gig.date}  ${venueWithId(gig.id.venueId)}  ${gig.title}\n  $status\n  ${gig.id.url}"
         }
         val hint = if (shown.size < unresolved.size) " Soonest ${shown.size} (pass full-unresolved to see all)" else ""
         error("${unresolved.size} upcoming gig(s) not yet classified - run classify/override first, or pass force to render anyway.$hint:\n$listing")
@@ -290,7 +290,7 @@ private fun renderGigsHtml(today: LocalDate = LocalDate.now(), force: Boolean = 
     val publishedHtml = indexFile.takeIf { it.exists() }?.readText()
     val archived = archiveRender(html, renderedDir, indexFile, renderedAt)
     val sitemapUpdated = updateSitemap(sitemapFile, publishedHtml, html, today)
-    log.append(listOf(GigsRendered(archived.name, gigs.size, today, renderedAt)))
+    log.appendEntries(listOf(GigsRendered(archived.name, gigs.size, today, renderedAt)))
 
     println("Rendered ${gigs.size} gig(s) as of $today to $indexFile, archived as $archived")
     println(if (sitemapUpdated) "  $sitemapFile now says lastmod $today" else "  page unchanged, so $sitemapFile keeps its lastmod")
@@ -308,7 +308,7 @@ private fun printClassificationStatus(today: LocalDate = LocalDate.now()) {
 
     val pendingByVenue = upcoming
         .filter { statusByGig[it.id] !is ClassificationStatus.Classified }
-        .groupingBy { venue(it.id.venueId).name }
+        .groupingBy { venueWithId(it.id.venueId).name }
         .eachCount()
 
     if (pendingByVenue.isNotEmpty()) {
@@ -324,7 +324,7 @@ private fun overrideGigGenre(url: String, genre: Genre) {
     val gig = log.currentGigs().find { it.id.url == GigUrl(url) }
         ?: error("No current gig found with url $url")
 
-    log.append(listOf(
+    log.appendEntries(listOf(
         GigClassified(gig.id, Instant.now(), genre, ClassificationSource.User),
     ))
 }
@@ -336,7 +336,7 @@ private fun compactLog() {
 
     val compactedFile = File("events-compacted.ndjson").apply { delete() }
     try {
-        GigsLog(compactedFile).append(compacted.entries)
+        GigsLog(compactedFile).appendEntries(compacted.entries)
         val compactedLog = GigsLog(compactedFile)
 
         check(compactedLog.currentGigs().toSet() == log.currentGigs().toSet()) { "Compacted log holds different gigs" }
@@ -426,7 +426,7 @@ private fun GigsProblem.where() = when {
 private fun cacheImagesReportingFailures(client: HttpHandler, gigs: List<Gig>, what: String) {
     val failures = gigs.mapNotNull { gig ->
         resultFrom { downloadToCache(client, gig.posterUrl, imageCacheDir) }.failureOrNull()
-            ?.let { "${gig.date}  ${venue(gig.id.venueId)}  ${gig.title}: ${it.message}" }
+            ?.let { "${gig.date}  ${venueWithId(gig.id.venueId)}  ${gig.title}: ${it.message}" }
     }
     if (failures.isNotEmpty()) {
         println("Could not download ${failures.size} $what:")
@@ -442,7 +442,7 @@ private fun publishGigImages(renderedGigs: List<Gig>, keep: List<Gig>) {
 
     val failures = renderedGigs.mapNotNull { gig ->
         resultFrom { publishGigImage(client, gig, imageCacheDir, publishedImagesDir) }.failureOrNull()
-            ?.let { "${gig.date}  ${venue(gig.id.venueId)}  ${gig.title}: ${it.message}" }
+            ?.let { "${gig.date}  ${venueWithId(gig.id.venueId)}  ${gig.title}: ${it.message}" }
     }
     if (failures.isNotEmpty()) {
         println("Could not publish ${failures.size} image(s) - those gigs will render with a broken image:")
@@ -465,7 +465,7 @@ private fun printClassificationSummary(
     classificationCostReport(classifications).forEach { println("  $it") }
     if (failed.isNotEmpty()) {
         println("Could not classify ${failed.size} gig(s) - they stay Pending:")
-        failed.forEach { (gig, reason) -> println("  ${gig.date}  ${venue(gig.id.venueId)}  ${gig.title}: $reason") }
+        failed.forEach { (gig, reason) -> println("  ${gig.date}  ${venueWithId(gig.id.venueId)}  ${gig.title}: $reason") }
     }
     println()
 

@@ -17,7 +17,7 @@ import metalgigs.classify.llmClassifierSystemPrompt
 import metalgigs.classify.recordedVerdicts
 import metalgigs.httpClient
 import metalgigs.ollamaCallTimeout
-import metalgigs.venue
+import metalgigs.venueWithId
 import org.http4k.ai.llm.chat.Chat
 import org.http4k.ai.model.ModelName
 import org.http4k.ai.model.SystemPrompt
@@ -55,7 +55,7 @@ private fun printGigsAwaitingLabels(log: GigsLog, dataset: LabelledGigs, args: L
     // same text the classifiers were given
     println(
         batch.joinToString("\n\n") { (gig, note) ->
-            "- [${gig.title}](${gig.id.url}) - ${venue(gig.id.venueId)}, ${gig.date}\n" +
+            "- [${gig.title}](${gig.id.url}) - ${venueWithId(gig.id.venueId)}, ${gig.date}\n" +
                 (if (note.isEmpty()) "" else "  $note\n") +
                 "  > ${gig.description.value.replace("\n", " ")}"
         }.ifEmpty { "no gigs awaiting labels" }

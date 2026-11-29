@@ -154,7 +154,7 @@ class DiceLineupsTest {
     private fun gig(title: String, date: String) = Gig(
         GigId(VenueId("a-venue"), GigUrl("https://example.com/${title.lowercase().replace(' ', '-')}")),
         GigTitle(title),
-        GigDate.parse(date),
+        GigDate(date),
         PosterUrl("https://example.com/poster.jpg"),
         GigDescription(""),
         Lineup.none,

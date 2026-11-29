@@ -105,10 +105,10 @@ internal class LlmGigClassifier(
         }
 
         val response = chat(ChatRequest(Message.User(contents), params))
-            .onFailure { error("LLM classification failed for ${venue(gig.id.venueId)} at ${gig.id.url}: $it") }
+            .onFailure { error("LLM classification failed for ${venueWithId(gig.id.venueId)} at ${gig.id.url}: $it") }
         val reply = response.message.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }.trim()
         val verdict = readVerdict(reply)
-            ?: error("Unexpected LLM classification reply for ${venue(gig.id.venueId)} at ${gig.id.url}: \"$reply\"")
+            ?: error("Unexpected LLM classification reply for ${venueWithId(gig.id.venueId)} at ${gig.id.url}: \"$reply\"")
 
         return Classification(
             verdict.genre,

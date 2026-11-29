@@ -23,7 +23,7 @@ class GigsLog(private val file: File) {
     var entries: List<LogEntry> = if (file.exists()) readLogEntries(file) else emptyList()
         private set
 
-    fun append(newEntries: List<LogEntry>) {
+    fun appendEntries(newEntries: List<LogEntry>) {
         val sequenced = sequenced(newEntries)
         FileWriter(file, true).buffered().use { writer ->
             toNdJson(JLogEntry)(sequenced).forEach { writer.appendLine(it) }
@@ -317,7 +317,7 @@ private object JGigTitle : JStringRepresentable<GigTitle>() {
 }
 
 private object JGigDate : JStringRepresentable<GigDate>() {
-    override val cons: (String) -> GigDate = GigDate::parse
+    override val cons: (String) -> GigDate = ::GigDate
     override val render: (GigDate) -> String = GigDate::toString
 }
 

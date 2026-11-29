@@ -62,15 +62,15 @@ class LabellingTest {
     // a log holding each gig once, and one classification of its own for each named as judged
     private fun logOf(dir: File, gigs: List<Gig>, judged: List<Gig> = gigs): GigsLog =
         GigsLog(File(dir, "events.ndjson")).apply {
-            append(gigs.map { GigObserved(it, recordedAt) })
-            append(judged.map { GigClassified(it.id, recordedAt, Genre.Other, ClassificationSource.LLM, llmModel = "stub") })
+            appendEntries(gigs.map { GigObserved(it, recordedAt) })
+            appendEntries(judged.map { GigClassified(it.id, recordedAt, Genre.Other, ClassificationSource.LLM, llmModel = "stub") })
         }
 
     // a log holding each gig once, judged as the pair says, so a batch has verdicts to be drawn by
     private fun logJudging(dir: File, verdicts: List<Pair<Gig, Genre>>): GigsLog =
         GigsLog(File(dir, "events.ndjson")).apply {
-            append(verdicts.map { (gig, _) -> GigObserved(gig, recordedAt) })
-            append(verdicts.map { (gig, genre) -> GigClassified(gig.id, recordedAt, genre, ClassificationSource.LLM, llmModel = "stub") })
+            appendEntries(verdicts.map { (gig, _) -> GigObserved(gig, recordedAt) })
+            appendEntries(verdicts.map { (gig, genre) -> GigClassified(gig.id, recordedAt, genre, ClassificationSource.LLM, llmModel = "stub") })
         }
 
     // each stub answers from a table, which is all the selection asks of a classifier

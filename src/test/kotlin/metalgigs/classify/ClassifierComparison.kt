@@ -6,7 +6,7 @@ import metalgigs.Gig
 import metalgigs.GigClassified
 import metalgigs.GigId
 import metalgigs.GigsLog
-import metalgigs.venue
+import metalgigs.venueWithId
 import org.http4k.ai.model.ModelName
 import java.time.Instant
 import java.util.Locale
@@ -116,7 +116,7 @@ private fun whereCandidatesDiffer(reference: Answers, candidates: List<Answers>)
 
     return listOf("## Where they disagree (${split.size} of ${answeredByAll.size})", "") +
         split.sortedBy { it.url.value }.map { id ->
-            "- ${venue(id.venueId)} <${id.url}>\n" +
+            "- ${venueWithId(id.venueId)} <${id.url}>\n" +
                 all.joinToString("\n") { "  ${it.name}: ${it.verdicts.getValue(id).genre}" }
         } + ""
 }

@@ -25,7 +25,7 @@ class OvoArenaGigsSource(private val client: HttpHandler, private val joinedActs
             .map { event ->
                 // e.g. "2026-09-02T18:30:00.0000000" - a local time with no zone, and the gig's own
                 // date is the whole of what's wanted from it
-                event to GigDate.parse(event.startDateTime.take(10))
+                event to GigDate(event.startDateTime.take(10))
             }
             // an afternoon and an evening showing of the same thing are two rows on one date, and one
             // gig as far as the page is concerned - Big Gig 2026 ran 11:45 and 16:45 on 10 October

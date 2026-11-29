@@ -60,7 +60,7 @@ private class AmgVenueGigsSource(private val client: HttpHandler, vararg amgVenu
                 GigId(venue.id, gigUrl),
                 event.billedTitle(),
                 // e.g. "2026-08-11T00:00:00Z" - only the date part is meaningful here
-                GigDate.parse(event.eventDate.substringBefore('T')),
+                GigDate(event.eventDate.substringBefore('T')),
                 PosterUrl(event.image.ifBlank { imageFromEventPage(event) }),
                 event.description(),
                 lineupFrom(event.lineup.map { it.name }),

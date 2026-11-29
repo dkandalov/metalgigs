@@ -70,7 +70,7 @@ internal class SquarespaceEventsGigsSource(
                     Gig(
                         GigId(venue.id, gigUrl),
                         GigTitle(titleLink.text()),
-                        GigDate.parse(item.select("time.event-date").first()!!.attr("datetime")),
+                        GigDate(item.select("time.event-date").first()!!.attr("datetime")),
                         posterUrlFrom(gigUrl, eventPage?.let(::eventPagePoster) ?: item.squarespaceThumbnailUrl()),
                         when (eventPage) {
                             null -> GigDescription(

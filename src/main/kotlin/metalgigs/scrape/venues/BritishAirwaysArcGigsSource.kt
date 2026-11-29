@@ -61,7 +61,7 @@ class BritishAirwaysArcGigsSource(private val client: HttpHandler, private val j
     // A run of days prints two times and no year - "1 Apr - 4 Apr" - each still dated in full in its
     // datetime. Only the start date is used, as at The O2.
     internal fun startDateOf(card: Element) =
-        GigDate.parse(card.select(".card-event-date time").first()!!.attr("datetime"))
+        GigDate(card.select(".card-event-date time").first()!!.attr("datetime"))
 
     // Why the page's image rather than the card's: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
     private fun posterOn(page: Document) = page.selectFirst("section.banner picture source")?.attr("abs:srcset")

@@ -3,7 +3,7 @@ package metalgigs.render
 import metalgigs.Gig
 import metalgigs.GigDate
 import metalgigs.publishedImageFileName
-import metalgigs.venue
+import metalgigs.venueWithId
 import org.http4k.template.ViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -52,7 +52,7 @@ fun groupGigsByDate(gigs: List<Gig>): List<DateGroup> =
 
 private fun Gig.toCardView() = GigCardView(
     title = title.value,
-    venue = venue(id.venueId).name,
+    venue = venueWithId(id.venueId).name,
     url = id.url.value,
     imageUrl = "images/${publishedImageFileName(this)}",
 )

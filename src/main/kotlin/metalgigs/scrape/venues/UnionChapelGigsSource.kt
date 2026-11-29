@@ -27,7 +27,7 @@ class UnionChapelGigsSource(private val client: HttpHandler, private val joinedA
                     // each card prints its title twice, once for the card and once for the hover
                     // panel inside it, so this takes the first rather than both concatenated
                     GigTitle(item.select(".card-title").first()!!.text()),
-                    GigDate.parse(item.attr("data-chron").substringBefore(' ')),
+                    GigDate(item.attr("data-chron").substringBefore(' ')),
                     posterUrlFrom(gigUrl, backgroundImageUrlPattern.find(item.select(".card-image").attr("style"))?.groupValues?.get(1)),
                     descriptionFrom(eventPage, gigUrl, ::eventPageContent),
                     billedLineup(eventPage),

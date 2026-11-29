@@ -18,7 +18,7 @@ internal fun venueRunTable(runs: List<VenueRun>): List<String> {
         }
     }
         .thenByDescending { (it.listing as? VenueListing.Listed)?.listed ?: 0 }
-        .thenBy { venue(it.venueId).name }
+        .thenBy { venueWithId(it.venueId).name }
 
     val rows = runs.sortedWith(listingsFirst).map(::cellsFor)
     val widths = tableColumns.indices.map { column -> (rows + listOf(tableColumns)).maxOf { it[column].length } }
@@ -103,7 +103,7 @@ internal fun alignedRow(cells: List<String>, widths: List<Int>) =
     }.joinToString("  ").trimEnd()
 
 private fun cellsFor(run: VenueRun) =
-    listOf(venue(run.venueId).name) + countCells(run.listing) +
+    listOf(venueWithId(run.venueId).name) + countCells(run.listing) +
         listOf(run.took?.let(::elapsedText).orEmpty(), "${run.classified}", problemCell(run.problems))
 
 // Whole seconds: the fastest venue in a run takes a second or so and the slowest minutes, so
