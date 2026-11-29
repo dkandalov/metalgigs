@@ -126,8 +126,56 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     val (skipped, toScrape) = sources.partition { source ->
         !force && lastScrapedAt[source.venue.id]?.isAfter(now.minus(scrapeCooldown)) == true
     }
+    val attempts = scrapeShowingTable(toScrape, skipped)
+    val scrapedByVenue = attempts.mapNotNull { attempt -> attempt.gigs.valueOrNull()?.let { attempt.venueId to it } }.toMap()
+
+    val currentGigs = log.currentGigs()
+    val validation = validateGigs(scrapedByVenue, GigDate(LocalDate.now()), currentGigs)
+    validation.reports.forEach { (heading, problems) ->
+        println(heading)
+        problems.forEach { println("  ${venueWithId(it.venueId)} (${it.detail}) ${it.where()}".trimEnd()) }
+    }
+
+    val withheldVenues = validation.withheld.map { it.id.venueId }.toSet()
+    val alreadyReplaced = log.replacements()
+    val listings = scrapedByVenue.mapValues { (_, listing) -> withoutReplacedCopies(listing, alreadyReplaced) }
+    val corrections = correctionsToLog(
+        listings = listings.filterKeys { it !in withheldVenues },
+        previous = currentGigs,
+        sourcesByVenueId = sourcesByVenueId,
+        client = client,
+        unredirectedClient = unredirectedClient,
+        from = GigDate(LocalDate.now()),
+        at = now,
+    )
+    val gigs = keepingFlyerReadings(
+        scraped = keepingDhpPosters(scraped = listings.values.flatten(), logged = currentGigs, replacements = corrections.replacements),
+        logged = currentGigs,
+    )
+    val toObserve = log.newOrChangedGigs(gigs)
+    corrections.replacements.forEach { println("  ${venueWithId(it.replaced.venueId)} relisted ${it.replaced.url} as ${it.by.url}") }
+    corrections.withdrawals.forEach { println("  ${venueWithId(it.id.venueId)} withdrew ${it.id.url}") }
+
+    val observed = toObserve.filterNot { it.id.venueId in withheldVenues }.map { gig -> GigObserved(gig, now) }
+    log.append(observed + corrections.replacements + corrections.withdrawals)
+    val withheld = toObserve.size - observed.size
+    println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
+        if (withheld > 0) ", withholding $withheld that failed validation" else "")
+
+    cacheImagesReportingFailures(client, gigs, "gig image(s) - those gigs will have no poster")
+
+    return venueRunsFrom(
+        skipped.map { it.venue.id },
+        attempts,
+        newOrChanged = toObserve,
+        alreadyLogged = currentGigs.map { it.id }.toSet(),
+        problems = problemsByVenue(attempts, validation.reports, withheldVenues, corrections),
+    )
+}
+
+private fun scrapeShowingTable(toScrape: List<GigsSource>, skipped: List<GigsSource>): List<ScrapeAttempt> {
     val console = System.out
-    val table = ScrapeTable(sources.map { it.venue.id }, toScrape.size, console)
+    val table = ScrapeTable((toScrape + skipped).map { it.venue.id }, toScrape.size, console)
     table.printHeader()
 
     // A gig whose event page won't read fails its source outright rather than being built without a
@@ -151,74 +199,59 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     }
     skipped.forEach { table.skipped(it.venue.id) }
     if (skipped.isNotEmpty()) println("Skipped venues were scraped within the last day; pass force to scrape anyway")
-    val scrapedByVenue = attempts.mapNotNull { attempt -> attempt.gigs.valueOrNull()?.let { attempt.venueId to it } }.toMap()
+    return attempts
+}
 
-    val currentGigs = log.currentGigs()
-    val validation = validateGigs(scrapedByVenue, GigDate(LocalDate.now()), currentGigs)
-    validation.reports.forEach { (heading, problems) ->
-        println(heading)
-        problems.forEach { println("  ${venueWithId(it.venueId)} (${it.detail}) ${it.where()}".trimEnd()) }
-    }
+private data class ScrapeCorrections(val replacements: List<GigReplaced>, val withdrawals: List<GigWithdrawn>)
 
-    // Only this run can see a gig go missing: by the next one the old url is no longer current and
-    // there is nothing left to compare, so what the listing says is settled here rather than read
-    // back later. Skipped for a venue whose gigs are withheld - a listing that failed a check is not
-    // one to conclude anything from - and asked only of gigs still to come, a night already played
-    // being one no page prints.
-    //
-    // Costs one request per gig the venue has stopped listing, spent whether or not anything listed
-    // that night looks like it, and repeated every run for the gigs it neither pairs nor withdraws.
-    val withheldVenues = validation.withheld.map { it.id.venueId }.toSet()
-    val alreadyReplaced = log.replacements()
-    val listings = scrapedByVenue.mapValues { (_, listing) -> withoutReplacedCopies(listing, alreadyReplaced) }
-    val corrections = listings.filterKeys { it !in withheldVenues }
-        .map { (venueId, listing) ->
-            correctionsIn(
-                scraped = listing,
-                previous = currentGigs.filter { it.id.venueId == venueId },
-                from = GigDate(LocalDate.now()),
-                samePicture = { one, other ->
-                    resultFrom { samePixels(downloadToCache(client, one, imageCacheDir), downloadToCache(client, other, imageCacheDir)) }
-                        .valueOrNull() ?: false
-                },
-            ) {
-                missingGigSays(unredirectedClient, it, sourcesByVenueId.getValue(venueId)::saysNotFound)
-            }
+// Only this run can see a gig go missing: by the next one the old url is no longer current and
+// there is nothing left to compare, so what the listing says is settled here rather than read
+// back later. Asked of the venues whose gigs aren't withheld - a listing that failed a check is not
+// one to conclude anything from - and only of gigs still to come, a night already played being one
+// no page prints.
+//
+// Costs one request per gig the venue has stopped listing, spent whether or not anything listed
+// that night looks like it, and repeated every run for the gigs it neither pairs nor withdraws.
+private fun correctionsToLog(
+    listings: Map<VenueId, List<Gig>>,
+    previous: List<Gig>,
+    sourcesByVenueId: Map<VenueId, GigsSource>,
+    client: HttpHandler,
+    unredirectedClient: HttpHandler,
+    from: GigDate,
+    at: Instant,
+): ScrapeCorrections {
+    val corrections = listings.map { (venueId, listing) ->
+        correctionsIn(
+            scraped = listing,
+            previous = previous.filter { it.id.venueId == venueId },
+            from = from,
+            samePicture = { one, other ->
+                resultFrom { samePixels(downloadToCache(client, one, imageCacheDir), downloadToCache(client, other, imageCacheDir)) }
+                    .valueOrNull() ?: false
+            },
+        ) {
+            missingGigSays(unredirectedClient, it, sourcesByVenueId.getValue(venueId)::saysNotFound)
         }
-    val replacements = corrections.flatMap { it.replaced }.map { (replaced, by) -> GigReplaced(replaced, by, now) }
-    val withdrawals = corrections.flatMap { it.withdrawn }.map { GigWithdrawn(it, now) }
-    val gigs = keepingFlyerReadings(
-        scraped = keepingDhpPosters(scraped = listings.values.flatten(), logged = currentGigs, replacements = replacements),
-        logged = currentGigs,
-    )
-    val toObserve = log.newOrChangedGigs(gigs)
-    replacements.forEach { println("  ${venueWithId(it.replaced.venueId)} relisted ${it.replaced.url} as ${it.by.url}") }
-    withdrawals.forEach { println("  ${venueWithId(it.id.venueId)} withdrew ${it.id.url}") }
-
-    val observed = toObserve.filterNot { it.id.venueId in withheldVenues }.map { gig -> GigObserved(gig, now) }
-    log.append(observed + replacements + withdrawals)
-    val withheld = toObserve.size - observed.size
-    println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
-        if (withheld > 0) ", withholding $withheld that failed validation" else "")
-
-    cacheImagesReportingFailures(client, gigs, "gig image(s) - those gigs will have no poster")
-
-    val problemsByVenue = (
-        attempts.mapNotNull { attempt -> attempt.gigs.failureOrNull()?.let { attempt.venueId to (it.message ?: it.toString()) } } +
-            validation.reports.flatMap { it.problems }.map { it.venueId to it.detail } +
-            withheldVenues.map { it to "listing withheld" } +
-            replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" } +
-            withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" }
-        ).groupBy({ it.first }, { it.second })
-
-    return venueRunsFrom(
-        skipped.map { it.venue.id },
-        attempts,
-        newOrChanged = toObserve,
-        alreadyLogged = currentGigs.map { it.id }.toSet(),
-        problems = problemsByVenue,
+    }
+    return ScrapeCorrections(
+        replacements = corrections.flatMap { it.replaced }.map { (replaced, by) -> GigReplaced(replaced, by, at) },
+        withdrawals = corrections.flatMap { it.withdrawn }.map { GigWithdrawn(it, at) },
     )
 }
+
+private fun problemsByVenue(
+    attempts: List<ScrapeAttempt>,
+    reports: List<GigsReport>,
+    withheldVenues: Set<VenueId>,
+    corrections: ScrapeCorrections,
+): Map<VenueId, List<String>> = (
+    attempts.mapNotNull { attempt -> attempt.gigs.failureOrNull()?.let { attempt.venueId to (it.message ?: it.toString()) } } +
+        reports.flatMap { it.problems }.map { it.venueId to it.detail } +
+        withheldVenues.map { it to "listing withheld" } +
+        corrections.replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" } +
+        corrections.withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" }
+    ).groupBy({ it.first }, { it.second })
 
 // Scoped by venue and forced the way scrape is, and for the same reason: a source that has changed
 // what it says about its gigs leaves that venue's verdicts standing on text it no longer serves,
