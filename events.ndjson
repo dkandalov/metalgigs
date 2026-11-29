@@ -13112,3 +13112,8 @@
 {"_type": "withdrawn", "seq": 14240, "venue": "black-heart", "url": "https://www.ourblackheart.com/events/2026/11/29/kid-bookie", "recordedAt": "2026-11-28T22:53:27.368083Z"}
 {"_type": "withdrawn", "seq": 14241, "venue": "black-heart", "url": "https://www.ourblackheart.com/events/2027/1/8/siglos", "recordedAt": "2026-11-28T22:53:27.368083Z"}
 {"_type": "rendered", "seq": 14242, "file": "2026-11-28T22-53-43Z.html", "gigCount": 312, "logicalDate": "2026-11-28", "recordedAt": "2026-11-28T22:53:43.628266Z"}
+{"_type": "observed", "seq": 14243, "gig": {"title": "THE DARKER MY HORIZON", "venue": "black-heart", "date": "2026-11-28", "url": "https://www.ourblackheart.com/events/2026/11/28/the-darker-my-horizon", "posterUrl": "https://images.squarespace-cdn.com/content/v1/5486e6cde4b0d80114155bf4/4d8604f0-e5cd-49ca-8cd3-5282a3940c0c/TDmH+CAMDEN+2026.jpg", "description": "THE DARKER MY HORIZON\nPlus guests TBA"}, "recordedAt": "2026-11-29T02:41:27.568734Z"}
+{"_type": "withdrawn", "seq": 14244, "venue": "electric-brixton", "url": "https://www.electricbrixton.uk.com/events/rnb-mania-londons-rb-festival/", "recordedAt": "2026-11-29T02:41:27.568734Z"}
+{"_type": "withdrawn", "seq": 14245, "venue": "electric-brixton", "url": "https://www.electricbrixton.uk.com/events/fight-night-screening-fury-vs-joshua/", "recordedAt": "2026-11-29T02:41:27.568734Z"}
+{"_type": "withdrawn", "seq": 14246, "venue": "paper-dress-vintage", "url": "https://paperdressvintage.co.uk/?p=18815", "recordedAt": "2026-11-29T02:41:27.568734Z"}
+{"_type": "rendered", "seq": 14247, "file": "2026-11-29T02-46-00Z.html", "gigCount": 303, "logicalDate": "2026-11-29", "recordedAt": "2026-11-29T02:46:00.855597Z"}
