@@ -58,7 +58,7 @@ data class GigsProblem(val venueId: VenueId, val detail: String, val gigs: Set<G
 internal object EmptyListingCheck : GigsCheck {
     override val heading = "Venues that listed no gigs at all - check that source's listing selector:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         if (scraped.isNotEmpty()) emptyList()
         else listOf(GigsProblem(venueId, detailFor(previous), emptySet()))
 
@@ -77,7 +77,7 @@ internal class NothingSoonCheck(private val today: GigDate) : GigsCheck {
         else listOf(GigsProblem(venueId, detailFor(scraped, soonest), emptySet()))
     }
 
-    private fun detailFor(scraped: List<Gig>, soonest: GigDate?): String =
+    private fun detailFor(scraped: List<Gig>, soonest: GigDate?) =
         if (soonest == null) "nothing of ${scraped.size} gig(s) is still to come, the latest being ${scraped.maxOf { it.date }}"
         else "soonest of ${scraped.size} gig(s) is $soonest, ${DAYS.between(today.value, soonest.value)} days ahead"
 
@@ -91,7 +91,7 @@ internal class NothingSoonCheck(private val today: GigDate) : GigsCheck {
 internal object MisshapenGigsCheck : GigsCheck {
     override val heading = "Gigs that look like a parsing failure - check that source's selectors:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         scraped.mapNotNull { gig -> problemWith(gig)?.let { gig to it } }
             .groupBy { (_, problem) -> problem }
             .map { (problem, found) -> GigsProblem(venueId, problem, found.map { it.first }.toSet()) }
@@ -99,7 +99,7 @@ internal object MisshapenGigsCheck : GigsCheck {
     private const val MAX_TITLE_LENGTH = 200
     private const val MAX_DESCRIPTION_LENGTH = 10_000
 
-    private fun problemWith(gig: Gig): String? = when {
+    private fun problemWith(gig: Gig) = when {
         gig.title.value.length > MAX_TITLE_LENGTH -> "title of ${gig.title.value.length} chars"
         readsAsBoilerplate(gig.description.value) -> "description is a cookie or bot wall, not gig copy"
         gig.description.value.length > MAX_DESCRIPTION_LENGTH -> "description of ${gig.description.value.length} chars"
@@ -120,12 +120,12 @@ internal object MisshapenGigsCheck : GigsCheck {
 internal object DuplicateGigsCheck : GigsCheck {
     override val heading = "Gigs their source listed more than once - check that source's listing selector and paging:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         scraped.groupBy { it.id }
             .filterValues { it.size > 1 }
             .map { (_, copies) -> GigsProblem(venueId, detailFor(copies), copies.toSet()) }
 
-    private fun detailFor(copies: List<Gig>): String =
+    private fun detailFor(copies: List<Gig>) =
         if (copies.distinct().size == 1) "listed ${copies.size} times"
         else "listed ${copies.size} times, and not identically"
 }
@@ -133,7 +133,7 @@ internal object DuplicateGigsCheck : GigsCheck {
 internal object UnparsedTextCheck : GigsCheck {
     override val heading = "Gigs whose text was taken unparsed - check what that source reads it from:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         byMarker(scraped) { it.title.value }
             .map { (marker, gigs) -> GigsProblem(venueId, "title holds $marker", gigs.toSet()) } +
             byMarker(scraped) { it.description.value }
@@ -143,7 +143,7 @@ internal object UnparsedTextCheck : GigsCheck {
         scraped.mapNotNull { gig -> markerIn(read(gig))?.let { gig to it } }
             .groupBy({ (_, marker) -> marker }, { (gig, _) -> gig })
 
-    private fun markerIn(text: String): String? = when {
+    private fun markerIn(text: String) = when {
         htmlTag.containsMatchIn(text) -> "unparsed markup"
         htmlEntity.containsMatchIn(text) -> "an html entity"
         mojibake.containsMatchIn(text) -> "mis-decoded characters"
@@ -163,7 +163,7 @@ internal object UnparsedTextCheck : GigsCheck {
 internal object CrowdedDayCheck : GigsCheck {
     override val heading = "Venues showing more gigs on one day than they could - check what that source has read of its dates:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         scraped.groupBy { it.date }
             .filterValues { it.size > MAX_GIGS_A_VENUE_SHOWS_IN_A_DAY }
             .entries.sortedBy { it.key }
@@ -175,7 +175,7 @@ internal object CrowdedDayCheck : GigsCheck {
 internal object SharedPosterCheck : GigsCheck {
     override val heading = "Venues whose gigs are published under one picture - check that source's poster selector:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         scraped.groupBy { it.posterUrl }
             .filterValues { it.size > MAX_GIGS_SHARING_A_POSTER }
             .map { (poster, sharing) -> GigsProblem(venueId, "${sharing.size} gig(s) share ${fileName(poster)}", sharing.toSet()) }
@@ -190,7 +190,7 @@ internal object SharedPosterCheck : GigsCheck {
 internal object SharedDescriptionCheck : GigsCheck {
     override val heading = "Gigs given another gig's description word for word - check that source's event page selector:"
 
-    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>): List<GigsProblem> =
+    override fun problems(venueId: VenueId, scraped: List<Gig>, previous: List<Gig>) =
         scraped.filter { it.description.value.isNotBlank() }
             .groupBy { it.description }
             .values
@@ -199,10 +199,10 @@ internal object SharedDescriptionCheck : GigsCheck {
 
     private const val QUOTED_DESCRIPTION_CHARS = 60
 
-    private fun titleWords(title: GigTitle): Set<String> =
+    private fun titleWords(title: GigTitle) =
         words(title.value.lowercase()).map { it.filter(Char::isLetterOrDigit) }.filter { it.isNotBlank() }.toSet()
 
-    private fun shortened(description: GigDescription): String =
+    private fun shortened(description: GigDescription) =
         words(description.value).joinToString(" ")
             .let { if (it.length <= QUOTED_DESCRIPTION_CHARS) "\"$it\"" else "\"${it.take(QUOTED_DESCRIPTION_CHARS)}...\"" }
 }
@@ -239,8 +239,8 @@ internal object ContaminationCheck : GigsCheck {
         }
     }
 
-    private fun wordNGrams(words: List<String>): List<String> =
+    private fun wordNGrams(words: List<String>) =
         words.windowed(SHARED_PHRASE_WORDS, 1).map { it.joinToString(" ") }
 }
 
-private fun words(text: String): List<String> = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+private fun words(text: String) = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }

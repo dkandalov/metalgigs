@@ -2,7 +2,7 @@ package metalgigs
 
 import metalgigs.scrape.venues.*
 
-fun venue(id: VenueId): Venue = venuesById[id] ?: error("Unknown venue id: $id. Known venue ids: ${venuesById.keys}")
+fun venue(id: VenueId) = venuesById[id] ?: error("Unknown venue id: $id. Known venue ids: ${venuesById.keys}")
 
 // A gig carries only its venue's id, so every venue whose gigs are in the log has to be here for
 // rendering to get a name back, whether or not anything still scrapes it.

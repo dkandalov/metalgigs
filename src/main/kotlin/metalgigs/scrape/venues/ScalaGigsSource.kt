@@ -11,7 +11,7 @@ val scala = Venue(VenueId("scala"), "Scala")
 
 class ScalaGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = scala
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Scala", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Scala", client)
 
     private fun gigsListed(): List<Gig> {
         val gigs = mutableListOf<Gig>()
@@ -58,7 +58,7 @@ class ScalaGigsSource(private val client: HttpHandler, private val joinedActs: J
         "p.event-date, p.age-restrictions, p.event-time, p.guide-to, p.add-calendar, .button, .left-morebox, .right-morebox"
 
     // The header box prints the support on a line of its own under the headliner: "Plus Hiqpy".
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         page.selectFirst(".tb-event-headerbox .event-subtitle")?.let { lineupBilledBy(it.text(), joinedActs) } ?: Lineup.none
 
     internal fun eventPageContent(page: Document) =

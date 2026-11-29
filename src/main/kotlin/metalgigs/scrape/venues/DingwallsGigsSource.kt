@@ -15,7 +15,7 @@ val dingwalls = Venue(VenueId("dingwalls"), "Dingwalls")
 class DingwallsGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = dingwalls
 
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Dingwalls", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Dingwalls", client)
 
     private fun gigsListed(): List<Gig> {
         val gigs = mutableListOf<Gig>()
@@ -110,7 +110,7 @@ class DingwallsGigsSource(private val client: HttpHandler, private val joinedAct
 
     // The heading bills the guests on some gigs - "IMPERIAL TRIUMPHANT + very special guests KNOLL" -
     // and a paragraph of the copy does on others: "W/Support from: Spencer Mackenzie".
-    internal fun billedLineup(page: Document, listedAs: GigTitle): Lineup =
+    internal fun billedLineup(page: Document, listedAs: GigTitle) =
         lineupHeadedBy(listedAs, joinedActs).takeUnless { it == Lineup.none }
             ?: lineupBilledInCopy(page.select(".elementor-location-single p").eachText(), joinedActs)
 }

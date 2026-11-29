@@ -139,10 +139,10 @@ private class DicePartnerVenueGigsSource(
             }
     }
 
-    private fun titleWithCancellation(event: DicePartnerEvent): GigTitle =
+    private fun titleWithCancellation(event: DicePartnerEvent) =
         titleFrom(if (statusOf(event) == GigStatus.Cancelled) "${event.name}$cancelledSuffix" else event.name)
 
-    private fun statusOf(event: DicePartnerEvent): GigStatus? = if (event.status == "cancelled") GigStatus.Cancelled else null
+    private fun statusOf(event: DicePartnerEvent) = if (event.status == "cancelled") GigStatus.Cancelled else null
 
     // A promoter's copy can arrive pasted from markup with its entities still in it: "UK &amp; Europe"
     // on one of Strongroom's 18 gigs on 2026-11-25, the same in the api's `description`.

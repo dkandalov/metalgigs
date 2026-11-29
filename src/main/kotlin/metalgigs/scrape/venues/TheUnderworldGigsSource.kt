@@ -69,12 +69,12 @@ class TheUnderworldGigsSource(private val client: HttpHandler) : GigsSource {
     }
 
     // The whole running order, however long: a title takes four acts of it and a lineup is the bill.
-    internal fun lineupOn(page: Document): Lineup = lineupFrom(lineupActs(page).asReversed())
+    internal fun lineupOn(page: Document) = lineupFrom(lineupActs(page).asReversed())
 
     // Doors and curfew carry a clock time where every act carries an en dash, so the time is what
     // tells them apart. Not position: Cosmic Void Festival's page ends on its last act, with no
     // curfew row under it.
-    private fun lineupActs(page: Document): List<String> =
+    private fun lineupActs(page: Document) =
         page.select("ul.event-details-lineup li")
             .filterNot { it.select("time").text().any(Char::isDigit) }
             .map { it.select("p").text() }

@@ -10,7 +10,7 @@ val windmillBrixton = Venue(VenueId("windmill-brixton"), "Windmill Brixton")
 
 class WindmillBrixtonGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = windmillBrixton
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Windmill Brixton", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Windmill Brixton", client)
 
     // Music Glue answers a url it has dropped with a 200 and this block where the event would be.
     override fun saysNotFound(page: Document) = page.select(".EmptySection.NotFound").isNotEmpty()

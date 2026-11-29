@@ -13,7 +13,7 @@ class EventimApolloGigsSource(private val client: HttpHandler) : GigsSource {
     override val venue = eventimApollo
     // The listing carries every month it knows about in one page - the month bar above the cards
     // filters what's already there rather than navigating - so there's nothing to paginate through.
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Eventim Apollo", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Eventim Apollo", client)
 
     private fun gigsListed(): List<Gig> =
         Jsoup.parse(fetchPage(client, url), url)
@@ -42,7 +42,7 @@ class EventimApolloGigsSource(private val client: HttpHandler) : GigsSource {
     private val rangeEnd = Regex("""-\s*(\w+)\s+\d{1,2}\w{2}\s+(\d{4})""")
 
     // Abbreviations aren't all three letters: September is shortened to "Sept".
-    private fun monthNamed(name: String): Month = Month.entries.single { it.name.startsWith(name.uppercase()) }
+    private fun monthNamed(name: String) = Month.entries.single { it.name.startsWith(name.uppercase()) }
 
     // Written once, on the end date, so a range crossing new year would otherwise date its start a
     // year late: "Dec 28th - Jan 3rd 2027" starts in 2026. Nothing in the listing crosses one today,

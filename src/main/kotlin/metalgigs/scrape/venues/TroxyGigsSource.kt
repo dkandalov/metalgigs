@@ -17,7 +17,7 @@ val troxy = Venue(VenueId("troxy"), "Troxy")
 class TroxyGigsSource(private val client: HttpHandler) : GigsSource {
     override val venue = troxy
 
-    override fun latestGigs(): List<Gig> =
+    override fun latestGigs() =
         Jsoup.parse(fetchPage(client, url), url)
             .select("article.troxy-whatson-card")
             .map { card ->
@@ -51,7 +51,7 @@ class TroxyGigsSource(private val client: HttpHandler) : GigsSource {
 
     // The pill said "onsale", "onsale-soon" or "soldout" on the 32 cards listed on 2026-11-26, none
     // of them cancelled, so what it says of a cancellation is not known and not guessed at.
-    private fun statusOf(card: Element): GigStatus? =
+    private fun statusOf(card: Element) =
         if (card.select(".troxy-status-pill").attr("data-status") == "soldout") GigStatus.SoldOut else null
 
     // A card's datetime is "13-12-26": day first, the year in two digits.
@@ -77,6 +77,6 @@ class TroxyGigsSource(private val client: HttpHandler) : GigsSource {
 }
 
 // Why the upload rather than the crop the card shows: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
-internal fun ticketmasterUpload(url: String): String = url.replace(ticketmasterCrop, "$1_SOURCE")
+internal fun ticketmasterUpload(url: String) = url.replace(ticketmasterCrop, "$1_SOURCE")
 
 private val ticketmasterCrop = Regex("""^(https://s1\.ticketm\.net/dam/.+/[0-9a-f-]{36})_[A-Z0-9_]+\.\w+$""")

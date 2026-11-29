@@ -11,7 +11,7 @@ val islingtonAssemblyHall = Venue(VenueId("islington-assembly-hall"), "Islington
 
 class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val year: Int) : GigsSource {
     override val venue = islingtonAssemblyHall
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Islington Assembly Hall", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Islington Assembly Hall", client)
 
     private fun gigsListed(): List<Gig> {
         val gigs = mutableListOf<Gig>()
@@ -68,7 +68,7 @@ class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private v
         RegexOption.IGNORE_CASE,
     )
 
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         lineupBilledInCopy(page.select(".event__description p").eachText(), joinedActs)
 
     // the "Presented by <promoter>" line is left in: it names who booked the show, which is the one

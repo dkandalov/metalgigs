@@ -77,7 +77,7 @@ class GigsLog(private val file: File) {
     // has the page already been rendered for this date? Matches on logicalDate rather than the newest
     // render's own timestamp, so a backdated render of some past date doesn't count as having done
     // today, and today's render still counts however long ago in the day it happened
-    fun alreadyRenderedFor(date: LocalDate): Boolean =
+    fun alreadyRenderedFor(date: LocalDate) =
         entries.filterIsInstance<GigsRendered>().any { it.logicalDate == date }
 
     fun classificationStatus(): Map<GigId, ClassificationStatus> {
@@ -205,7 +205,7 @@ internal object JLogEntry : JSealed<LogEntry>() {
         "withdrawn" to JGigWithdrawn,
     )
 
-    override fun extractTypeName(obj: LogEntry): String = when (obj) {
+    override fun extractTypeName(obj: LogEntry) = when (obj) {
         is GigObserved -> "observed"
         is GigClassified -> "classified"
         is GigsRendered -> "rendered"

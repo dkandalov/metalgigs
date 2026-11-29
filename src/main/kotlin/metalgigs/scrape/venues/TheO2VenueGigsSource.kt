@@ -77,10 +77,10 @@ internal class TheO2VenueGigsSource(
         return (parseJsonNode(body).orThrow() as? JsonNodeString)?.text.orEmpty()
     }
 
-    internal fun billedTitle(page: Document, listedAs: GigTitle): GigTitle? =
+    internal fun billedTitle(page: Document, listedAs: GigTitle) =
         page.selectFirst(tagline)?.let { titleBilledBy(it.text(), listedAs) }
 
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         page.selectFirst(tagline)?.let { lineupBilledBy(it.text(), joinedActs) } ?: Lineup.none
 
     private val tagline = "h2.tagline"
@@ -106,7 +106,7 @@ internal class TheO2VenueGigsSource(
 
     // The site abbreviates a month except where the abbreviation would save nothing: the arena's
     // listing writes "Jun" as "June" and "Jul" as "July" while every other month is three letters.
-    private fun monthNamed(date: Element): Month =
+    private fun monthNamed(date: Element) =
         date.select(".m-date__month").text().trim()
             .let { monthsByShortName[it] ?: Month.valueOf(it.uppercase()) }
 

@@ -8,10 +8,10 @@ import metalgigs.Lineup
 import org.http4k.core.HttpHandler
 
 // Why a venue's source also asks Dice: docs/adr/0015-a-lineup-is-the-acts-a-source-names-held-apart-from-the-title.md
-internal fun List<Gig>.withLineupsOnDiceAt(venueOnDice: String, client: HttpHandler): List<Gig> =
+internal fun List<Gig>.withLineupsOnDiceAt(venueOnDice: String, client: HttpHandler) =
     withLineups(DiceLineups(venueOnDice, DicePartnerApi(client)::eventsAt))
 
-internal fun List<Gig>.withLineups(onDice: DiceLineups): List<Gig> =
+internal fun List<Gig>.withLineups(onDice: DiceLineups) =
     map { gig -> gig.copy(lineup = preferred(gig.lineup, onDice.lineupFor(gig))) }
 
 internal class WithLineupsOnDiceAt(
@@ -19,17 +19,17 @@ internal class WithLineupsOnDiceAt(
     private val source: GigsSource,
     private val client: HttpHandler,
 ) : GigsSource by source {
-    override fun latestGigs(): List<Gig> = source.latestGigs().withLineupsOnDiceAt(venueOnDice, client)
+    override fun latestGigs() = source.latestGigs().withLineupsOnDiceAt(venueOnDice, client)
 }
 
-internal fun preferred(own: Lineup, onDice: Lineup): Lineup = when {
+internal fun preferred(own: Lineup, onDice: Lineup) = when {
     onDice == Lineup.none -> own
     own == Lineup.none || onDice.value.size >= 2 -> onDice
     else -> own
 }
 
 internal class DiceLineups(private val venueOnDice: String, private val eventsAt: (String) -> List<DicePartnerEvent>) {
-    fun lineupFor(gig: Gig): Lineup = eventFor(gig, events)?.let { lineupFrom(actsOn(it)) } ?: Lineup.none
+    fun lineupFor(gig: Gig) = eventFor(gig, events)?.let { lineupFrom(actsOn(it)) } ?: Lineup.none
 
     private val events by lazy {
         resultFrom { eventsAt(venueOnDice) }

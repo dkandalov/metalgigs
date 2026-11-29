@@ -67,10 +67,10 @@ internal class AltTicketsVenueGigsSource(
     private val jsonLd = "script[type=application/ld+json]"
 
     // The bill is a line under the event page's heading, where a strapline goes on other pages.
-    internal fun billedTitle(page: Document, listedAs: GigTitle): GigTitle? =
+    internal fun billedTitle(page: Document, listedAs: GigTitle) =
         page.selectFirst(lineUnderHeading)?.let { titleBilledBy(it.text(), listedAs) }
 
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         page.selectFirst(lineUnderHeading)?.let { lineupBilledBy(it.text(), joinedActs) } ?: Lineup.none
 
     private val lineUnderHeading = "h1.page-title small"

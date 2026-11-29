@@ -103,11 +103,11 @@ private val AmgEvent.ticketUrl: String?
     get() = tickets.map { it.ticketUrl }.filter { it.isNotBlank() && !it.startsWith("https://www.o2.co.uk/priority/") }
         .let { links -> links.firstOrNull { it.startsWith("https://www.gigantic.com/") } ?: links.firstOrNull() }
 
-private fun AmgEvent.billedTitle(): GigTitle =
+private fun AmgEvent.billedTitle() =
     titleFrom(name).let { listedAs -> titleWithLineup(listedAs, lineup.map { it.name }) ?: listedAs }
 
 // The copy is html, so it's parsed for its text the way an event page's would be.
-private fun AmgEvent.description(): GigDescription =
+private fun AmgEvent.description() =
     GigDescription(
         Jsoup.parse(localizations.firstOrNull()?.description ?: "").text().trim()
             .takeUnless { it.isBlank() || cancellationNotice.containsMatchIn(it) }
@@ -121,7 +121,7 @@ private val cancellationNotice = Regex("""^sorry, this show has been cancelled""
 
 // The api lists the acts headliner first, so they're left in its order rather than resorted.
 // Why acts and genres stand in for copy: docs/adr/0007-a-description-is-the-gigs-own-copy.md
-private fun AmgEvent.actsAndGenres(): String =
+private fun AmgEvent.actsAndGenres() =
     listOfNotNull(
         lineup.joinToString(", ") { it.name }.ifBlank { null }?.let { "Lineup: $it." },
         genres.joinToString(", ") { it.name }.ifBlank { null }?.let { "Genre: $it." },

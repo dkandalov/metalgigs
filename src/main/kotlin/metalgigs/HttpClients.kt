@@ -45,7 +45,7 @@ internal val ollamaCallTimeout: Duration = Duration.ofMinutes(5)
 // http4k maps every failure to get an answer at all onto a server error - a timeout to 504, a
 // refused connection or an unknown host to 503 - so those are what asking again can fix, where a
 // 404 is the page really being gone.
-internal fun retrying(attempts: Int = 3, backoff: Duration = Duration.ofMillis(500)): Filter =
+internal fun retrying(attempts: Int = 3, backoff: Duration = Duration.ofMillis(500)) =
     Filter { next ->
         fun(request: Request): Response {
             repeat(attempts - 1) { attempt ->
@@ -57,7 +57,7 @@ internal fun retrying(attempts: Int = 3, backoff: Duration = Duration.ofMillis(5
         }
     }
 
-internal fun pausing(pause: Duration): Filter =
+internal fun pausing(pause: Duration) =
     Filter { next ->
         { request ->
             Thread.sleep(pause.toMillis())

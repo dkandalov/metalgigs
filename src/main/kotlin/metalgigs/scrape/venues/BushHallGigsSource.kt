@@ -16,7 +16,7 @@ val bushHall = Venue(VenueId("bush-hall"), "Bush Hall")
 class BushHallGigsSource(private val client: HttpHandler) : GigsSource {
     override val venue = bushHall
 
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Bush Hall", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Bush Hall", client)
 
     private fun gigsListed(): List<Gig> {
         val listing = Jsoup.parse(fetchPage(client, url, browserHeaders), url)
@@ -85,7 +85,7 @@ class BushHallGigsSource(private val client: HttpHandler) : GigsSource {
 
     // See Tickets says either in the same place, the button's slot, where "Find Tickets" would
     // otherwise be.
-    private fun statusOf(card: Element): GigStatus? =
+    private fun statusOf(card: Element) =
         when (card.select(".v2-price-status").text().trim().lowercase()) {
             "cancelled" -> GigStatus.Cancelled
             "sold out" -> GigStatus.SoldOut

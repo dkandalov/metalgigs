@@ -73,7 +73,7 @@ private fun Classification.recordedFor(id: GigId, recordedAt: Instant) = GigClas
 )
 
 internal class WithAlwaysMetalVenues(private val classifier: GigClassifier) : GigClassifier {
-    override fun classify(gig: Gig): Classification =
+    override fun classify(gig: Gig) =
         if (gig.id.venueId in alwaysMetalVenues) Classification(Genre.Metal, ClassificationSource.User)
         else classifier.classify(gig)
 }
@@ -136,7 +136,7 @@ internal fun genreFromReply(reply: String): Genre? {
 
 internal data class Verdict(val genre: Genre, val confidence: Confidence? = null)
 
-internal fun ungradedVerdict(reply: String): Verdict? = genreFromReply(reply)?.let { Verdict(it) }
+internal fun ungradedVerdict(reply: String) = genreFromReply(reply)?.let { Verdict(it) }
 
 private val gradedAnswers = mapOf(
     "definitely metal" to Verdict(Genre.Metal, Confidence.High),
@@ -179,7 +179,7 @@ internal fun classificationCost(classified: GigClassified): Double? {
 }
 
 // From platform.claude.com/docs/en/pricing, read on 2026-08-15.
-private fun llmRate(model: String, on: LocalDate): LlmRate? = when (model) {
+private fun llmRate(model: String, on: LocalDate) = when (model) {
     llmClassifierModel.value -> LlmRate(inputPerMillion = 1.00, outputPerMillion = 5.00)
     visionClassifierModel.value ->
         if (on < LocalDate.of(2026, 9, 1)) LlmRate(inputPerMillion = 2.00, outputPerMillion = 10.00)

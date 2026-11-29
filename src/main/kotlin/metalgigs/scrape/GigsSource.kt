@@ -27,19 +27,19 @@ internal fun fetchPage(client: HttpHandler, url: String, headers: List<Pair<Stri
     return response.bodyString()
 }
 
-internal fun fetchDescription(client: HttpHandler, url: GigUrl, content: (Document) -> String?): GigDescription =
+internal fun fetchDescription(client: HttpHandler, url: GigUrl, content: (Document) -> String?) =
     descriptionFrom(Jsoup.parse(fetchPage(client, url.value), url.value), url, content)
 
-internal fun descriptionFrom(page: Document, url: GigUrl, content: (Document) -> String?): GigDescription =
+internal fun descriptionFrom(page: Document, url: GigUrl, content: (Document) -> String?) =
     GigDescription(
         content(page)
             ?: error("No description found on event page $url - the venue's selectors may no longer match it")
     )
 
 // Why titles are tidied as read: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
-internal fun titleFrom(text: String): GigTitle = GigTitle(singlySpaced(text))
+internal fun titleFrom(text: String) = GigTitle(singlySpaced(text))
 
-internal fun singlySpaced(text: String): String =
+internal fun singlySpaced(text: String) =
     text.map { if (it.category == CharCategory.SPACE_SEPARATOR) ' ' else it }
         .joinToString("")
         .replace(Regex(" +"), " ")
@@ -47,12 +47,12 @@ internal fun singlySpaced(text: String): String =
 
 // Jsoup returns an empty selection rather than null when nothing matches, and an empty selection's
 // text is "".
-internal fun Elements.textOrNull(): String? = if (isEmpty()) null else text()
+internal fun Elements.textOrNull() = if (isEmpty()) null else text()
 
 // The same rule where a venue cuts furniture out of the block it found: whether the selector matched
 // is the only thing that says null, and the cut returns text - "" for a block a promoter left empty,
 // or one this venue's cut has taken everything out of.
-internal fun Document.selectOrNull(selector: String, cut: (Element) -> String): String? =
+internal fun Document.selectOrNull(selector: String, cut: (Element) -> String) =
     selectFirst(selector)?.let(cut)
 
 internal fun gigUrlFrom(url: String, vararg under: String): GigUrl {
@@ -62,7 +62,7 @@ internal fun gigUrlFrom(url: String, vararg under: String): GigUrl {
     return GigUrl(url)
 }
 
-internal fun gigOrSkipped(gigUrl: GigUrl, skippable: Set<GigUrl>, gig: () -> Gig): Gig? =
+internal fun gigOrSkipped(gigUrl: GigUrl, skippable: Set<GigUrl>, gig: () -> Gig) =
     try {
         gig()
     } catch (e: Exception) {

@@ -11,7 +11,7 @@ val electricBallroom = Venue(VenueId("electric-ballroom"), "Electric Ballroom")
 
 class ElectricBallroomGigsSource(private val client: HttpHandler, private val year: Int) : GigsSource {
     override val venue = electricBallroom
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Electric Ballroom", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Electric Ballroom", client)
 
     private fun gigsListed(): List<Gig> {
         var currentYear = year

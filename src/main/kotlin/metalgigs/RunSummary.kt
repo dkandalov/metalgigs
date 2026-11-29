@@ -60,7 +60,7 @@ internal fun withClassifications(
     scraped: List<VenueRun>,
     classified: Map<VenueId, Int>,
     failedToClassify: Map<VenueId, Int>,
-): List<VenueRun> =
+) =
     scraped.map { run ->
         run.copy(
             classified = classified[run.venueId] ?: 0,
@@ -93,7 +93,7 @@ internal sealed interface VenueListing {
     data object SkippedByCooldown : VenueListing
 }
 
-internal fun alignedRow(cells: List<String>, widths: List<Int>): String =
+internal fun alignedRow(cells: List<String>, widths: List<Int>) =
     cells.mapIndexed { column, cell ->
         when (column) {
             0 -> cell.padEnd(widths[column])
@@ -102,16 +102,16 @@ internal fun alignedRow(cells: List<String>, widths: List<Int>): String =
         }
     }.joinToString("  ").trimEnd()
 
-private fun cellsFor(run: VenueRun): List<String> =
+private fun cellsFor(run: VenueRun) =
     listOf(venue(run.venueId).name) + countCells(run.listing) +
         listOf(run.took?.let(::elapsedText).orEmpty(), "${run.classified}", problemCell(run.problems))
 
 // Whole seconds: the fastest venue in a run takes a second or so and the slowest minutes, so
 // anything finer is noise between two runs of the same venue.
-internal fun elapsedText(took: Duration): String =
+internal fun elapsedText(took: Duration) =
     if (took.toMinutes() > 0) "${took.toMinutes()}m${took.toSecondsPart()}s" else "${took.toSeconds()}s"
 
-private fun countCells(listing: VenueListing): List<String> = when (listing) {
+private fun countCells(listing: VenueListing) = when (listing) {
     is VenueListing.Listed -> listOf("${listing.listed}", "${listing.new}", "${listing.changed}", "${listing.old}")
     VenueListing.Failed -> listOf("failed", "", "", "")
     VenueListing.SkippedByCooldown -> listOf("skipped", "", "", "")
@@ -126,5 +126,5 @@ private fun problemCell(problems: List<String>): String {
         .let { if (it.length <= maxProblemChars) it else it.take(maxProblemChars - 3) + "..." }
 }
 
-private fun couldNotClassify(failed: Int?): List<String> =
+private fun couldNotClassify(failed: Int?) =
     if (failed == null || failed == 0) emptyList() else listOf("$failed gig(s) could not be classified")

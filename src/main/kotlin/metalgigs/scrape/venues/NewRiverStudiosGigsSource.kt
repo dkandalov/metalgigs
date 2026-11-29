@@ -21,7 +21,7 @@ val newRiverStudios = Venue(VenueId("new-river-studios"), "New River Studios")
 class NewRiverStudiosGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = newRiverStudios
 
-    override fun latestGigs(): List<Gig> = eventsListed().map { event ->
+    override fun latestGigs() = eventsListed().map { event ->
         val gigUrl = gigUrlFrom(event.url, "https://newriverstudios.com/event/")
         // A title arrives with its entities still in it: "Baba Yaga&#8217;s Hut presents: FRANCE".
         val listedAs = titleFrom(Parser.unescapeEntities(event.title, false))

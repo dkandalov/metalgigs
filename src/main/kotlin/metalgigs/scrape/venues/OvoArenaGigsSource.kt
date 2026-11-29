@@ -18,7 +18,7 @@ val ovoArena = Venue(VenueId("ovo-arena"), "OVO Arena Wembley")
 class OvoArenaGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val from: YearMonth = YearMonth.now()) : GigsSource {
     override val venue = ovoArena
 
-    override fun latestGigs(): List<Gig> =
+    override fun latestGigs() =
         (0 until monthsAhead).map { from.plusMonths(it.toLong()) }
             .flatMap { eventsIn(it) }
             .filter { it.category == musicCategory }
@@ -59,7 +59,7 @@ class OvoArenaGigsSource(private val client: HttpHandler, private val joinedActs
     internal fun eventPageContent(page: Document) = page.select(".event_description").textOrNull()
 
     // The page is The O2's own template, tagline and all.
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         page.selectFirst("h2.tagline")?.let { lineupBilledBy(it.text(), joinedActs) } ?: Lineup.none
 
     private val musicCategory = "3"

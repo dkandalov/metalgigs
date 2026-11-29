@@ -10,7 +10,7 @@ val unionChapel = Venue(VenueId("union-chapel"), "Union Chapel")
 
 class UnionChapelGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = unionChapel
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Union Chapel", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Union Chapel", client)
 
     private fun gigsListed(): List<Gig> =
         Jsoup.parse(fetchPage(client, url), url)

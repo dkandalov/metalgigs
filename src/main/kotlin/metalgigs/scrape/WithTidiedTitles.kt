@@ -12,7 +12,7 @@ import kotlin.text.RegexOption.IGNORE_CASE
 
 // Why titles are tidied as read: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
 internal class WithTidiedTitles(private val source: GigsSource) : GigsSource by source {
-    override fun latestGigs(): List<Gig> = source.latestGigs().map { gig ->
+    override fun latestGigs() = source.latestGigs().map { gig ->
         gig.copy(title = GigTitle(tidied(gig.title.value, source.venue)))
     }
 }

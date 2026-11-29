@@ -31,10 +31,10 @@ data class GigCardView(val title: String, val venue: String, val url: String, va
 // the page is a what's-on list rather than a calendar, and a gig a year and a half out is noise on
 // it. Those gigs stay in the log and keep their published image, so one appears here of its own
 // accord once it comes into range, without being rescraped or refetched.
-fun gigsOnThePage(gigs: List<Gig>, today: LocalDate): List<Gig> =
+fun gigsOnThePage(gigs: List<Gig>, today: LocalDate) =
     excludeGigsInThePast(gigs, today).filter { it.date <= GigDate(today.plusYears(1)) }
 
-fun excludeGigsInThePast(gigs: List<Gig>, today: LocalDate): List<Gig> =
+fun excludeGigsInThePast(gigs: List<Gig>, today: LocalDate) =
     gigs.filter { it.date >= GigDate(today) }
 
 fun groupGigsByDate(gigs: List<Gig>): List<DateGroup> =

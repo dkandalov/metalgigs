@@ -20,7 +20,7 @@ val britishAirwaysArc = Venue(VenueId("british-airways-arc"), "British Airways A
 class BritishAirwaysArcGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = britishAirwaysArc
 
-    override fun latestGigs(): List<Gig> = cardsListed().map { card ->
+    override fun latestGigs() = cardsListed().map { card ->
         val link = card.select("h3.artist-name a")
         val gigUrl = gigUrlFrom(link.attr("abs:href"), "https://www.britishairwaysarc.co.uk/event/")
         val listedAs = titleFrom(link.text())
@@ -60,19 +60,19 @@ class BritishAirwaysArcGigsSource(private val client: HttpHandler, private val j
 
     // A run of days prints two times and no year - "1 Apr - 4 Apr" - each still dated in full in its
     // datetime. Only the start date is used, as at The O2.
-    internal fun startDateOf(card: Element): GigDate =
+    internal fun startDateOf(card: Element) =
         GigDate.parse(card.select(".card-event-date time").first()!!.attr("datetime"))
 
     // Why the page's image rather than the card's: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
-    private fun posterOn(page: Document): String? = page.selectFirst("section.banner picture source")?.attr("abs:srcset")
+    private fun posterOn(page: Document) = page.selectFirst("section.banner picture source")?.attr("abs:srcset")
 
     // The footer's app-download modal is a .wysiwyg too, the same line of it on every page.
     // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
     internal fun eventPageContent(page: Document) = page.select("main .wysiwyg").textOrNull()
 
-    internal fun billedTitle(strapline: String, listedAs: GigTitle): GigTitle? = titleBilledBy(billIn(strapline), listedAs)
+    internal fun billedTitle(strapline: String, listedAs: GigTitle) = titleBilledBy(billIn(strapline), listedAs)
 
-    internal fun billedLineup(strapline: String): Lineup = lineupBilledBy(billIn(strapline), joinedActs)
+    internal fun billedLineup(strapline: String) = lineupBilledBy(billIn(strapline), joinedActs)
 
     // A strapline names the tour and brackets the bill after it: "FINAL DAMNATION 50 (WITH SUPPORT
     // FROM: THE SAINTS ’73-’78)".

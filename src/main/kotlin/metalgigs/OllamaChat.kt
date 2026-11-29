@@ -48,7 +48,7 @@ internal fun Chat.Companion.Ollama(
     http: HttpHandler,
     systemPrompt: SystemPrompt,
     endpoint: String = "http://localhost:11434/api/chat",
-): Chat = Chat { request ->
+) = Chat { request ->
     val ollamaRequest = OllamaRequest(
         request.params.modelName.value,
         listOf(OllamaMessage("system", systemPrompt.value)) + request.messages.map(::ollamaMessage),
@@ -81,7 +81,7 @@ internal fun Chat.Companion.Ollama(
 
 // ollama takes a message's images alongside its text rather than as content of their own, and takes
 // them as bare base64 - the data: prefix an OpenAI-shaped API wants is what it would try to decode.
-private fun ollamaMessage(message: Message): OllamaMessage = when (message) {
+private fun ollamaMessage(message: Message) = when (message) {
     is Message.System -> OllamaMessage("system", message.text)
     is Message.User -> OllamaMessage("user", message.contents.text(), message.contents.base64Images())
     is Message.Assistant -> OllamaMessage("assistant", message.contents.text())

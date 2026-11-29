@@ -60,18 +60,18 @@ fun downloadToCache(client: HttpHandler, posterUrl: PosterUrl, cacheDir: File): 
     return file
 }
 
-fun publishedImageFileName(gig: Gig): String =
+fun publishedImageFileName(gig: Gig) =
     "${gig.date}-${gig.id.venueId}-${shortHash(gig.posterUrl.value)}.webp"
 
-private fun cachedImageFile(cacheDir: File, posterUrl: PosterUrl): File =
+private fun cachedImageFile(cacheDir: File, posterUrl: PosterUrl) =
     File(cacheDir, "${shortHash(posterUrl.value)}.${imageUrlExtension(posterUrl.value)}")
 
 // only the last path segment is looked at, because a url whose own file name has no extension - the
 // Music Glue CDN names Windmill Brixton's posters after the event, extensionless - would otherwise
 // take everything after the dot in the *host* as its extension, slashes and all, and the cache file
 // named from that is a path whose directories don't exist
-fun imageUrlExtension(url: String): String =
+fun imageUrlExtension(url: String) =
     url.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "jpg")
 
-private fun shortHash(value: String): String =
+private fun shortHash(value: String) =
     MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }.take(8)

@@ -6,10 +6,10 @@ import metalgigs.scrape.venues.cancelledSuffix
 import metalgigs.scrape.venues.soldOutSuffix
 
 // Why the acts are held apart from the title: docs/adr/0015-a-lineup-is-the-acts-a-source-names-held-apart-from-the-title.md
-internal fun lineupFrom(acts: List<String>): Lineup = Lineup(acts.map(::singlySpaced).filter { it.isNotEmpty() }.distinct())
+internal fun lineupFrom(acts: List<String>) = Lineup(acts.map(::singlySpaced).filter { it.isNotEmpty() }.distinct())
 
 // The acts a line under a gig's heading bills, where a strapline goes on other pages.
-internal fun lineupBilledBy(strapline: String, joinedActs: JoinedActs): Lineup =
+internal fun lineupBilledBy(strapline: String, joinedActs: JoinedActs) =
     lineupFrom(actsBilledBy(strapline).orEmpty().flatMap { actsIn(it, joinedActs) })
 
 // A bill a promoter wrote as a line of its own in a gig's copy. Prose sits beside it there, so the

@@ -19,7 +19,7 @@ import org.http4k.format.MoshiString
 
 // Why two readings have to agree: docs/adr/0015-a-lineup-is-the-acts-a-source-names-held-apart-from-the-title.md
 internal class JoinedActsReadByModel(private val chat: Chat) : JoinedActs {
-    override fun apart(joined: String): List<String> = alreadyRead.getOrPut(joined) {
+    override fun apart(joined: String) = alreadyRead.getOrPut(joined) {
         val separate = namedSeparately(joined)
         if (separate.size > 1 && countedAsSeveral(joined)) separate else listOf(joined)
     }

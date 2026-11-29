@@ -96,7 +96,7 @@ class DevGigSource(private val client: HttpHandler, private val chat: Chat, priv
     // The timeline carries posts the account is only tagged in - other bands' tour posters, shot at
     // this venue and captioned like a listing - so the flyer has to be The Dev's own post, not just
     // one whose caption reads as a month's what's-on.
-    private fun monthlyFlyerOrNull(post: InstagramPost): MonthlyFlyer? =
+    private fun monthlyFlyerOrNull(post: InstagramPost) =
         monthOfWhatsOnCaption(post.caption)?.takeIf { post.postedBy == username }?.let { month ->
             MonthlyFlyer(month, post.imageUrl, "$postUrlPrefix${post.shortcode}/")
         }
@@ -199,7 +199,7 @@ val flyerExtractionSystemPrompt = """
 
 // The month a post's caption says its picture is the what's-on for, e.g. "What's On AUGUST 2026!
 // ALL EVENTS ARE FREE ENTRY!", and null for every other post of The Dev's.
-internal fun monthOfWhatsOnCaption(caption: String): YearMonth? =
+internal fun monthOfWhatsOnCaption(caption: String) =
     whatsOnCaption.find(caption)?.let { match ->
         monthsByName[match.groupValues[1].lowercase()]?.let { YearMonth.of(match.groupValues[2].toInt(), it) }
     }

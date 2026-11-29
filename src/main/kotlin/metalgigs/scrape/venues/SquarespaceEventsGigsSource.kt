@@ -54,7 +54,7 @@ internal class SquarespaceEventsGigsSource(
     private val descriptionFrom: SquarespaceDescription = SquarespaceDescription.EventPage,
     private val skippableGigs: Set<GigUrl> = emptySet(),
 ) : GigsSource {
-    override fun latestGigs(): List<Gig> =
+    override fun latestGigs() =
         Jsoup.parse(fetchPage(client, url), url)
             .select("article.eventlist-event--upcoming")
             .mapNotNull { item ->
@@ -86,15 +86,15 @@ internal class SquarespaceEventsGigsSource(
             }
 
     // Why the copy's image rather than the card's: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
-    internal fun eventPagePoster(page: Document): String? =
+    internal fun eventPagePoster(page: Document) =
         page.select(".eventitem-column-content .sqs-block-image img").first()?.squarespaceImageUrl()
 
-    private fun Element.squarespaceThumbnailUrl(): String? =
+    private fun Element.squarespaceThumbnailUrl() =
         select(".eventlist-column-thumbnail img").first()?.squarespaceImageUrl()
 
     // Squarespace's blocks sometimes resolve an image's `src` eagerly and sometimes leave it
     // lazy-loaded with only `data-image` set, depending on the site
-    private fun Element.squarespaceImageUrl(): String? =
+    private fun Element.squarespaceImageUrl() =
         attr("abs:src").ifBlank { attr("abs:data-image") }.ifBlank { null }
 
     // Why the copy is scoped, re-parsed and kept in lines: docs/adr/0007-a-description-is-the-gigs-own-copy.md
@@ -117,7 +117,7 @@ internal class SquarespaceEventsGigsSource(
 
 // Why a title is composed from the bill: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
 internal class WithBilledGuests(private val source: GigsSource) : GigsSource by source {
-    override fun latestGigs(): List<Gig> = source.latestGigs().map { gig ->
+    override fun latestGigs() = source.latestGigs().map { gig ->
         gig.copy(title = billedTitle(gig.description, gig.title) ?: gig.title, lineup = billedLineup(gig.description, gig.title))
     }
 
@@ -205,7 +205,7 @@ internal class WithBilledGuests(private val source: GigsSource) : GigsSource by 
 // guests The Grey and Moon Reaper live at The Dome" - on 49 of the 55 gigs listed on 2026-11-15, the
 // promoter's name sometimes on a line of its own above it.
 internal class WithSupportsBilledInTheOpeningLine(private val source: GigsSource, private val joinedActs: JoinedActs) : GigsSource by source {
-    override fun latestGigs(): List<Gig> = source.latestGigs().map { gig -> gig.copy(lineup = billedLineup(gig.description)) }
+    override fun latestGigs() = source.latestGigs().map { gig -> gig.copy(lineup = billedLineup(gig.description)) }
 
     internal fun billedLineup(copy: GigDescription): Lineup {
         val lines = copy.value.lines()

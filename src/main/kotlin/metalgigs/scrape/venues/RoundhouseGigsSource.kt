@@ -11,7 +11,7 @@ val roundhouse = Venue(VenueId("roundhouse"), "Roundhouse")
 class RoundhouseGigsSource(private val client: HttpHandler) : GigsSource {
     override val venue = roundhouse
 
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Roundhouse", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Roundhouse", client)
 
     private fun gigsListed(): List<Gig> {
         val gigs = mutableListOf<Gig>()
@@ -60,7 +60,7 @@ class RoundhouseGigsSource(private val client: HttpHandler) : GigsSource {
     // that sometimes has an ad campaign's fbclid and utm_* baked into every pagination href, so one
     // walk was recorded carrying two different fbclids. They change nothing the server reads, and
     // asking with the query this source already asks with keeps a walk the same walk twice running.
-    private fun nextPageUrl(page: Document): String? =
+    private fun nextPageUrl(page: Document) =
         page.select("a.next.page-numbers").attr("abs:href").ifBlank { null }
             ?.let { "${it.substringBefore('?')}?${url.substringAfter('?')}" }
 

@@ -78,7 +78,7 @@ class NewCrossInnGigsSource(private val client: HttpHandler) : GigsSource {
 
     // form() sets the body but not the content type, and admin-ajax fills $_POST from that header
     // alone - without it the action never arrives and WordPress answers 400
-    private fun monthlyEvents(month: String, year: String): String =
+    private fun monthlyEvents(month: String, year: String) =
         client(
             Request(POST, monthlyEventsUrl)
                 .header("content-type", "application/x-www-form-urlencoded")

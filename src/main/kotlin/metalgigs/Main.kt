@@ -72,7 +72,7 @@ fun main(rawArgs: Array<String>) {
     }
 }
 
-private fun decodeArgs(rawArgs: Array<String>): List<String> =
+private fun decodeArgs(rawArgs: Array<String>) =
     if (rawArgs.size == 1) rawArgs[0].split('\u001F').map { it.replace('\u001E', ' ') } else rawArgs.toList()
 
 private fun dailyUpdate(today: LocalDate = LocalDate.now(), force: Boolean = false) {

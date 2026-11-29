@@ -10,7 +10,7 @@ val alexandraPalace = Venue(VenueId("alexandra-palace"), "Alexandra Palace")
 
 class AlexandraPalaceGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs) : GigsSource {
     override val venue = alexandraPalace
-    override fun latestGigs(): List<Gig> = gigsListed().withLineupsOnDiceAt("Alexandra Palace", client)
+    override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Alexandra Palace", client)
 
     private fun gigsListed(): List<Gig> =
         Jsoup.parse(fetchPage(client, url, listOf("User-Agent" to browserUserAgent)), url)
@@ -40,10 +40,10 @@ class AlexandraPalaceGigsSource(private val client: HttpHandler, private val joi
     private val browserUserAgent =
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
-    internal fun billedTitle(page: Document, listedAs: GigTitle): GigTitle? =
+    internal fun billedTitle(page: Document, listedAs: GigTitle) =
         page.selectFirst(subheader)?.let { titleBilledBy(it.text(), listedAs) }
 
-    internal fun billedLineup(page: Document): Lineup =
+    internal fun billedLineup(page: Document) =
         page.selectFirst(subheader)?.let { lineupBilledBy(it.text(), joinedActs) } ?: Lineup.none
 
     private val subheader = "#event_content .subheader"

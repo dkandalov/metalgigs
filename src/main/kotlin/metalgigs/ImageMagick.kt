@@ -42,7 +42,7 @@ fun enlargeForReading(source: File, target: File) {
 }
 
 // Why pixels and not bytes: docs/adr/0005-a-gig-is-identified-by-the-url-it-lives-at.md
-fun samePixels(one: File, other: File): Boolean =
+fun samePixels(one: File, other: File) =
     runMagick("comparing $one with $other", listOf("compare", "-metric", "AE", one.path, other.path, "null:"), acceptedExits = setOf(0, 1)) == 0
 
 private fun runMagick(what: String, arguments: List<String>, acceptedExits: Set<Int> = setOf(0)): Int {
