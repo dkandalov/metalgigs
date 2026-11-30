@@ -105,6 +105,24 @@ class GigHistoryTest {
         ))
     }
 
+    @Test
+    fun `counts the entries recorded each day by type, naming every type the log can hold even one it holds none of`() {
+        val gig = gigOn("https://example.com/gig", GigDate(2026, 9, 1))
+        val log = gigsLog(
+            GigObserved(gig, Instant.parse("2026-08-10T09:00:00Z")),
+            GigClassified(gig.id, Instant.parse("2026-08-11T09:00:00Z"), Genre.Metal, ClassificationSource.LLM),
+            GigsRendered("11th.html", 1, LocalDate.of(2026, 8, 11), Instant.parse("2026-08-11T10:00:00Z")),
+        )
+
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).recordedByType).isEqualTo(mapOf(
+            "observed" to mapOf(LocalDate.of(2026, 8, 10) to 1, LocalDate.of(2026, 8, 11) to 0),
+            "classified" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 1),
+            "rendered" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 1),
+            "replaced" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 0),
+            "withdrawn" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 0),
+        ))
+    }
+
     private val onOrAfterTheDay: (List<Gig>, LocalDate) -> List<Gig> = { gigs, day -> gigs.filter { it.date >= GigDate(day) } }
 
     private fun gigsLog(vararg entries: LogEntry): GigsLog {

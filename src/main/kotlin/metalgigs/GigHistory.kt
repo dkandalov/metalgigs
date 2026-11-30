@@ -8,6 +8,7 @@ data class GigHistory(
     val shownSoFar: Map<LocalDate, Int>,
     val upcomingScraped: Map<LocalDate, Int>,
     val logSize: Map<LocalDate, Int>,
+    val recordedByType: Map<String, Map<LocalDate, Int>>,
 )
 
 // pageOf picks the gigs a page rendered as of a date shows, out of the Metal gigs the log held then.
@@ -18,18 +19,35 @@ fun gigHistory(log: GigsLog, zone: ZoneId, pageOf: (List<Gig>, LocalDate) -> Lis
         shownSoFar = shownSoFarPerDay(log, lastRenders, pageOf),
         upcomingScraped = upcomingScrapedPerDay(log, zone),
         logSize = logSizePerDay(log, zone),
+        recordedByType = recordedByTypePerDay(log, zone),
     )
 }
 
 // Counts only the entries compaction kept, so a day before a compaction reads smaller than the log was then.
-private fun logSizePerDay(log: GigsLog, zone: ZoneId): Map<LocalDate, Int> {
-    val recordedPerDay = log.entries.groupingBy { it.recordedAt.atZone(zone).toLocalDate() }.eachCount()
-    if (recordedPerDay.isEmpty()) return emptyMap()
+private fun logSizePerDay(log: GigsLog, zone: ZoneId): Map<LocalDate, Int> =
+    runningCountPerDay(log.entries, daysOf(log, zone), zone)
 
+// Every type the log can hold, named and ordered as events.ndjson writes them, so a type it holds none of
+// yet is charted as nothing rather than left out.
+private fun recordedByTypePerDay(log: GigsLog, zone: ZoneId): Map<String, Map<LocalDate, Int>> {
+    val days = daysOf(log, zone)
+    val byType = log.entries.groupBy { JLogEntry.extractTypeName(it) }
+    return JLogEntry.subConverters.keys.associateWith { type ->
+        val recordedPerDay = byType[type].orEmpty().groupingBy { it.recordedAt.atZone(zone).toLocalDate() }.eachCount()
+        days.associateWith { day -> recordedPerDay[day] ?: 0 }
+    }
+}
+
+private fun daysOf(log: GigsLog, zone: ZoneId): List<LocalDate> {
+    if (log.entries.isEmpty()) return emptyList()
+    val recordedOn = log.entries.map { it.recordedAt.atZone(zone).toLocalDate() }
+    return generateSequence(recordedOn.min()) { it.plusDays(1) }.takeWhile { it <= recordedOn.max() }.toList()
+}
+
+private fun runningCountPerDay(entries: List<LogEntry>, days: List<LocalDate>, zone: ZoneId): Map<LocalDate, Int> {
+    val recordedPerDay = entries.groupingBy { it.recordedAt.atZone(zone).toLocalDate() }.eachCount()
     var size = 0
-    return generateSequence(recordedPerDay.keys.min()) { it.plusDays(1) }
-        .takeWhile { it <= recordedPerDay.keys.max() }
-        .associateWith { day -> size += recordedPerDay[day] ?: 0; size }
+    return days.associateWith { day -> size += recordedPerDay[day] ?: 0; size }
 }
 
 // The last render of a logical date is what the page was left showing; the others were replaced by it.
