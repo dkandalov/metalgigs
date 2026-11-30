@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.time.ZoneOffset.UTC
 import kotlin.test.Test
 
-class GigHistoryTest {
+class LogStatsTest {
 
     @Test
     fun `counts the page by the last render of each logical date, a backdated one under its own date`() {
@@ -18,7 +18,7 @@ class GigHistoryTest {
             GigsRendered("c.html", 30, LocalDate.of(2026, 8, 1), Instant.parse("2026-08-13T01:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).onThePage).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).onThePage).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 1) to 30,
             LocalDate.of(2026, 8, 12) to 12,
         ))
@@ -34,7 +34,7 @@ class GigHistoryTest {
             GigWithdrawn(late.id, Instant.parse("2026-08-13T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 1,
             LocalDate.of(2026, 8, 11) to 2,
             LocalDate.of(2026, 8, 12) to 1,
@@ -52,7 +52,7 @@ class GigHistoryTest {
             GigReplaced(moved.id, listed.id, Instant.parse("2026-08-11T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 1,
             LocalDate.of(2026, 8, 11) to 1,
         ))
@@ -81,7 +81,7 @@ class GigHistoryTest {
             GigsRendered("12th.html", 2, LocalDate.of(2026, 8, 12), Instant.parse("2026-08-12T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).shownSoFar).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).shownSoFar).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 2,
             LocalDate.of(2026, 8, 11) to 2,
             LocalDate.of(2026, 8, 12) to 3,
@@ -98,7 +98,7 @@ class GigHistoryTest {
             GigsRendered("12th.html", 1, LocalDate.of(2026, 8, 12), Instant.parse("2026-08-12T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).logSize).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).logSize).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 2,
             LocalDate.of(2026, 8, 11) to 2,
             LocalDate.of(2026, 8, 12) to 3,
@@ -114,7 +114,7 @@ class GigHistoryTest {
             GigsRendered("11th.html", 1, LocalDate.of(2026, 8, 11), Instant.parse("2026-08-11T10:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC, onOrAfterTheDay).recordedByType).isEqualTo(mapOf(
+        expectThat(logStats(log, UTC, onOrAfterTheDay).recordedByType).isEqualTo(mapOf(
             "observed" to mapOf(LocalDate.of(2026, 8, 10) to 1, LocalDate.of(2026, 8, 11) to 0),
             "classified" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 1),
             "rendered" to mapOf(LocalDate.of(2026, 8, 10) to 0, LocalDate.of(2026, 8, 11) to 1),

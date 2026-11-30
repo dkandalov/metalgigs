@@ -69,8 +69,8 @@ fun main(rawArgs: Array<String>) {
         }
         "daily-update" -> dailyUpdate(force = args.drop(1).contains("force"))
         "compact" -> compactLog()
-        "history" -> renderHistoryHtml()
-        else -> println("Usage: [daily-update [force]|scrape [venue-id...] [force]|classify [venue-id...] [limit] [force]|classify status|classify override <url> <genre>|render [yyyy-mm-dd] [force] [full-unresolved]|compact|history]")
+        "log-stats" -> renderLogStatsHtml()
+        else -> println("Usage: [daily-update [force]|scrape [venue-id...] [force]|classify [venue-id...] [limit] [force]|classify status|classify override <url> <genre>|render [yyyy-mm-dd] [force] [full-unresolved]|compact|log-stats]")
     }
 }
 
@@ -364,14 +364,14 @@ private fun overrideGigGenre(url: String, genre: Genre) {
     ))
 }
 
-private fun renderHistoryHtml() {
-    val history = gigHistory(GigsLog(eventsFile), ZoneId.systemDefault(), ::gigsOnThePage)
-    if (history.onThePage.isEmpty() || history.shownSoFar.isEmpty() || history.upcomingScraped.isEmpty()) {
+private fun renderLogStatsHtml() {
+    val stats = logStats(GigsLog(eventsFile), ZoneId.systemDefault(), ::gigsOnThePage)
+    if (stats.onThePage.isEmpty() || stats.shownSoFar.isEmpty() || stats.upcomingScraped.isEmpty()) {
         println("Nothing to chart - the log holds no renders or no observations yet")
         return
     }
-    historyFile.writeText(HandlebarsTemplates().CachingClasspath()(HistoryView(history)))
-    println("Charted ${history.onThePage.size} rendered day(s) and ${history.upcomingScraped.size} day(s) of upcoming gigs to $historyFile")
+    logStatsFile.writeText(HandlebarsTemplates().CachingClasspath()(LogStatsView(stats)))
+    println("Charted ${stats.onThePage.size} rendered day(s) and ${stats.upcomingScraped.size} day(s) of upcoming gigs to $logStatsFile")
 }
 
 // Why these checks: docs/adr/0001-the-log-is-append-only.md
@@ -544,4 +544,4 @@ private val imageCacheDir = File(".image-cache")
 private val indexFile = File("index.html")
 private val sitemapFile = File("sitemap.xml")
 private val renderedDir = File(".rendered")
-private val historyFile = File("history.html")
+private val logStatsFile = File("log-stats.html")

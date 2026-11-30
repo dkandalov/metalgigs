@@ -3,7 +3,7 @@ package metalgigs
 import java.time.LocalDate
 import java.time.ZoneId
 
-data class GigHistory(
+data class LogStats(
     val onThePage: Map<LocalDate, Int>,
     val shownSoFar: Map<LocalDate, Int>,
     val upcomingScraped: Map<LocalDate, Int>,
@@ -12,9 +12,9 @@ data class GigHistory(
 )
 
 // pageOf picks the gigs a page rendered as of a date shows, out of the Metal gigs the log held then.
-fun gigHistory(log: GigsLog, zone: ZoneId, pageOf: (List<Gig>, LocalDate) -> List<Gig>): GigHistory {
+fun logStats(log: GigsLog, zone: ZoneId, pageOf: (List<Gig>, LocalDate) -> List<Gig>): LogStats {
     val lastRenders = lastRenderOfEachDay(log)
-    return GigHistory(
+    return LogStats(
         onThePage = lastRenders.mapValues { (_, render) -> render.gigCount },
         shownSoFar = shownSoFarPerDay(log, lastRenders, pageOf),
         upcomingScraped = upcomingScrapedPerDay(log, zone),
