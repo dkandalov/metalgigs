@@ -492,6 +492,17 @@ class GigsStoreTest {
         expectThat(log.currentGigs()).isEqualTo(listOf(listed))
     }
 
+    @Test
+    fun `projects the current gigs as they stood before a given instant`() {
+        val moved = gigAt("https://example.com/lola-aus")
+        val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
+        val later = recordedAt.plusSeconds(60)
+        val log = gigsLog(listOf(GigObserved(moved, recordedAt), GigObserved(listed, later), GigReplaced(moved.id, listed.id, later)))
+
+        expectThat(log.currentGigs(recordedBefore = later)).isEqualTo(listOf(moved))
+        expectThat(log.currentGigs()).isEqualTo(listOf(listed))
+    }
+
     // a listing edited twice leaves two urls behind, and each of them is some replacement's own
     // `replaced`, so nothing has to walk the chain to drop them
     @Test

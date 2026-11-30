@@ -35,10 +35,11 @@ class GigsLog(private val file: File) {
     // one used to live, so it leaves here rather than being published a second time beside the gig
     // that replaced it. A gig moved twice drops both of the urls it has left, each of them being
     // some replacement's `replaced`.
-    fun currentGigs(): List<Gig> {
-        val replaced = standingReplacements().map { it.replaced }.toSet()
-        val withdrawnAt = entries.filterIsInstance<GigWithdrawn>().associate { it.id to it.seq }
-        return entries.filterIsInstance<GigObserved>()
+    fun currentGigs(recordedBefore: Instant = Instant.MAX): List<Gig> {
+        val recorded = entries.filter { it.recordedAt < recordedBefore }
+        val replaced = standingReplacements(recorded).map { it.replaced }.toSet()
+        val withdrawnAt = recorded.filterIsInstance<GigWithdrawn>().associate { it.id to it.seq }
+        return recorded.filterIsInstance<GigObserved>()
             .groupBy { it.id }
             .values
             .map { observations -> observations.maxBy { it.seq } }
@@ -166,8 +167,8 @@ class GigsLog(private val file: File) {
     // along it endless. So a replacement stands only while it is the last word on the gig it
     // replaced: a later one naming that gig as where a gig went supersedes it. Every step of a walk
     // from a gig to the one it replaced then goes back through the log, so no walk comes round again.
-    private fun standingReplacements(): List<GigReplaced> {
-        val replacements = entries.filterIsInstance<GigReplaced>().sortedBy { it.seq }
+    private fun standingReplacements(recorded: List<LogEntry> = entries): List<GigReplaced> {
+        val replacements = recorded.filterIsInstance<GigReplaced>().sortedBy { it.seq }
         val lastMentioned = replacements.flatMap { listOf(it.replaced to it.seq, it.by to it.seq) }.toMap()
         return replacements.filter { lastMentioned[it.replaced] == it.seq }
     }

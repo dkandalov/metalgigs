@@ -1,74 +1,3 @@
-package metalgigs
-
-import org.junit.jupiter.api.Assumptions.assumeTrue
-import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import kotlin.test.Test
-
-// An experiment rather than a check on this project's behaviour: it reads the real log and draws, for
-// each day of its history, how many gigs the page held and how many upcoming gigs of any genre had been scraped,
-// as bar charts in an HTML page. It reads events.ndjson from the project root, which the suite
-// otherwise leaves alone, so it runs only when RENDERED_CHART is set.
-class RenderedGigsChartExperiment {
-
-    @Test
-    fun `chart of rendered and scraped gigs per day`() {
-        assumeTrue(System.getenv("RENDERED_CHART") != null, "set RENDERED_CHART=1 to run this experiment")
-
-        val log = GigsLog(File("events.ndjson"))
-        val rendered = renderedPerDay(log)
-        val scraped = upcomingScrapedPerDay(log)
-
-        val out = File("build/rendered-gigs-per-day.html")
-        out.parentFile.mkdirs()
-        out.writeText(chartPage(rendered.toJson(), scraped.toJson()))
-
-        println("${rendered.size} rendered day(s), ${scraped.size} scrape day(s), ${scraped.lastValue()} upcoming gig(s) now, written to ${out.absolutePath}")
-    }
-
-    // Only the last render of each logical date counts: the others are the same page rendered again.
-    private fun renderedPerDay(log: GigsLog) =
-        log.entries.filterIsInstance<GigsRendered>()
-            .sortedBy { it.seq }
-            .groupBy { it.logicalDate }
-            .mapValues { (_, renders) -> renders.last().gigCount }
-            .toSortedMap()
-
-    // The log replayed up to the end of each day: the gigs of any genre it then held, as currentGigs
-    // reads them, whose date was that day or later. Compaction keeps a gig's first and last observation
-    // only, so a date a venue moved and moved again is read off whichever of the two was in force.
-    private fun upcomingScrapedPerDay(log: GigsLog): Map<LocalDate, Int> {
-        val entries = log.entries.sortedBy { it.seq }
-        val days = entries.filterIsInstance<GigObserved>().map { it.recordedAt.londonDate() }
-        return generateSequence(days.min()) { it.plusDays(1) }
-            .takeWhile { it <= days.max() }
-            .associateWith { day -> upcomingOn(day, entries.filter { it.recordedAt.londonDate() <= day }) }
-    }
-
-    // The same reading of the log as GigsLog.currentGigs, over only the entries recorded by then.
-    private fun upcomingOn(day: LocalDate, entries: List<LogEntry>): Int {
-        val replacements = entries.filterIsInstance<GigReplaced>()
-        val lastMentioned = replacements.flatMap { listOf(it.replaced to it.seq, it.by to it.seq) }.toMap()
-        val replaced = replacements.filter { lastMentioned[it.replaced] == it.seq }.map { it.replaced }.toSet()
-        val withdrawnAt = entries.filterIsInstance<GigWithdrawn>().associate { it.id to it.seq }
-        return entries.filterIsInstance<GigObserved>()
-            .groupBy { it.id }
-            .values
-            .map { observations -> observations.maxBy { it.seq } }
-            .filterNot { it.id in replaced || it.seq < (withdrawnAt[it.id] ?: UNSEQUENCED) }
-            .count { it.gig.date.value >= day }
-    }
-}
-
-private fun Map<LocalDate, Int>.toJson() = entries.joinToString(",", "[", "]") { (day, count) -> """["$day",$count]""" }
-
-private fun Map<LocalDate, Int>.lastValue() = values.last()
-
-private fun Instant.londonDate(): LocalDate = atZone(ZoneId.of("Europe/London")).toLocalDate()
-
-private fun chartPage(renderedJson: String, scrapedJson: String) = """
 <!doctype html>
 <html lang="en">
 <head>
@@ -127,8 +56,8 @@ private fun chartPage(renderedJson: String, scrapedJson: String) = """
   <details><summary>Table view</summary><table id="table"><tr><th>Date</th><th>On the page</th><th>Upcoming scraped</th></tr></table></details>
 </div>
 <script>
-const rendered = $renderedJson;
-const scraped = $scrapedJson;
+const rendered = {{{onThePageRows}}};
+const scraped = {{{upcomingScrapedRows}}};
 const DAY = 86400000;
 const toTime = d => Date.parse(d + "T00:00:00Z");
 const fmt = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -220,4 +149,3 @@ document.getElementById("table").insertAdjacentHTML("beforeend", rows.reverse().
 </script>
 </body>
 </html>
-""".trimIndent()

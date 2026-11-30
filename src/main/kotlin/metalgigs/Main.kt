@@ -24,6 +24,7 @@ import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 fun main(rawArgs: Array<String>) {
     System.setProperty("com.sun.security.enableAIAcaIssuers", "true")
@@ -68,7 +69,8 @@ fun main(rawArgs: Array<String>) {
         }
         "daily-update" -> dailyUpdate(force = args.drop(1).contains("force"))
         "compact" -> compactLog()
-        else -> println("Usage: [daily-update [force]|scrape [venue-id...] [force]|classify [venue-id...] [limit] [force]|classify status|classify override <url> <genre>|render [yyyy-mm-dd] [force] [full-unresolved]|compact]")
+        "history" -> renderHistoryHtml()
+        else -> println("Usage: [daily-update [force]|scrape [venue-id...] [force]|classify [venue-id...] [limit] [force]|classify status|classify override <url> <genre>|render [yyyy-mm-dd] [force] [full-unresolved]|compact|history]")
     }
 }
 
@@ -362,6 +364,16 @@ private fun overrideGigGenre(url: String, genre: Genre) {
     ))
 }
 
+private fun renderHistoryHtml() {
+    val history = gigHistory(GigsLog(eventsFile), ZoneId.systemDefault())
+    if (history.onThePage.isEmpty() || history.upcomingScraped.isEmpty()) {
+        println("Nothing to chart - the log holds no renders or no observations yet")
+        return
+    }
+    historyFile.writeText(HandlebarsTemplates().CachingClasspath()(HistoryView(history)))
+    println("Charted ${history.onThePage.size} rendered day(s) and ${history.upcomingScraped.size} day(s) of upcoming gigs to $historyFile")
+}
+
 // Why these checks: docs/adr/0001-the-log-is-append-only.md
 private fun compactLog() {
     val log = GigsLog(eventsFile)
@@ -532,3 +544,4 @@ private val imageCacheDir = File(".image-cache")
 private val indexFile = File("index.html")
 private val sitemapFile = File("sitemap.xml")
 private val renderedDir = File(".rendered")
+private val historyFile = File("history.html")
