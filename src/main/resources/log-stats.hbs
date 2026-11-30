@@ -21,6 +21,12 @@
   .stat b { display: block; font-size: 24px; font-weight: 600; }
   .stat span { color: var(--text-secondary); font-size: 12px; }
   .stat span i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+  .toggle { background: none; border: 0; padding: 4px 8px; margin: -4px -8px; border-radius: 6px; color: inherit;
+    font: inherit; text-align: left; cursor: pointer; }
+  .toggle:hover { background: var(--grid); }
+  .toggle:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 2px; }
+  .toggle[aria-pressed="false"] { opacity: .4; }
+  .toggle[aria-pressed="false"] span { text-decoration: line-through; }
   .chart { position: relative; }
   svg { display: block; width: 100%; height: auto; overflow: visible; }
   .axis text { fill: var(--text-muted); font-size: 11px; }
@@ -65,7 +71,7 @@
   <div class="chart" id="chart-log"></div>
 
   <h2>Log entries recorded per day, by type</h2>
-  <p class="sub">Entries recorded on each day, stacked by the type events.ndjson records each under; only those compaction kept, so days before a compaction read lower than they were. The figures above the chart are each type's total in the log</p>
+  <p class="sub">Entries recorded on each day, stacked by the type events.ndjson records each under; only those compaction kept, so days before a compaction read lower than they were. The figures above the chart are each type's total in the log; click one to hide or show that type</p>
   <div class="stats" id="stats-log-types"></div>
   <div class="chart" id="chart-log-types"></div>
 
@@ -161,16 +167,18 @@ function panel(id, rows, color, unit) {
 }
 
 // Segments stack in the order the series are given, the first at the baseline, each parted from the
-// one below by a 2px gap in the surface colour.
-function stackedPanel(id, series, colors) {
+// one below by a 2px gap in the surface colour. A series switched off in shown is left out of the
+// stack, its totals and the scale, so what remains fills the chart.
+function stackedPanel(id, series, colors, shown) {
   const names = Object.keys(series);
   const byTime = new Map();
   names.forEach((name, s) => series[name].forEach(([d, c]) => {
     const t = toTime(d);
     if (!byTime.has(t)) byTime.set(t, names.map(() => 0));
-    byTime.get(t)[s] = c;
+    byTime.get(t)[s] = shown[s] ? c : 0;
   }));
-  const f = frame(Math.max(...[...byTime.values()].map(counts => counts.reduce((a, b) => a + b, 0))));
+  const sum = counts => counts.reduce((a, b) => a + b, 0);
+  const f = frame(Math.max(1, ...[...byTime.values()].map(sum)));
   let bars = "";
   for (let i = 0; i < days; i++) {
     const t = first + i * DAY, counts = byTime.get(t);
@@ -185,11 +193,12 @@ function stackedPanel(id, series, colors) {
     });
     bars += f.hit(i, t) + '<g class="bar">' + segments + '</g>';
   }
+  const filtered = shown.some(on => !on);
   withTooltip(id, f, bars, t => {
-    const counts = byTime.get(t), total = counts.reduce((a, b) => a + b, 0);
-    const lines = names.map((name, s) => [name, s]).reverse()
+    const counts = byTime.get(t);
+    const lines = names.map((name, s) => [name, s]).filter(([, s]) => shown[s]).reverse()
       .map(([name, s]) => '<br><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + colors[s] + '"></i> ' + name + ' ' + counts[s].toLocaleString("en-GB"));
-    return fmt(t) + "<br><b>" + total.toLocaleString("en-GB") + "</b> entries recorded" + lines.join("");
+    return fmt(t) + "<br><b>" + sum(counts).toLocaleString("en-GB") + "</b> entries recorded" + (filtered ? " of the types shown" : "") + lines.join("");
   });
 }
 
@@ -223,10 +232,21 @@ stats("stats-log", [
 panel("chart-log", logSize, "var(--series-4)", "log entries");
 const typeNames = Object.keys(recordedByType);
 const typeColors = typeNames.map((_, s) => "var(--series-" + (s + 1) + ")");
-stats("stats-log-types", typeNames.map((name, s) => {
-  return [recordedByType[name].reduce((total, [, c]) => total + c, 0).toLocaleString("en-GB"), '<i style="background:' + typeColors[s] + '"></i>' + name];
-}));
-stackedPanel("chart-log-types", recordedByType, typeColors);
+const typeShown = typeNames.map(() => true);
+const typeToggles = document.getElementById("stats-log-types");
+typeToggles.innerHTML = typeNames.map((name, s) =>
+  '<button type="button" class="stat toggle" aria-pressed="true" data-s="' + s + '" title="Show or hide ' + name + '">' +
+  '<b>' + recordedByType[name].reduce((total, [, c]) => total + c, 0).toLocaleString("en-GB") + '</b>' +
+  '<span><i style="background:' + typeColors[s] + '"></i>' + name + '</span></button>').join("");
+typeToggles.addEventListener("click", e => {
+  const toggle = e.target.closest(".toggle");
+  if (!toggle) return;
+  const s = +toggle.dataset.s;
+  typeShown[s] = !typeShown[s];
+  toggle.setAttribute("aria-pressed", typeShown[s]);
+  stackedPanel("chart-log-types", recordedByType, typeColors, typeShown);
+});
+stackedPanel("chart-log-types", recordedByType, typeColors, typeShown);
 
 const renderedAt = new Map(rendered), shownAt = new Map(shown), scrapedAt = new Map(scraped), logAt = new Map(logSize);
 const typeAt = typeNames.map(name => new Map(recordedByType[name]));
