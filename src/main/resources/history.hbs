@@ -8,7 +8,7 @@
   .viz-root {
     --surface-1: #1a1a19; --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e86;
     --grid: #2e2e2c; --axis: #5a5953;
-    --series-1: #3987e5; --series-2: #d95926;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
   }
   html, body { margin: 0; background: #1a1a19; }
   .viz-root { background: var(--surface-1); color: var(--text-primary); min-height: 100vh;
@@ -41,27 +41,39 @@
 <body>
 <div class="viz-root">
   <h1>Gigs per day</h1>
-  <p class="sub">From events.ndjson: what the page held on each day, and how many upcoming gigs of any genre had been scraped</p>
+  <p class="sub">From events.ndjson: what the page held on each day, every gig it had shown by then, how many upcoming gigs of any genre had been scraped, and how big the log had grown</p>
 
   <h2><i style="background: var(--series-1)"></i>Gigs on the page</h2>
   <p class="sub">Gig count of the last render for each logical date</p>
   <div class="stats" id="stats-rendered"></div>
   <div class="chart" id="chart-rendered"></div>
 
+  <h2><i style="background: var(--series-3)"></i>Gigs shown so far</h2>
+  <p class="sub">Every gig the page has carried up to each logical date, replayed from the log as it stood at each render; a gig relisted at a new url counts once</p>
+  <div class="stats" id="stats-shown"></div>
+  <div class="chart" id="chart-shown"></div>
+
   <h2><i style="background: var(--series-2)"></i>Upcoming gigs scraped</h2>
   <p class="sub">Gigs of any genre the log held at the end of each day dated that day or later, leaving out those relisted at a new url or withdrawn</p>
   <div class="stats" id="stats-scraped"></div>
   <div class="chart" id="chart-scraped"></div>
 
-  <details><summary>Table view</summary><table id="table"><tr><th>Date</th><th>On the page</th><th>Upcoming scraped</th></tr></table></details>
+  <h2><i style="background: var(--series-4)"></i>Event log size</h2>
+  <p class="sub">Entries in events.ndjson recorded by the end of each day; only those compaction kept, so a day before a compaction reads smaller than the log was then</p>
+  <div class="stats" id="stats-log"></div>
+  <div class="chart" id="chart-log"></div>
+
+  <details><summary>Table view</summary><table id="table"><tr><th>Date</th><th>On the page</th><th>Shown so far</th><th>Upcoming scraped</th><th>Log entries</th></tr></table></details>
 </div>
 <script>
 const rendered = {{{onThePageRows}}};
+const shown = {{{shownSoFarRows}}};
 const scraped = {{{upcomingScrapedRows}}};
+const logSize = {{{logSizeRows}}};
 const DAY = 86400000;
 const toTime = d => Date.parse(d + "T00:00:00Z");
 const fmt = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const allTimes = [...rendered, ...scraped].map(r => toTime(r[0]));
+const allTimes = [...rendered, ...scraped, ...logSize].map(r => toTime(r[0]));
 const first = Math.min(...allTimes), last = Math.max(...allTimes);
 const days = Math.round((last - first) / DAY) + 1;
 
@@ -136,14 +148,29 @@ stats("stats-scraped", [
   [Math.max(...sc).toLocaleString("en-GB"), "peak"],
   [Math.round(rc[rc.length - 1] / sc[sc.length - 1] * 100) + "%", "of them on the page today"],
 ]);
+const shownTotal = shown[shown.length - 1][1], shownLastDay = toTime(shown[shown.length - 1][0]);
+const shownWeekAgo = shown.filter(([d]) => toTime(d) <= shownLastDay - 7 * DAY).pop()?.[1] ?? 0;
+stats("stats-shown", [
+  [shownTotal.toLocaleString("en-GB"), "so far (" + fmt(shownLastDay) + ")"],
+  [shownTotal - shownWeekAgo, "new in the last 7 days"],
+]);
 panel("chart-rendered", rendered, "var(--series-1)", "gigs on the page");
+panel("chart-shown", shown, "var(--series-3)", "gigs shown so far");
 panel("chart-scraped", scraped, "var(--series-2)", "upcoming gigs scraped");
+const logTotal = logSize[logSize.length - 1][1], logLastDay = toTime(logSize[logSize.length - 1][0]);
+const logWeekAgo = logSize.filter(([d]) => toTime(d) <= logLastDay - 7 * DAY).pop()?.[1] ?? 0;
+stats("stats-log", [
+  [logTotal.toLocaleString("en-GB"), "entries (" + fmt(logLastDay) + ")"],
+  [(logTotal - logWeekAgo).toLocaleString("en-GB"), "added in the last 7 days"],
+]);
+panel("chart-log", logSize, "var(--series-4)", "log entries");
 
-const renderedAt = new Map(rendered), scrapedAt = new Map(scraped);
+const renderedAt = new Map(rendered), shownAt = new Map(shown), scrapedAt = new Map(scraped), logAt = new Map(logSize);
+const cell = (map, d) => "<td>" + (map.get(d)?.toLocaleString("en-GB") ?? "–") + "</td>";
 const rows = [];
 for (let i = 0; i < days; i++) {
   const d = new Date(first + i * DAY).toISOString().slice(0, 10);
-  if (renderedAt.has(d) || scrapedAt.has(d)) rows.push("<tr><td>" + d + "</td><td>" + (renderedAt.get(d) ?? "–") + "</td><td>" + (scrapedAt.get(d)?.toLocaleString("en-GB") ?? "–") + "</td></tr>");
+  if (renderedAt.has(d) || scrapedAt.has(d) || logAt.has(d)) rows.push("<tr><td>" + d + "</td>" + cell(renderedAt, d) + cell(shownAt, d) + cell(scrapedAt, d) + cell(logAt, d) + "</tr>");
 }
 document.getElementById("table").insertAdjacentHTML("beforeend", rows.reverse().join(""));
 </script>

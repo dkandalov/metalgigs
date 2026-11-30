@@ -18,7 +18,7 @@ class GigHistoryTest {
             GigsRendered("c.html", 30, LocalDate.of(2026, 8, 1), Instant.parse("2026-08-13T01:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC).onThePage).isEqualTo(mapOf(
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).onThePage).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 1) to 30,
             LocalDate.of(2026, 8, 12) to 12,
         ))
@@ -34,7 +34,7 @@ class GigHistoryTest {
             GigWithdrawn(late.id, Instant.parse("2026-08-13T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC).upcomingScraped).isEqualTo(mapOf(
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 1,
             LocalDate.of(2026, 8, 11) to 2,
             LocalDate.of(2026, 8, 12) to 1,
@@ -52,11 +52,60 @@ class GigHistoryTest {
             GigReplaced(moved.id, listed.id, Instant.parse("2026-08-11T09:00:00Z")),
         )
 
-        expectThat(gigHistory(log, UTC).upcomingScraped).isEqualTo(mapOf(
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
             LocalDate.of(2026, 8, 10) to 1,
             LocalDate.of(2026, 8, 11) to 1,
         ))
     }
+
+    @Test
+    fun `counts every gig the page has shown up to each logical date, replaying the log as it stood at each render`() {
+        val moved = gigOn("https://example.com/lola-aus", GigDate(2026, 9, 1))
+        val listed = gigOn("https://example.com/lola-aus-lucky-hit", GigDate(2026, 9, 1))
+        val gone = gigOn("https://example.com/gone", GigDate(2026, 8, 10))
+        val notMetal = gigOn("https://example.com/not-metal", GigDate(2026, 9, 1))
+        val judgedLate = gigOn("https://example.com/judged-late", GigDate(2026, 9, 1))
+        val log = gigsLog(
+            GigObserved(moved, Instant.parse("2026-08-09T09:00:00Z")),
+            GigObserved(gone, Instant.parse("2026-08-09T09:00:00Z")),
+            GigObserved(notMetal, Instant.parse("2026-08-09T09:00:00Z")),
+            GigObserved(judgedLate, Instant.parse("2026-08-09T09:00:00Z")),
+            GigClassified(moved.id, Instant.parse("2026-08-09T09:00:00Z"), Genre.Metal, ClassificationSource.LLM),
+            GigClassified(gone.id, Instant.parse("2026-08-09T09:00:00Z"), Genre.Metal, ClassificationSource.LLM),
+            GigClassified(notMetal.id, Instant.parse("2026-08-09T09:00:00Z"), Genre.Other, ClassificationSource.LLM),
+            GigsRendered("10th.html", 2, LocalDate.of(2026, 8, 10), Instant.parse("2026-08-10T09:00:00Z")),
+            GigObserved(listed, Instant.parse("2026-08-11T08:00:00Z")),
+            GigReplaced(moved.id, listed.id, Instant.parse("2026-08-11T08:00:00Z")),
+            GigsRendered("11th.html", 1, LocalDate.of(2026, 8, 11), Instant.parse("2026-08-11T09:00:00Z")),
+            GigClassified(judgedLate.id, Instant.parse("2026-08-11T10:00:00Z"), Genre.Metal, ClassificationSource.LLM),
+            GigsRendered("12th.html", 2, LocalDate.of(2026, 8, 12), Instant.parse("2026-08-12T09:00:00Z")),
+        )
+
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).shownSoFar).isEqualTo(mapOf(
+            LocalDate.of(2026, 8, 10) to 2,
+            LocalDate.of(2026, 8, 11) to 2,
+            LocalDate.of(2026, 8, 12) to 3,
+        ))
+    }
+
+
+    @Test
+    fun `counts the log's entries by the end of each day, carrying the size over a day nothing was recorded`() {
+        val gig = gigOn("https://example.com/gig", GigDate(2026, 9, 1))
+        val log = gigsLog(
+            GigObserved(gig, Instant.parse("2026-08-10T09:00:00Z")),
+            GigClassified(gig.id, Instant.parse("2026-08-10T09:01:00Z"), Genre.Metal, ClassificationSource.LLM),
+            GigsRendered("12th.html", 1, LocalDate.of(2026, 8, 12), Instant.parse("2026-08-12T09:00:00Z")),
+        )
+
+        expectThat(gigHistory(log, UTC, onOrAfterTheDay).logSize).isEqualTo(mapOf(
+            LocalDate.of(2026, 8, 10) to 2,
+            LocalDate.of(2026, 8, 11) to 2,
+            LocalDate.of(2026, 8, 12) to 3,
+        ))
+    }
+
+    private val onOrAfterTheDay: (List<Gig>, LocalDate) -> List<Gig> = { gigs, day -> gigs.filter { it.date >= GigDate(day) } }
 
     private fun gigsLog(vararg entries: LogEntry): GigsLog {
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }

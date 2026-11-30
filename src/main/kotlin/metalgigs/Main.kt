@@ -365,8 +365,8 @@ private fun overrideGigGenre(url: String, genre: Genre) {
 }
 
 private fun renderHistoryHtml() {
-    val history = gigHistory(GigsLog(eventsFile), ZoneId.systemDefault())
-    if (history.onThePage.isEmpty() || history.upcomingScraped.isEmpty()) {
+    val history = gigHistory(GigsLog(eventsFile), ZoneId.systemDefault(), ::gigsOnThePage)
+    if (history.onThePage.isEmpty() || history.shownSoFar.isEmpty() || history.upcomingScraped.isEmpty()) {
         println("Nothing to chart - the log holds no renders or no observations yet")
         return
     }

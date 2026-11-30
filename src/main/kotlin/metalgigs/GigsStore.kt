@@ -81,19 +81,20 @@ class GigsLog(private val file: File) {
     fun alreadyRenderedFor(date: LocalDate) =
         entries.filterIsInstance<GigsRendered>().any { it.logicalDate == date }
 
-    fun classificationStatus(): Map<GigId, ClassificationStatus> {
-        val own = entries.filterIsInstance<GigClassified>()
+    fun classificationStatus(recordedBefore: Instant = Instant.MAX): Map<GigId, ClassificationStatus> {
+        val recorded = entries.filter { it.recordedAt < recordedBefore }
+        val own = recorded.filterIsInstance<GigClassified>()
             .groupBy { it.id }
             .mapValues { (_, classifications) ->
                 effectiveClassification(classifications)
                     ?.let { ClassificationStatus.Classified(it.genre) } ?: ClassificationStatus.Pending
             }
-        return inheritedFrom(own.keys).mapNotNull { (id, answers) -> own[answers]?.let { id to it } }.toMap() + own
+        return inheritedFrom(own.keys, recorded).mapNotNull { (id, answers) -> own[answers]?.let { id to it } }.toMap() + own
     }
 
-    fun metalGigs(): List<Gig> {
-        val statusByGig = classificationStatus()
-        return currentGigs().filter { gig ->
+    fun metalGigs(recordedBefore: Instant = Instant.MAX): List<Gig> {
+        val statusByGig = classificationStatus(recordedBefore)
+        return currentGigs(recordedBefore).filter { gig ->
             (statusByGig[gig.id] as? ClassificationStatus.Classified)?.genre == Genre.Metal
         }
     }
@@ -145,8 +146,8 @@ class GigsLog(private val file: File) {
 
     // Which gig each gig that replaced another takes its answer from, gigs that answer for themselves
     // being left out. Why it is read for them: docs/adr/0001-the-log-is-append-only.md
-    private fun inheritedFrom(known: Set<GigId>): Map<GigId, GigId> {
-        val replacedBy = replacedBy()
+    private fun inheritedFrom(known: Set<GigId>, recorded: List<LogEntry> = entries): Map<GigId, GigId> {
+        val replacedBy = replacedBy(recorded)
         return replacedBy.keys.filterNot { it in known }
             .mapNotNull { id ->
                 generateSequence(replacedBy[id]) { replacedBy[it] }.firstOrNull { it in known }?.let { id to it }
@@ -159,8 +160,8 @@ class GigsLog(private val file: File) {
         standingReplacements().associate { it.replaced to it.by }
 
     // Which gig each gig that replaced another replaced - the direction both walks above go.
-    private fun replacedBy(): Map<GigId, GigId> =
-        standingReplacements().associate { it.by to it.replaced }
+    private fun replacedBy(recorded: List<LogEntry> = entries): Map<GigId, GigId> =
+        standingReplacements(recorded).associate { it.by to it.replaced }
 
     // A venue can move a gig back to a url it left - AMG puts a Gigantic and a Ticketmaster ticket
     // first in turn - and read as two moves that is a loop, every url in it replaced and every walk
