@@ -9,6 +9,7 @@ data class LogStats(
     val upcomingScraped: Map<LocalDate, Int>,
     val logSize: Map<LocalDate, Int>,
     val recordedByType: Map<String, Map<LocalDate, Int>>,
+    val gigsByDate: Map<String, Map<LocalDate, Int>>,
 )
 
 // pageOf picks the gigs a page rendered as of a date shows, out of the Metal gigs the log held then.
@@ -20,7 +21,23 @@ fun logStats(log: GigsLog, zone: ZoneId, pageOf: (List<Gig>, LocalDate) -> List<
         upcomingScraped = upcomingScrapedPerDay(log, zone),
         logSize = logSizePerDay(log, zone),
         recordedByType = recordedByTypePerDay(log, zone),
+        gigsByDate = gigsByDatePerJudgement(log),
     )
+}
+
+// Every gig the log holds now, past or upcoming, counted on the date it takes place and split by its genre,
+// or as Pending while nothing has judged it.
+private fun gigsByDatePerJudgement(log: GigsLog): Map<String, Map<LocalDate, Int>> {
+    val statusByGig = log.classificationStatus()
+    val byJudgement = log.currentGigs().groupBy { gig ->
+        when (val status = statusByGig[gig.id]) {
+            is ClassificationStatus.Classified -> status.genre.name
+            ClassificationStatus.Pending, null -> "Pending"
+        }
+    }
+    return (Genre.entries.map { it.name } + "Pending").associateWith { judgement ->
+        byJudgement[judgement].orEmpty().groupingBy { it.date.value }.eachCount().toSortedMap()
+    }
 }
 
 // Counts only the entries compaction kept, so a day before a compaction reads smaller than the log was then.

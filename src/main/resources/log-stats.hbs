@@ -39,6 +39,8 @@
     padding: 6px 10px; border-radius: 6px; font-size: 12px; white-space: nowrap; opacity: 0;
     transform: translate(-50%, -100%); margin-top: -8px; }
   .tip b { font-size: 14px; }
+  .marker { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .marker-label { fill: var(--text-muted); font-size: 11px; }
   details { margin-top: 32px; color: var(--text-secondary); }
   table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
   td, th { padding: 2px 16px 2px 0; text-align: right; }
@@ -48,7 +50,7 @@
 <body>
 <div class="viz-root">
   <h1>Log stats</h1>
-  <p class="sub">From events.ndjson: what the page held on each day, every gig it had shown by then, how many upcoming gigs of any genre had been scraped, and how big the log had grown</p>
+  <p class="sub">From events.ndjson: what the page held on each day, every gig it had shown by then, how many upcoming gigs of any genre had been scraped, how many gigs fall on each date, and how big the log had grown</p>
 
   <h2><i style="background: var(--series-1)"></i>Gigs on the page</h2>
   <p class="sub">Gig count of the last render for each logical date</p>
@@ -64,6 +66,12 @@
   <p class="sub">Gigs of any genre the log held at the end of each day dated that day or later, leaving out those relisted at a new url or withdrawn</p>
   <div class="stats" id="stats-scraped"></div>
   <div class="chart" id="chart-scraped"></div>
+
+  <h2>Gigs by the date they take place</h2>
+  <p class="sub">Every gig the log holds now, past or upcoming, on its own date and split by how it was judged; relisted and withdrawn gigs are left out. Click a figure to hide or show that genre</p>
+  <div class="stats" id="stats-gigs-by-date"></div>
+  <div class="chart" id="chart-gigs-by-date"></div>
+  <details><summary>Table view</summary><table id="gigs-table"><tr><th>Gig date</th></tr></table></details>
 
   <h2><i style="background: var(--series-4)"></i>Event log size</h2>
   <p class="sub">Entries in events.ndjson recorded by the end of each day; only those compaction kept, so a day before a compaction reads smaller than the log was then</p>
@@ -83,12 +91,18 @@ const shown = {{{shownSoFarRows}}};
 const scraped = {{{upcomingScrapedRows}}};
 const logSize = {{{logSizeRows}}};
 const recordedByType = {{{recordedByTypeRows}}};
+const gigsByDate = {{{gigsByDateRows}}};
 const DAY = 86400000;
 const toTime = d => Date.parse(d + "T00:00:00Z");
 const fmt = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-const allTimes = [...rendered, ...scraped, ...logSize].map(r => toTime(r[0]));
-const first = Math.min(...allTimes), last = Math.max(...allTimes);
-const days = Math.round((last - first) / DAY) + 1;
+
+// The days a chart spans, every one of them a slot whether or not it has a bar.
+function rangeOf(rows) {
+  const times = rows.map(r => toTime(r[0]));
+  const first = Math.min(...times), last = Math.max(...times);
+  return { first, last, days: Math.round((last - first) / DAY) + 1 };
+}
+const logRange = rangeOf([...rendered, ...scraped, ...logSize]);
 
 function niceStep(max) {
   const p = Math.pow(10, Math.floor(Math.log10(max))), f = max / p;
@@ -99,7 +113,8 @@ function stats(id, items) {
   document.getElementById(id).innerHTML = items.map(([v, l]) => '<div class="stat"><b>' + v + '</b><span>' + l + '</span></div>').join("");
 }
 
-function frame(max) {
+function frame(max, range, marker) {
+  const { first, days } = range;
   const W = Math.max(720, Math.min(1400, days * 10)), H = 280, m = { top: 12, right: 8, bottom: 28, left: 48 };
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   const step = iw / days, barW = Math.max(1, Math.min(24, step - 2));
@@ -120,8 +135,13 @@ function frame(max) {
     }
   }
   html += '</g>';
+  let baseline = '<line x1="' + m.left + '" x2="' + (W - m.right) + '" y1="' + (m.top + ih) + '" y2="' + (m.top + ih) + '" stroke="var(--axis)"/>';
+  if (marker && marker.t >= first && marker.t < first + days * DAY) {
+    const x = m.left + Math.round((marker.t - first) / DAY) * step + step / 2;
+    baseline += '<line class="marker" x1="' + x + '" x2="' + x + '" y1="' + m.top + '" y2="' + (m.top + ih) + '"/>' +
+      '<text class="marker-label" x="' + (x + 4) + '" y="' + (m.top + 10) + '">' + marker.label + '</text>';
+  }
   const hit = (i, t) => '<rect class="hit" data-t="' + t + '" x="' + (m.left + i * step) + '" y="' + m.top + '" width="' + step + '" height="' + ih + '"/>';
-  const baseline = '<line x1="' + m.left + '" x2="' + (W - m.right) + '" y1="' + (m.top + ih) + '" y2="' + (m.top + ih) + '" stroke="var(--axis)"/>';
   const barX = i => m.left + i * step + (step - barW) / 2;
   return { W, H, html, y, barW, barX, hit, baseline, bottom: m.top + ih };
 }
@@ -152,10 +172,10 @@ function withTooltip(id, f, bars, tipFor) {
 
 function panel(id, rows, color, unit) {
   const byTime = new Map(rows.map(([d, c], i) => [toTime(d), [c, i > 0 ? rows[i - 1][1] : null]]));
-  const f = frame(Math.max(...rows.map(r => r[1])));
+  const f = frame(Math.max(...rows.map(r => r[1])), logRange);
   let bars = "";
-  for (let i = 0; i < days; i++) {
-    const t = first + i * DAY, entry = byTime.get(t);
+  for (let i = 0; i < logRange.days; i++) {
+    const t = logRange.first + i * DAY, entry = byTime.get(t);
     if (!entry) continue;
     bars += f.hit(i, t) + '<path class="bar" fill="' + color + '" d="' + barPath(f.barX(i), f.barW, f.y(entry[0]), f.bottom, true) + '"/>';
   }
@@ -169,7 +189,7 @@ function panel(id, rows, color, unit) {
 // Segments stack in the order the series are given, the first at the baseline, each parted from the
 // one below by a 2px gap in the surface colour. A series switched off in shown is left out of the
 // stack, its totals and the scale, so what remains fills the chart.
-function stackedPanel(id, series, colors, shown) {
+function stackedPanel(id, series, colors, shown, { range, unit, marker }) {
   const names = Object.keys(series);
   const byTime = new Map();
   names.forEach((name, s) => series[name].forEach(([d, c]) => {
@@ -178,10 +198,10 @@ function stackedPanel(id, series, colors, shown) {
     byTime.get(t)[s] = shown[s] ? c : 0;
   }));
   const sum = counts => counts.reduce((a, b) => a + b, 0);
-  const f = frame(Math.max(1, ...[...byTime.values()].map(sum)));
+  const f = frame(Math.max(1, ...[...byTime.values()].map(sum)), range, marker);
   let bars = "";
-  for (let i = 0; i < days; i++) {
-    const t = first + i * DAY, counts = byTime.get(t);
+  for (let i = 0; i < range.days; i++) {
+    const t = range.first + i * DAY, counts = byTime.get(t);
     if (!counts) continue;
     const topmost = counts.findLastIndex(c => c > 0);
     let below = 0, segments = "";
@@ -198,8 +218,27 @@ function stackedPanel(id, series, colors, shown) {
     const counts = byTime.get(t);
     const lines = names.map((name, s) => [name, s]).filter(([, s]) => shown[s]).reverse()
       .map(([name, s]) => '<br><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + colors[s] + '"></i> ' + name + ' ' + counts[s].toLocaleString("en-GB"));
-    return fmt(t) + "<br><b>" + sum(counts).toLocaleString("en-GB") + "</b> entries recorded" + (filtered ? " of the types shown" : "") + lines.join("");
+    return fmt(t) + "<br><b>" + sum(counts).toLocaleString("en-GB") + "</b> " + unit + (filtered ? " of those shown" : "") + lines.join("");
   });
+}
+
+// The series' totals above a stacked chart, each a button switching its series on and off.
+function toggledStack(statsId, chartId, series, colors, options) {
+  const names = Object.keys(series), shown = names.map(() => true);
+  const toggles = document.getElementById(statsId);
+  toggles.innerHTML = names.map((name, s) =>
+    '<button type="button" class="stat toggle" aria-pressed="true" data-s="' + s + '" title="Show or hide ' + name + '">' +
+    '<b>' + series[name].reduce((total, [, c]) => total + c, 0).toLocaleString("en-GB") + '</b>' +
+    '<span><i style="background:' + colors[s] + '"></i>' + name + '</span></button>').join("");
+  toggles.addEventListener("click", e => {
+    const toggle = e.target.closest(".toggle");
+    if (!toggle) return;
+    const s = +toggle.dataset.s;
+    shown[s] = !shown[s];
+    toggle.setAttribute("aria-pressed", shown[s]);
+    stackedPanel(chartId, series, colors, shown, options);
+  });
+  stackedPanel(chartId, series, colors, shown, options);
 }
 
 const rc = rendered.map(r => r[1]), sc = scraped.map(r => r[1]);
@@ -232,32 +271,33 @@ stats("stats-log", [
 panel("chart-log", logSize, "var(--series-4)", "log entries");
 const typeNames = Object.keys(recordedByType);
 const typeColors = typeNames.map((_, s) => "var(--series-" + (s + 1) + ")");
-const typeShown = typeNames.map(() => true);
-const typeToggles = document.getElementById("stats-log-types");
-typeToggles.innerHTML = typeNames.map((name, s) =>
-  '<button type="button" class="stat toggle" aria-pressed="true" data-s="' + s + '" title="Show or hide ' + name + '">' +
-  '<b>' + recordedByType[name].reduce((total, [, c]) => total + c, 0).toLocaleString("en-GB") + '</b>' +
-  '<span><i style="background:' + typeColors[s] + '"></i>' + name + '</span></button>').join("");
-typeToggles.addEventListener("click", e => {
-  const toggle = e.target.closest(".toggle");
-  if (!toggle) return;
-  const s = +toggle.dataset.s;
-  typeShown[s] = !typeShown[s];
-  toggle.setAttribute("aria-pressed", typeShown[s]);
-  stackedPanel("chart-log-types", recordedByType, typeColors, typeShown);
-});
-stackedPanel("chart-log-types", recordedByType, typeColors, typeShown);
+toggledStack("stats-log-types", "chart-log-types", recordedByType, typeColors, { range: logRange, unit: "entries recorded" });
+
+const judgementNames = Object.keys(gigsByDate);
+const judgementColors = judgementNames.map((_, s) => "var(--series-" + (s + 1) + ")");
+const gigsRange = rangeOf(judgementNames.flatMap(name => gigsByDate[name]));
+toggledStack("stats-gigs-by-date", "chart-gigs-by-date", gigsByDate, judgementColors,
+  { range: gigsRange, unit: "gigs", marker: { t: logRange.last, label: "last scrape" } });
 
 const renderedAt = new Map(rendered), shownAt = new Map(shown), scrapedAt = new Map(scraped), logAt = new Map(logSize);
 const typeAt = typeNames.map(name => new Map(recordedByType[name]));
 document.querySelector("#table tr").insertAdjacentHTML("beforeend", typeNames.map(name => "<th>" + name + " recorded</th>").join(""));
 const cell = (map, d) => "<td>" + (map.get(d)?.toLocaleString("en-GB") ?? "–") + "</td>";
 const rows = [];
-for (let i = 0; i < days; i++) {
-  const d = new Date(first + i * DAY).toISOString().slice(0, 10);
+for (let i = 0; i < logRange.days; i++) {
+  const d = new Date(logRange.first + i * DAY).toISOString().slice(0, 10);
   if (renderedAt.has(d) || scrapedAt.has(d) || logAt.has(d)) rows.push("<tr><td>" + d + "</td>" + cell(renderedAt, d) + cell(shownAt, d) + cell(scrapedAt, d) + cell(logAt, d) + typeAt.map(m => cell(m, d)).join("") + "</tr>");
 }
 document.getElementById("table").insertAdjacentHTML("beforeend", rows.reverse().join(""));
+
+const judgementAt = judgementNames.map(name => new Map(gigsByDate[name]));
+document.querySelector("#gigs-table tr").insertAdjacentHTML("beforeend", judgementNames.map(name => "<th>" + name + "</th>").join(""));
+const gigRows = [];
+for (let i = 0; i < gigsRange.days; i++) {
+  const d = new Date(gigsRange.first + i * DAY).toISOString().slice(0, 10);
+  if (judgementAt.some(m => m.has(d))) gigRows.push("<tr><td>" + d + "</td>" + judgementAt.map(m => cell(m, d)).join("") + "</tr>");
+}
+document.getElementById("gigs-table").insertAdjacentHTML("beforeend", gigRows.join(""));
 </script>
 </body>
 </html>

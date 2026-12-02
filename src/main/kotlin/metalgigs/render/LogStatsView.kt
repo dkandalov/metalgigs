@@ -9,11 +9,14 @@ data class LogStatsView(private val stats: LogStats) : ViewModel {
     val shownSoFarRows: String = stats.shownSoFar.toJsonRows()
     val upcomingScrapedRows: String = stats.upcomingScraped.toJsonRows()
     val logSizeRows: String = stats.logSize.toJsonRows()
-    val recordedByTypeRows: String = stats.recordedByType.entries
-        .joinToString(",", "{", "}") { (type, perDay) -> """"$type":${perDay.toJsonRows()}""" }
+    val recordedByTypeRows: String = stats.recordedByType.toJsonSeries()
+    val gigsByDateRows: String = stats.gigsByDate.toJsonSeries()
 
     override fun template() = "log-stats"
 }
+
+private fun Map<String, Map<LocalDate, Int>>.toJsonSeries() =
+    entries.joinToString(",", "{", "}") { (name, perDay) -> """"$name":${perDay.toJsonRows()}""" }
 
 private fun Map<LocalDate, Int>.toJsonRows() =
     entries.joinToString(",", "[", "]") { (day, count) -> """["$day",$count]""" }

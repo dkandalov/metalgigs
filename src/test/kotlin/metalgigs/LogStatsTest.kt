@@ -123,6 +123,30 @@ class LogStatsTest {
         ))
     }
 
+    @Test
+    fun `counts the gigs the log holds on the date each takes place, by how it was judged`() {
+        val metal = gigOn("https://example.com/metal", GigDate(2026, 9, 1))
+        val alsoMetal = gigOn("https://example.com/also-metal", GigDate(2026, 9, 1))
+        val other = gigOn("https://example.com/other", GigDate(2026, 9, 1))
+        val unjudged = gigOn("https://example.com/unjudged", GigDate(2026, 9, 2))
+        val withdrawn = gigOn("https://example.com/withdrawn", GigDate(2026, 9, 2))
+        val at = Instant.parse("2026-08-10T09:00:00Z")
+        val log = gigsLog(
+            GigObserved(metal, at), GigObserved(alsoMetal, at), GigObserved(other, at), GigObserved(unjudged, at), GigObserved(withdrawn, at),
+            GigClassified(metal.id, at, Genre.Metal, ClassificationSource.LLM),
+            GigClassified(alsoMetal.id, at, Genre.Metal, ClassificationSource.User),
+            GigClassified(other.id, at, Genre.Other, ClassificationSource.LLM),
+            GigClassified(withdrawn.id, at, Genre.Metal, ClassificationSource.LLM),
+            GigWithdrawn(withdrawn.id, at.plusSeconds(60)),
+        )
+
+        expectThat(logStats(log, UTC, onOrAfterTheDay).gigsByDate).isEqualTo(mapOf(
+            "Metal" to mapOf(LocalDate.of(2026, 9, 1) to 2),
+            "Other" to mapOf(LocalDate.of(2026, 9, 1) to 1),
+            "Pending" to mapOf(LocalDate.of(2026, 9, 2) to 1),
+        ))
+    }
+
     private val onOrAfterTheDay: (List<Gig>, LocalDate) -> List<Gig> = { gigs, day -> gigs.filter { it.date >= GigDate(day) } }
 
     private fun gigsLog(vararg entries: LogEntry): GigsLog {
