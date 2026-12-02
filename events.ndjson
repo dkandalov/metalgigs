@@ -13429,3 +13429,5 @@
 {"_type": "classified", "seq": 14557, "venue": "oslo-hackney", "url": "https://www.alttickets.com/cloudy-june-tickets/london-oslo/2027-11-29-19-00", "recordedAt": "2026-12-02T09:19:40.002712Z", "genre": "Other", "source": "LLM", "llmModel": "claude-sonnet-5", "useVision": true, "inputTokens": 493, "outputTokens": 4}
 {"_type": "classified", "seq": 14558, "venue": "229", "url": "https://dice.fm/event/3koqrl-sham-69-18th-dec-229-london-tickets", "recordedAt": "2026-12-02T09:19:40.002712Z", "genre": "Other", "source": "LLM", "llmModel": "claude-haiku-4-5-20251001", "useVision": false, "inputTokens": 337, "outputTokens": 4}
 {"_type": "rendered", "seq": 14559, "file": "2026-12-02T09-20-06Z.html", "gigCount": 315, "logicalDate": "2026-12-02", "recordedAt": "2026-12-02T09:20:06.454455Z"}
+{"_type": "withdrawn", "seq": 14560, "venue": "the-dev", "url": "https://www.facebook.com/thedevnw1#gig-2026-12-03", "recordedAt": "2026-12-02T10:02:14.000000Z"}
+{"_type": "rendered", "seq": 14561, "file": "2026-12-02T10-02-21Z.html", "gigCount": 314, "logicalDate": "2026-12-02", "recordedAt": "2026-12-02T10:02:21.473811Z"}

@@ -88,7 +88,8 @@ class DevGigSourceTest {
     @Test
     fun `excludes the nights that aren't gigs, keeping the ones around them`() {
         val reply = "2026-09-06 | Doom Night\n2026-09-13 | RrroooaaarrR Rock / Metal Karaoke\n" +
-            "2026-09-20 | Thrash Fest\n2026-09-29 | \"Gravity's Marathon\" Book Launch / Fundraiser"
+            "2026-09-20 | Thrash Fest\n2026-09-29 | \"Gravity's Marathon\" Book Launch / Fundraiser\n" +
+            "2026-09-30 | BACK TO THE BEGINNING Official Listening Party"
 
         expectThat(gigsFrom(reply).map { it.title }).containsExactly(GigTitle("Doom Night"), GigTitle("Thrash Fest"))
     }
