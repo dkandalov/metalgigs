@@ -135,6 +135,22 @@ class GigCorrectionTest {
         expectThat(corrections.replaced).isEqualTo(listOf(moved.id to relisted.id))
     }
 
+    // dice.fm moved Smash the Fash Bash from Blondies Bar to Blondies Brewery Taproom, renaming its
+    // url after the venue and answering the old one with a 308 to the new
+    @Test
+    fun `pairs a moved gig with the gig another venue now lists at that url`() {
+        val atTheBar = gig(GigTitle("Smash the Fash Bash"), "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-london-tickets", realText, date = GigDate(2026, 12, 12))
+        val atTheTaproom = gig(GigTitle("Smash the Fash Bash"), "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", realText, date = GigDate(2026, 12, 12))
+            .let { it.copy(id = GigId(VenueId("blondies-taproom"), it.id.url)) }
+
+        val corrections = correctionsIn(emptyList(), listOf(atTheBar), today, pictureIsItsUrl, listedElsewhere = listOf(atTheTaproom)) {
+            MissingGig.MovedTo(atTheTaproom.id.url)
+        }
+
+        expectThat(corrections.replaced).isEqualTo(listOf(atTheBar.id to atTheTaproom.id))
+        expectThat(corrections.withdrawn).isEqualTo(emptyList())
+    }
+
     // Dice re-uploaded LOLA (AUS)'s picture two days after the first, so a poster alone won't do; a
     // venue that rewrites more of a title than it keeps, as Cart and Horses did at 0.44, is why the
     // picture is asked about too
@@ -263,6 +279,18 @@ class GigCorrectionTest {
         val corrections = correctionsIn(listOf(asEvent547967, asEvent602480), listOf(asEvent547967), today, pictureIsItsUrl) { MissingGig.Live }
 
         expectThat(corrections.replaced).isEqualTo(listOf(asEvent547967.id to asEvent602480.id))
+    }
+
+    // Blondies Brewery Taproom listed Smash The Fash Bash on dice.fm twice, the second time spelling
+    // "the" in lower case, with its poster uploaded again
+    @Test
+    fun `pairs a night listed twice under one title spelt in another case`() {
+        val first = gig(GigTitle("Smash The Fash Bash"), "https://dice.fm/event/dky2a6-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", realText, PosterUrl("https://example.com/b6755f24.jpg"), GigDate(2026, 12, 12))
+        val second = gig(GigTitle("Smash the Fash Bash"), "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", realText, PosterUrl("https://example.com/9d0e6366.jpg"), GigDate(2026, 12, 12))
+
+        val corrections = correctionsIn(listOf(first, second), listOf(first, second), today, { _, _ -> false }) { MissingGig.Live }
+
+        expectThat(corrections.replaced).isEqualTo(listOf(first.id to second.id))
     }
 
     @Test

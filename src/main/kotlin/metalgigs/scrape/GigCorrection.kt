@@ -34,12 +34,15 @@ internal fun correctionsIn(
     previous: List<Gig>,
     from: GigDate,
     samePicture: (PosterUrl, PosterUrl) -> Boolean,
+    listedElsewhere: List<Gig> = emptyList(),
     missingGigSays: (GigUrl) -> MissingGig,
 ): Corrections {
     val listed = scraped.map { it.id }.toSet()
     val listedTwice = listedTwiceIn(scraped, previous, from, samePicture)
     val kept = scraped.filterNot { gig -> listedTwice.any { (replaced, _) -> replaced == gig.id } }
-    val byUrl = kept.associateBy { it.id.url }
+    // A redirect can name a gig another venue now lists: dice.fm moved a Blondies night from the bar
+    // to the taproom, renaming its url after the venue and redirecting the old one to it.
+    val byUrl = (listedElsewhere + kept).associateBy { it.id.url }
 
     val answers = previous.filter { it.date >= from && it.id !in listed }.map { it to missingGigSays(it.id.url) }
     val replaced = answers.mapNotNull { (missing, says) ->
@@ -88,7 +91,7 @@ private fun listedTwiceIn(
     return scraped.filter { it.date >= from }
         .distinctBy { it.id }
         .groupBy { it.id.venueId to it.date }
-        .values.flatMap { night -> groupsOf(night) { one, other -> one.title == other.title || one.isReuploadOf(other, samePicture) } }
+        .values.flatMap { night -> groupsOf(night) { one, other -> one.title.value.equals(other.title.value, ignoreCase = true) || one.isReuploadOf(other, samePicture) } }
         .filter { it.size > 1 }
         .flatMap { copies ->
             val latest = copies.maxBy { seen[it.id] ?: Int.MAX_VALUE }

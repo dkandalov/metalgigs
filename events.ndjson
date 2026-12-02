@@ -13438,3 +13438,6 @@
 {"_type": "withdrawn", "seq": 14566, "venue": "the-dev", "url": "https://www.facebook.com/thedevnw1#gig-2026-12-25", "recordedAt": "2026-12-02T10:09:48.000000Z"}
 {"_type": "withdrawn", "seq": 14567, "venue": "the-dev", "url": "https://www.facebook.com/thedevnw1#gig-2026-12-26", "recordedAt": "2026-12-02T10:09:48.000000Z"}
 {"_type": "rendered", "seq": 14568, "file": "2026-12-02T10-10-03Z.html", "gigCount": 311, "logicalDate": "2026-12-02", "recordedAt": "2026-12-02T10:10:03.826948Z"}
+{"_type": "replaced", "seq": 14569, "venue": "blondies-bar", "url": "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-london-tickets", "byVenue": "blondies-taproom", "byUrl": "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", "recordedAt": "2026-12-02T10:13:40.853395Z"}
+{"_type": "replaced", "seq": 14570, "venue": "blondies-taproom", "url": "https://dice.fm/event/dky2a6-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", "byVenue": "blondies-taproom", "byUrl": "https://dice.fm/event/k679ap-smash-the-fash-bash-12th-dec-blondies-brewery-london-tickets", "recordedAt": "2026-12-02T10:13:40.853395Z"}
+{"_type": "rendered", "seq": 14571, "file": "2026-12-02T10-13-51Z.html", "gigCount": 309, "logicalDate": "2026-12-02", "recordedAt": "2026-12-02T10:13:51.554833Z"}

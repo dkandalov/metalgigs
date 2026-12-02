@@ -228,6 +228,7 @@ private fun correctionsToLog(
             scraped = listing,
             previous = previous.filter { it.id.venueId == venueId },
             from = from,
+            listedElsewhere = listings.filterKeys { it != venueId }.values.flatten(),
             samePicture = { one, other ->
                 resultFrom { samePixels(downloadToCache(client, one, imageCacheDir), downloadToCache(client, other, imageCacheDir)) }
                     .valueOrNull() ?: false
