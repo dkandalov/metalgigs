@@ -54,25 +54,57 @@ class DevGigSource(private val client: HttpHandler, private val chat: Chat, priv
     }
 
     private fun gigsOn(flyer: MonthlyFlyer): List<Gig> {
-        val request = ChatRequest(
-            Message.User(listOf(imageContent(flyer.imageUrl))),
-            ModelParams(extractionModel, responseFormat = ChatResponseFormat.Text),
-        )
-        val response = chat(request).onFailure { error("Reading $venue's ${flyer.month} flyer at ${flyer.imageUrl} failed: $it") }
-        val reply = response.message.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }.trim()
+        val flyerShown = Message.User(listOf(imageContent(flyer.imageUrl)))
+        val reply = replyTo(flyer, listOf(flyerShown))
         val rows = flyerRows(reply)
         check(rows.isNotEmpty()) { "Could not parse any gigs out of $venue's ${flyer.month} flyer at ${flyer.imageUrl}: \"$reply\"" }
+
+        // A bill can run over two lines of the flyer and be read as two rows, but the night is the
+        // gig's url, so the rows of one night are one gig, joined the way the flyer joins a bill.
+        val titles = rows
+            .filterNot { (_, title) -> notABandNight.containsMatchIn(title) }
+            .groupBy({ (date, _) -> date }, { (_, title) -> title })
+            .map { (date, titles) -> date to titles.joinToString(" + ") }
 
         // The title is the description because a flyer gig has no event page behind it - the flyer is
         // all there is, and what the extraction read off it is the title. "" would say a page was read
         // and had nothing to say about the gig, which is the one thing that never happened here.
-        // A bill can run over two lines of the flyer and be read as two rows, but the night is the
-        // gig's url, so the rows of one night are one gig, joined the way the flyer joins a bill.
-        return rows
-            .filterNot { (_, title) -> notABandNight.containsMatchIn(title) }
-            .groupBy({ (date, _) -> date }, { (_, title) -> title })
-            .map { (date, titles) -> date to titles.joinToString(" + ") }
+        return titles
+            .map { (date, title) -> date to withLineUnder(flyer, listOf(flyerShown, Message.Assistant(listOf(Content.Text(reply)))), date, title, rows) }
             .map { (date, title) -> Gig(GigId(venue.id, gigUrl(date)), GigTitle(title), date, PosterUrl(flyer.imageUrl), GigDescription(title), lineupHeadedBy(GigTitle(title), joinedActs), status = null) }
+    }
+
+    // The bill under a promoter's or a festival's name is printed on a line of its own with no date in
+    // front of it, and a reading of the whole flyer leaves that line off. Asked about one night at a
+    // time, after its own reading, the model is never listing rows, so it has no row to invent.
+    private fun withLineUnder(flyer: MonthlyFlyer, reading: List<Message>, date: GigDate, title: String, rows: List<Pair<GigDate, String>>): String {
+        val night = date.value.let { "${it.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} ${it.dayOfMonth}" }
+        val question = "Look again at the row for $night, which you read as \"$title\". Is there a line printed directly " +
+            "beneath it that has no date of its own? If there is, reply with exactly that line and nothing else. " +
+            "If what comes next is another dated row, or nothing, reply NONE."
+        // one line was asked for, so a reply of more than one is the model talking rather than reading
+        val line = replyTo(flyer, reading + Message.User(question)).lines().filter { it.isNotBlank() }.singleOrNull()?.trim().orEmpty()
+
+        // Asked about the last row of a run, the model answers with whatever is printed next: the next
+        // night as the flyer prints it ("SUN 13TH- WINTER FROST FEST -4PM"), or the footer every flyer
+        // ends on. Neither is a line of this night's bill, and both name something already read.
+        val alreadyRead = (rows.map { (_, read) -> read } + title).map(::lettersOf).filter { it.isNotEmpty() }
+        return when {
+            line.isEmpty() || line.equals("NONE", ignoreCase = true) -> title
+            flyerRowPattern.matches(line) || printedNight.containsMatchIn(line) || line.contains(footer) -> title
+            alreadyRead.any { lettersOf(line) in it || it in lettersOf(line) } -> title
+            else -> "$title - ${withSpacedSlashes(line)}"
+        }
+    }
+
+    private val printedNight = Regex("""^\s*(?:mon|tue|wed|thu|fri|sat|sun)\w*\s+\d{1,2}(?:st|nd|rd|th)\b""", RegexOption.IGNORE_CASE)
+
+    private val footer = Regex("""free entry""", RegexOption.IGNORE_CASE)
+
+    private fun replyTo(flyer: MonthlyFlyer, messages: List<Message>): String {
+        val request = ChatRequest(messages, ModelParams(extractionModel, responseFormat = ChatResponseFormat.Text))
+        val response = chat(request).onFailure { error("Reading $venue's ${flyer.month} flyer at ${flyer.imageUrl} failed: $it") }
+        return response.message.contents.filterIsInstance<Content.Text>().joinToString("") { it.text }.trim()
     }
 
     // Every gig on the flyer is a night at The Dev, so a model is only ever asked to read dates and

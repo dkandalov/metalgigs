@@ -3,6 +3,7 @@
 Accepted. Recorded 2026-08-25, describing `DevGigSource.kt`. Amended 2026-09-17: a gig's url is the night
 alone, the model's reading of a bill having minted a gig per reading. Amended 2026-09-22: a DJ set is not a band night.
 Amended 2026-11-15: a gig read off a flyer the log already holds is left as logged.
+Amended 2026-12-02: the line under a night's row is asked about night by night.
 
 ## Context
 
@@ -39,6 +40,20 @@ at 1080, so passed through untouched - read exactly as before. So the failure wa
 what the model resolves, not the prompt being unclear about it, which is worth recording because the prompt is
 where it looks like it should be fixed: an attempt to describe the two-line shape there made the model give the
 second line a date of its own and invent a gig, and put start times into every title on all four flyers.
+
+**The line under a night's row is asked about one night at a time.** Enlarging stopped being enough with
+December 2026's flyer, which printed two nights' bands on a line of their own under the night's name ("London
+Metal 2 The Masses HEAT THREE", then "Doctor Black/Furnival Brothers Band/Saibot/Oath"): the reading left both
+lines off. Cutting the flyer into three overlapping strips at 1080 wide did not recover them either, though in
+the middle strip the bands were plainly legible - so it was not the size of the type - and it put start times
+into thirteen titles and lost September's festival bill. What did recover them is asking, after the reading
+and in the same conversation, about each night in turn: is there a line beneath this row with no date of its
+own? The model is never listing rows when it answers, so unlike describing the shape in the prompt it has no
+row to invent. Asked about the last row of a run it answers with whatever comes next - the next night as the
+flyer prints it ("SUN 13TH- WINTER FROST FEST -4PM"), or the footer ("All events are FREE ENTRY") - so an
+answer that starts like a printed night, names a title already read, mentions free entry, or runs to more
+than one line is not taken. Over June to December the five flyers read as they did before but for December's
+two nights, which read as the flyer prints them. It costs one more local call per night on the flyer.
 
 **The prompt names the shapes a row comes in.** Asking for "every distinct gig you can identify" was enough for
 Sonnet and not for `gemma4:26b`, which left out the one row on the August flyer whose line-up is half
@@ -91,4 +106,6 @@ model makes that free. **"Every distinct gig you can identify"** - it silently d
 **Linking to the Instagram post** - superseded monthly, so every gig would be relisted at a new url. **Sending
 the flyer at published poster size** - a month of dates has to be legible, which is not judging artwork.
 **Describing the two-line row in the prompt** - it invented a gig from the continuation line and leaked start
-times into every title; the shape reads correctly at 1080 with no prompt change at all.
+times into every title; the shape read correctly at 1080 with no prompt change at all, until December's flyer.
+**Reading the flyer in strips** - it left December's lines off as the whole flyer did, while leaking start
+times and losing a bill cut by a strip's edge.

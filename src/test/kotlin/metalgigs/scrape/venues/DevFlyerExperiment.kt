@@ -180,7 +180,26 @@ class DevFlyerExperiment {
                 GigDate(2026, 9, 19) to "Downturn / Broken Lungs / Nothing in Return",
                 GigDate(2026, 9, 25) to "Satarial (PL) / Nyctopia / Innersphere (CZ)",
                 GigDate(2026, 9, 26) to "Solars / In A House of Hearbeats / Gudewife",
-                GigDate(2026, 9, 29) to "\"Gravity's Marathon\" Book Launch / Fundraiser",
+                // and the 29th's "Gravity's Marathon" book launch, a night the source drops
+            ),
+        ),
+        // Two rows print their bands on a second line under the night's name, in the smallest type
+        // on the flyer, and the first reading of it left both lines off. Read at 482x640, as the
+        // profile page serves it. Its karaoke, listening party, DJ night and Christmas opening hours
+        // are left out here, being nights the source drops.
+        Flyer(
+            "2026-12",
+            "DgaKSHQsKis",
+            "What’s On DECEMBER 2026!",
+            listOf(
+                GigDate(2026, 12, 4) to "London Metal 2 The Masses HEAT THREE - Doctor Black / Furnival Brothers Band / Saibot / Oath",
+                GigDate(2026, 12, 5) to "Famyne / Godless Suns / Spyder Byte",
+                GigDate(2026, 12, 11) to "Sanguis Mortem / Uridium / Fall of Saturn",
+                GigDate(2026, 12, 12) to "Postmortem (Slayer Tribute) / Wall",
+                GigDate(2026, 12, 13) to "WINTER FROST FEST - Ael-Fierlen / Vantorium / Tristyn / Aonia + more",
+                GigDate(2026, 12, 18) to "Show TBA",
+                GigDate(2026, 12, 19) to "Rattlesnakes / Tempest Saint / Vulcan",
+                GigDate(2026, 12, 31) to "NEW YEAR'S EVE PARTY",
             ),
         ),
     )

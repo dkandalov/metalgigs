@@ -156,6 +156,37 @@ class DevGigSourceTest {
         )
     }
 
+    // December 2026's flyer printed heat three's bands on a line under the night's name, which a
+    // reading of the whole flyer left off and a question about that one night recovered
+    @Test
+    fun `adds the line printed under a night's row`() {
+        val reply = "2026-09-04 | London Metal 2 The Masses HEAT THREE\n2026-09-05 | Famyne/Godless Suns"
+        val lineUnder = mapOf("Friday 4" to "Doctor Black/Furnival Brothers Band/Saibot/Oath")
+
+        expectThat(gigsFrom(reply, lineUnder).map { it.title }).containsExactly(
+            GigTitle("London Metal 2 The Masses HEAT THREE - Doctor Black / Furnival Brothers Band / Saibot / Oath"),
+            GigTitle("Famyne / Godless Suns"),
+        )
+    }
+
+    // what the model answered for nights with nothing under them in December 2026: the next night as
+    // the flyer prints it, and the footer the flyer ends on
+    @Test
+    fun `adds no line that is the next night or the flyer's footer`() {
+        val reply = "2026-09-12 | Postmortem (Slayer Tribute)/ Wall\n2026-09-13 | WINTER FROST FEST\n2026-09-30 | NEW YEAR'S EVE PARTY"
+        val lineUnder = mapOf(
+            "Saturday 12" to "SUN 13TH- WINTER FROST FEST -4PM",
+            "Sunday 13" to "WINTER FROST FEST",
+            "Wednesday 30" to "All events are FREE ENTRY",
+        )
+
+        expectThat(gigsFrom(reply, lineUnder).map { it.title }).containsExactly(
+            GigTitle("Postmortem (Slayer Tribute) / Wall"),
+            GigTitle("WINTER FROST FEST"),
+            GigTitle("NEW YEAR'S EVE PARTY"),
+        )
+    }
+
     @Test
     fun `fails the venue's listing when no gigs can be read off the flyer`() {
         val error = assertFailsWith<IllegalStateException> { gigsFrom("I couldn't make out any dates on this poster.") }
@@ -174,6 +205,18 @@ class DevGigSourceTest {
     // the flyer found in the recorded profile is September 2026's, so these replies are what a model
     // reading it might say, and a date outside that month is one it misread
     private fun gigsFrom(reply: String) = DevGigSource(clientWithStubbedFlyerImage(), fakeChat(reply), JoinedActs.keptWhole).latestGigs()
+
+    // The reading is the reply to the flyer alone; a question about one night names it ("the row for
+    // Friday 4") and is answered with what is printed under it, NONE where nothing is.
+    private fun gigsFrom(reply: String, lineUnder: Map<String, String>): List<Gig> {
+        val chat = Chat { request ->
+            val question = (request.messages.last() as Message.User).contents.filterIsInstance<Content.Text>().joinToString { it.text }
+            val answer = if (request.messages.size == 1) reply
+            else lineUnder.entries.firstOrNull { (night, _) -> question.contains("row for $night,") }?.value ?: "NONE"
+            Success(ChatResponse(Message.Assistant(listOf(Content.Text(answer))), ChatResponse.Metadata(ResponseId.of("fake-response-id"), ModelName.of("fake-model"))))
+        }
+        return DevGigSource(clientWithStubbedFlyerImage(), chat, JoinedActs.keptWhole).latestGigs()
+    }
 
     @Test
     fun `reads the month off a what's-on caption, however the account punctuates it`() {
