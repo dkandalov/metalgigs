@@ -28,20 +28,28 @@ class CartAndHorsesGigsSource(private val client: HttpHandler, private val joine
             // A run of nights is dated by its first, and its heading ends on a <small> of its own
             // saying when the last is: "Until 18th December 2026".
             val listedAs = GigTitle(heading.ownText())
-            val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value), gigUrl.value)
+            val date = GigDate(currentYear, monthsByShortName.getValue(month), entry.selectFirst(".calendar-list__day")!!.text().toInt())
 
-            Gig(
-                GigId(venue.id, gigUrl),
-                listedAs,
-                GigDate(currentYear, monthsByShortName.getValue(month), entry.selectFirst(".calendar-list__day")!!.text().toInt()),
-                // Why the page's image: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
-                posterUrlFrom(gigUrl, eventPage.selectFirst("a.hb-single")?.attr("abs:href")),
-                descriptionFrom(eventPageContent(eventPage), gigUrl),
-                lineupHeadedBy(listedAs, joinedActs),
-                status = null,
-            )
-        }
+            gigOrSkipped(gigUrl, skippableGigs) {
+                val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value), gigUrl.value)
+                Gig(
+                    GigId(venue.id, gigUrl),
+                    listedAs,
+                    date,
+                    // Why the page's image: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
+                    posterUrlFrom(gigUrl, eventPage.selectFirst("a.hb-single")?.attr("abs:href")),
+                    descriptionFrom(eventPageContent(eventPage), gigUrl),
+                    lineupHeadedBy(listedAs, joinedActs),
+                    status = null,
+                )
+            }
+        }.filterNotNull()
     }
+
+    private val skippableGigs = setOf(
+        // published on 2026-12-04 with no image on its event page, while every other event carries one
+        GigUrl("https://www.cartandhorses.london/news-offers-events/607698-sirhc-cerebral-autophagy/"),
+    )
 
     private fun calendarEntries(): List<Element> {
         val listing = Jsoup.parse(fetchPage(client, url), url)
