@@ -44,12 +44,15 @@ internal fun correctionsIn(
     // to the taproom, renaming its url after the venue and redirecting the old one to it.
     val byUrl = (listedElsewhere + kept).associateBy { it.id.url }
 
+    fun lookAlikeOnTheNightOf(missing: Gig) =
+        kept.filter { it.date == missing.date && it.looksLike(missing) }.maxByOrNull { titleSimilarity(it, missing) }
+
     val answers = previous.filter { it.date >= from && it.id !in listed }.map { it to missingGigSays(it.id.url) }
     val replaced = answers.mapNotNull { (missing, says) ->
         when (says) {
-            is MissingGig.MovedTo -> byUrl[says.url]
-            MissingGig.Gone -> kept.filter { it.date == missing.date && it.looksLike(missing) }
-                .maxByOrNull { titleSimilarity(it, missing) }
+            // a redirect to the venue's "what's on" page names no gig, which leaves it as unanswered as a deleted page
+            is MissingGig.MovedTo -> byUrl[says.url] ?: lookAlikeOnTheNightOf(missing)
+            MissingGig.Gone -> lookAlikeOnTheNightOf(missing)
             MissingGig.Live -> kept.firstOrNull { it.date == missing.date && it.title == missing.title }
         }?.let { replacement -> missing.id to replacement.id }
     }

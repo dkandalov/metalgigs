@@ -44,7 +44,11 @@ the very same title, which is a move made by a url that was never the venue's ow
 
 A redirected url is followed to its target and needs nothing else. A deleted url names nothing, so a gig on
 the same night that looks like the missing one stands in - the edits that move a url are small, an added
-support band or a settled festival name.
+support band or a settled festival name. Nor does a redirect to something the venue isn't listing as a gig -
+its "what's on" page - so that falls back to the same look-alike. Cart and Horses moved The Heretic Order from
+event 547967 to 602480 and back, answering 602480 with a 302 to `/news-offers-events/`; read as no answer,
+602480 stayed current, 547967 stayed replaced by it, and the page linked to the url the venue had left until
+the night itself, 2026-12-04.
 
 **The url is asked about first, before anything like the gig is looked for.** A redirect names where the gig
 went and `byUrl` resolves it, so similarity has no part in that answer and gating the request on it only lost
@@ -103,7 +107,8 @@ neither is a gig at that url.
 
 Only `Gone` withdraws. A page still served is the venue not saying the gig is off, and a redirect to
 something it does not list as a gig - its "what's on" page, next year's festival - points away from the gig
-rather than deleting it; both are left as they were, current and asked about again. A venue whose listing
+rather than deleting it; neither is withdrawn, though the redirect is paired where a look-alike is listed that
+night, and both are otherwise left as they were, current and asked about again. A venue whose listing
 failed or was withheld asks nothing, so a broken listing withdraws nothing either. Nor is tonight's gig
 withdrawn, though it is still paired: a venue may drop the night's show from its listing on the day, and a
 gig that has a few hours left on the page costs less than one taken off it while the doors are open. What this gives up is a

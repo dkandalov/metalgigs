@@ -37,9 +37,11 @@ class GigCorrectionTest {
     // a venue that redirects a dropped gig to its "what's on" page, or to next year's festival, is
     // pointing away from the gig rather than at where it went
     @Test
-    fun `ignores a redirect to something the venue isn't listing as a gig`() {
+    fun `takes a redirect to something the venue isn't listing as a gig as no answer about where it went`() {
+        val unrelated = gig(GigTitle("Doom Night with three bands"), "https://example.com/doom", realText, PosterUrl("https://example.com/doom.jpg"), GigDate(2026, 9, 10))
+
         val corrections = correctionsIn(
-            scraped = listOf(lolaRelisted),
+            scraped = listOf(unrelated),
             previous = listOf(lolaAsListed),
             from = today,
             samePicture = pictureIsItsUrl,
@@ -47,6 +49,18 @@ class GigCorrectionTest {
         )
 
         expectThat(corrections.replaced).isEqualTo(emptyList())
+    }
+
+    // Cart and Horses moved The Heretic Order from event 547967 to 602480 and back again, answering
+    // 602480 with a 302 to its "what's on" page; read as no answer, the url it had left stood on the
+    // page in place of the one it came back to, until the night itself
+    @Test
+    fun `pairs a url redirected to something not a gig with the gig that night it looks like`() {
+        val corrections = correctionsIn(listOf(asEvent547967), listOf(asEvent602480), today, pictureIsItsUrl) {
+            MissingGig.MovedTo(GigUrl("https://www.cartandhorses.london/news-offers-events/"))
+        }
+
+        expectThat(corrections).isEqualTo(Corrections(replaced = listOf(asEvent602480.id to asEvent547967.id), withdrawn = emptyList()))
     }
 
     // dice.fm deletes the old page rather than redirecting it, so the gig on that night whose title
