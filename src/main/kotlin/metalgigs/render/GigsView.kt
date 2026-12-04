@@ -9,8 +9,10 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-data class GigsView(val dateGroups: List<DateGroup>) : ViewModel {
+data class GigsView(val dateGroups: List<DateGroup>, val updatedOn: LocalDate) : ViewModel {
     override fun template() = "gigs"
+
+    val displayUpdatedOn: String = updatedOn.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH))
 }
 
 data class DateGroup(val date: GigDate, val gigs: List<GigCardView>) {

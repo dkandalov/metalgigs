@@ -55,7 +55,7 @@ class GigsViewTest {
         )
         val renderer = HandlebarsTemplates().CachingClasspath()
 
-        val html = renderer(GigsView(groupGigsByDate(gigs)))
+        val html = renderer(GigsView(groupGigsByDate(gigs), updatedOn = LocalDate.of(2026, 8, 7)))
 
         approver.assertApproved(Response(OK).body(html))
     }
@@ -65,7 +65,7 @@ class GigsViewTest {
         val gig = Gig(GigId(theUnderworld.id, GigUrl("https://example.com/gigs/man-woman-chainsaw")), GigTitle("Man/Woman/Chainsaw"), GigDate(2026, 8, 8), PosterUrl("https://example.com/poster.jpg"), GigDescription(""), Lineup.none, status = null)
         val renderer = HandlebarsTemplates().CachingClasspath()
 
-        val html = renderer(GigsView(groupGigsByDate(listOf(gig))))
+        val html = renderer(GigsView(groupGigsByDate(listOf(gig)), updatedOn = LocalDate.of(2026, 8, 7)))
 
         expectThat(html).contains("Man/<wbr>Woman/<wbr>Chainsaw")
     }
@@ -75,7 +75,7 @@ class GigsViewTest {
         val gig = Gig(GigId(theUnderworld.id, GigUrl("https://example.com/gigs/ditz")), GigTitle("Ditz / Enola Gay /Iguana Death Cult"), GigDate(2026, 8, 8), PosterUrl("https://example.com/poster.jpg"), GigDescription(""), Lineup.none, status = null)
         val renderer = HandlebarsTemplates().CachingClasspath()
 
-        val html = renderer(GigsView(groupGigsByDate(listOf(gig))))
+        val html = renderer(GigsView(groupGigsByDate(listOf(gig)), updatedOn = LocalDate.of(2026, 8, 7)))
 
         expectThat(html).contains("Ditz / Enola Gay /Iguana Death Cult")
     }

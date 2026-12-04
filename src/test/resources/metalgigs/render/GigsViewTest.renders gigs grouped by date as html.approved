@@ -185,6 +185,10 @@
         .about-panel a {
             color: #e6e6e6;
         }
+        .about-panel .about-updated {
+            color: #a1a1aa;
+            font-size: 0.9rem;
+        }
         .about-panel::backdrop {
             background: rgb(0 0 0 / 0.6);
         }
@@ -398,6 +402,7 @@
         <p>A list of upcoming metal gigs in London. That's it.</p>
         <p>No cookies. No tracking. No accounts.</p>
         <p>Something wrong or missing? Email <a href="mailto:hi@metalgigs.london">hi@metalgigs.london</a></p>
+        <p class="about-updated">Last updated <time datetime="2026-08-07">7 August 2026</time></p>
         <button class="about-close" popovertarget="about" popovertargetaction="hide" autofocus>Close</button>
     </div>
     
