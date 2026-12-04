@@ -163,6 +163,27 @@ under titles sharing 0.4 of their words; none has been seen. What it still misse
 url did not change - O2 venues' Kodaline and Satinder Sartaaj, The Underworld's Booze and Glory weekend beside
 its Saturday ticket - which looks exactly like a sitting.
 
+### Saying where the log and the listing still disagree
+
+Every rule above was added after a wrong card was found by reading the page: a night shown twice, or a link
+to a url the venue had left. Each taught pairing one more thing a venue does, and none could be the last.
+What they had in common is that, once a run had logged all it concluded, the log's current gigs for a venue
+were not what that venue listed. So each run that read a venue's listing compares the two, after the log has
+taken this run's observations, replacements and withdrawals, and names what is left in that venue's problems:
+a gig on the page the venue no longer lists, and a gig the venue lists the log doesn't hold. Venues that
+failed or were withheld are compared with nothing. Neither side changes the log; it says what no rule
+accounted for, whatever the venue did. Cart and Horses' Heretic Order would have been named on 2026-12-02 and
+every run after, both ways round - 602480 on the page and no longer listed, 547967 listed and held as
+replaced - where it was found by reading the page on the night itself.
+
+The first half reads the gigs on the page, settled Metal, rather than every gig held. A forced scrape of every
+venue on 2026-12-04 found 23 held gigs their venues no longer listed and one of them on the page, New Cross
+Inn's Soulsick, its pit.live page still served. Ten of the rest were AMG gigs whose ticket sales had closed,
+which its source skips on purpose, and five The Grace's from before it was read from AltTickets; said again
+every run, they would teach whoever reads the column to skip it. Tonight's gig is left out of that half for
+the reason it is never withdrawn. The second half is read from every gig held, since a gig a venue lists is
+always logged and one the log won't hold is a replacement standing where it shouldn't.
+
 ## Consequences
 
 A venue that renames a gig past recognition is paired now, and one that moves it to another night is too if it

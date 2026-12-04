@@ -164,6 +164,8 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     println("Logged ${observed.size} new or changed gig(s) of ${gigs.size} scraped" +
         if (withheld > 0) ", withholding $withheld that failed validation" else "")
 
+    val disagreements = disagreementsAfter(log, listings.filterKeys { it !in withheldVenues }, GigDate(LocalDate.now()))
+
     cacheImagesReportingFailures(client, gigs, "gig image(s) - those gigs will have no poster")
 
     return venueRunsFrom(
@@ -171,8 +173,20 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
         attempts,
         newOrChanged = toObserve,
         alreadyLogged = currentGigs.map { it.id }.toSet(),
-        problems = problemsByVenue(attempts, validation.reports, withheldVenues, corrections),
+        problems = problemsByVenue(attempts, validation.reports, withheldVenues, corrections, disagreements),
     )
+}
+
+// Why the page is checked against the listing: docs/adr/0005-a-gig-is-identified-by-the-url-it-lives-at.md
+private fun disagreementsAfter(log: GigsLog, listings: Map<VenueId, List<Gig>>, today: GigDate): Map<VenueId, ListingDisagreement> {
+    val held = log.currentGigs().groupBy { it.id.venueId }
+    val shown = log.metalGigs().groupBy { it.id.venueId }
+    return listings
+        .mapValues { (venueId, listing) -> disagreementWith(listing, held[venueId].orEmpty(), shown[venueId].orEmpty(), today) }
+        .onEach { (venueId, disagreement) ->
+            disagreement.unlisted.forEach { println("  ${venueWithId(venueId)} no longer lists ${it.id.url}, which is still on the page") }
+            disagreement.hidden.forEach { println("  ${venueWithId(venueId)} lists ${it.id.url}, which the log doesn't hold") }
+        }
 }
 
 private fun scrapeShowingTable(toScrape: List<GigsSource>, skipped: List<GigsSource>): List<ScrapeAttempt> {
@@ -248,12 +262,15 @@ private fun problemsByVenue(
     reports: List<GigsReport>,
     withheldVenues: Set<VenueId>,
     corrections: ScrapeCorrections,
+    disagreements: Map<VenueId, ListingDisagreement>,
 ): Map<VenueId, List<String>> = (
     attempts.mapNotNull { attempt -> attempt.gigs.failureOrNull()?.let { attempt.venueId to (it.message ?: it.toString()) } } +
         reports.flatMap { it.problems }.map { it.venueId to it.detail } +
         withheldVenues.map { it to "listing withheld" } +
         corrections.replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" } +
-        corrections.withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" }
+        corrections.withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" } +
+        disagreements.filterValues { it.unlisted.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.unlisted.size} gig(s) on the page no longer listed" } +
+        disagreements.filterValues { it.hidden.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.hidden.size} listed gig(s) not held" }
     ).groupBy({ it.first }, { it.second })
 
 // Scoped by venue and forced the way scrape is, and for the same reason: a source that has changed

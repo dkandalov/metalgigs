@@ -50,7 +50,6 @@ internal fun correctionsIn(
     val answers = previous.filter { it.date >= from && it.id !in listed }.map { it to missingGigSays(it.id.url) }
     val replaced = answers.mapNotNull { (missing, says) ->
         when (says) {
-            // a redirect to the venue's "what's on" page names no gig, which leaves it as unanswered as a deleted page
             is MissingGig.MovedTo -> byUrl[says.url] ?: lookAlikeOnTheNightOf(missing)
             MissingGig.Gone -> lookAlikeOnTheNightOf(missing)
             MissingGig.Live -> kept.firstOrNull { it.date == missing.date && it.title == missing.title }
