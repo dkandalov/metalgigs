@@ -13634,3 +13634,4 @@
 {"_type": "classified", "seq": 14762, "venue": "shacklewell-arms", "url": "https://dice.fm/event/m2xbgk-diva-dungeon-3rd-dec-the-shacklewell-arms-london-tickets", "recordedAt": "2026-12-04T09:10:12.404761Z", "genre": "Other", "source": "LLM", "llmModel": "claude-haiku-4-5-20251001", "useVision": false, "inputTokens": 296, "outputTokens": 4}
 {"_type": "rendered", "seq": 14763, "file": "2026-12-04T09-10-38Z.html", "gigCount": 311, "logicalDate": "2026-12-04", "recordedAt": "2026-12-04T09:10:38.717971Z"}
 {"_type": "rendered", "seq": 14764, "file": "2026-12-04T13-01-56Z.html", "gigCount": 311, "logicalDate": "2026-12-04", "recordedAt": "2026-12-04T13:01:56.471040Z"}
+{"_type": "rendered", "seq": 14765, "file": "2026-12-04T13-11-40Z.html", "gigCount": 311, "logicalDate": "2026-12-04", "recordedAt": "2026-12-04T13:11:40.249799Z"}

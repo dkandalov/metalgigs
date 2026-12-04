@@ -263,7 +263,8 @@
                 background-position: 0.75rem center;
             }
         }
-        .no-matches {
+        .no-matches,
+        .not-updated {
             margin-top: 0;
             color: #a1a1aa;
         }
@@ -384,7 +385,7 @@
     </style>
 </head>
 <body>
-<main>
+<main data-updated-on="{{updatedOn}}">
     <header class="page-header">
         <h1>Metal Gigs in London</h1>
         <div class="header-actions">
@@ -492,6 +493,21 @@
         document.addEventListener('pointerdown', event => {
             if (document.activeElement === search && !field.contains(event.target)) search.blur()
         })
+    })()
+</script>
+
+<script>
+    (() => {
+        const now = new Date()
+        const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+        const days = (today - Date.parse(document.querySelector('main').dataset.updatedOn)) / 86_400_000
+        if (days < 7) return
+
+        const notice = document.createElement('p')
+        notice.className = 'not-updated'
+        notice.setAttribute('role', 'status')
+        notice.textContent = `This list hasn't been updated for ${days} days`
+        document.querySelector('.page-header').after(notice)
     })()
 </script>
 </body>
