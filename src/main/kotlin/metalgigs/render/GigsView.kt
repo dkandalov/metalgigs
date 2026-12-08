@@ -39,7 +39,7 @@ fun gigsOnThePage(gigs: List<Gig>, today: LocalDate) =
 fun excludeGigsInThePast(gigs: List<Gig>, today: LocalDate) =
     gigs.filter { it.date >= GigDate(today) }
 
-fun groupGigsByDate(gigs: List<Gig>): List<DateGroup> =
+fun groupGigsByDate(gigs: List<Gig>) =
     gigs.sortedBy { it.date }
         .groupBy { it.date }
         .map { (date, gigsOnDate) ->

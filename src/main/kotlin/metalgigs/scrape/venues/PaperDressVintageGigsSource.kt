@@ -13,7 +13,7 @@ class PaperDressVintageGigsSource(private val client: HttpHandler, private val j
     override val venue = paperDressVintage
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Paper Dress Vintage", client)
 
-    private fun gigsListed(): List<Gig> =
+    private fun gigsListed() =
         Jsoup.parse(fetchPage(client, url), url)
             .select("[data-event-month]")
             .flatMap { monthBlock ->

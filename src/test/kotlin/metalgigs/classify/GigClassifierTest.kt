@@ -38,7 +38,7 @@ class GigClassifierTest {
         ),
     )
 
-    private fun fakeChat(reply: String): Chat = Chat { _ -> chatResponse(reply) }
+    private fun fakeChat(reply: String) = Chat { _ -> chatResponse(reply) }
 
     private fun gig(title: GigTitle = GigTitle("Some Gig"), venue: Venue = theUnderworld, day: Int = 8, url: String = "https://example.com/gig", posterUrl: String = "https://example.com/poster.jpg", description: String = "") =
         Gig(GigId(venue.id, GigUrl(url)), title = title, GigDate(2026, 8, day), PosterUrl(posterUrl), GigDescription(description), Lineup.none, status = null)

@@ -66,7 +66,7 @@ class HttpClientsTest {
 
     // A site that goes quiet is already caught by OkHttp's read timeout. One that keeps sending and
     // never finishes is the case only a call timeout ends, and the one Cart & Horses ran into.
-    private fun dribbling(): ServerSocket = ServerSocket(0).also { site ->
+    private fun dribbling() = ServerSocket(0).also { site ->
         thread(isDaemon = true) {
             resultFrom { while (true) dribbleTo(site.accept()) }
         }

@@ -257,7 +257,7 @@ class DevGigSourceTest {
         }
     }
 
-    private fun fakeChat(reply: String): Chat = Chat { _ ->
+    private fun fakeChat(reply: String) = Chat { _ ->
         Success(
             ChatResponse(
                 Message.Assistant(listOf(Content.Text(reply))),

@@ -15,7 +15,7 @@ class EventimApolloGigsSource(private val client: HttpHandler) : GigsSource {
     // filters what's already there rather than navigating - so there's nothing to paginate through.
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Eventim Apollo", client)
 
-    private fun gigsListed(): List<Gig> =
+    private fun gigsListed() =
         Jsoup.parse(fetchPage(client, url), url)
             .select(".search-item")
             .map { item ->

@@ -22,7 +22,7 @@ private val sharedEventPages = File("src/test/resources/traffic-event-pages")
 // ("maps_api_key":"..."), since sites embed them either way
 private val secretPattern = Regex("""("?\w*(?:API_KEY|SECRET|TOKEN)\w*"?\s*[:=]\s*)(['"])[^'"]*\2""", RegexOption.IGNORE_CASE)
 
-private fun redactSecrets(body: String): String =
+private fun redactSecrets(body: String) =
     secretPattern.replace(body) { "${it.groupValues[1]}${it.groupValues[2]}REDACTED${it.groupValues[2]}" }
 
 private val redactSecretsFilter = Filter { next ->

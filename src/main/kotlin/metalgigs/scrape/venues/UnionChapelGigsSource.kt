@@ -12,7 +12,7 @@ class UnionChapelGigsSource(private val client: HttpHandler, private val joinedA
     override val venue = unionChapel
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Union Chapel", client)
 
-    private fun gigsListed(): List<Gig> =
+    private fun gigsListed() =
         Jsoup.parse(fetchPage(client, url), url)
             // every card carries its own sortable timestamp for the page's client-side sorting,
             // which beats parsing the human date ("Thu 27 May 2027") printed alongside it

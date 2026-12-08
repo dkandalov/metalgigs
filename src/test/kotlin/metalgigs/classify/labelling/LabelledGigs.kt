@@ -28,7 +28,7 @@ internal class LabelledGigs(private val directory: File) {
         ?.let { fromNdJsonToList(JLabelledGig)(it.readLines().asSequence()).orThrow() }
         ?: emptyList()
 
-    fun all(): List<LabelledGig> = Split.entries.flatMap(::read)
+    fun all() = Split.entries.flatMap(::read)
 
     fun add(labelled: List<LabelledGig>) {
         labelled.groupBy { splitOf(it.gig) }.forEach { (split, rows) ->
@@ -60,7 +60,7 @@ internal class LabelledGigs(private val directory: File) {
 
 internal enum class Split { Train, Test }
 
-internal fun splitOf(gig: Gig): Split =
+internal fun splitOf(gig: Gig) =
     if (Math.floorMod(gig.id.url.value.hashCode(), 10) < TEST_SHARE) Split.Test else Split.Train
 
 private const val TEST_SHARE = 3

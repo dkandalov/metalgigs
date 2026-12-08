@@ -60,7 +60,7 @@ internal fun answersOf(name: String, classifier: GigClassifier, population: List
     )
 }
 
-private fun heading(population: List<Gig>, reference: Answers, candidates: List<Answers>): List<String> =
+private fun heading(population: List<Gig>, reference: Answers, candidates: List<Answers>) =
     listOf(
         "# ${candidates.joinToString(", ") { it.name }} vs ${reference.name}",
         "",

@@ -12,7 +12,7 @@ class AlexandraPalaceGigsSource(private val client: HttpHandler, private val joi
     override val venue = alexandraPalace
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Alexandra Palace", client)
 
-    private fun gigsListed(): List<Gig> =
+    private fun gigsListed() =
         Jsoup.parse(fetchPage(client, url, listOf("User-Agent" to browserUserAgent)), url)
             .select(".event_card_wrapper")
             .map { item ->

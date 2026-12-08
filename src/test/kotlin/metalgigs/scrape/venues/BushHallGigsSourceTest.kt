@@ -138,7 +138,7 @@ class BushHallGigsSourceTest {
         card: String = "",
         eventPageHead: String = """<meta property="og:image" content="https://c.ststat.net/content/entimg/tour/poster.jpg">""",
         statusMarkup: String = "",
-    ): Gig = BushHallGigsSource(fakeSite(card = card, eventPageHead = eventPageHead, statusMarkup = statusMarkup))
+    ) = BushHallGigsSource(fakeSite(card = card, eventPageHead = eventPageHead, statusMarkup = statusMarkup))
         .latestGigs()
         .single()
 

@@ -231,7 +231,7 @@ private data class Scored(
     val correct get() = given == labelled.genre
 }
 
-private fun scored(answers: Answers, labelFor: Map<GigId, LabelledGig>): List<Scored> =
+private fun scored(answers: Answers, labelFor: Map<GigId, LabelledGig>) =
     answers.verdicts.mapNotNull { (id, verdict) ->
         labelFor[id]?.let { Scored(it, verdict.genre, verdict.confidence, verdict.source) }
     }
