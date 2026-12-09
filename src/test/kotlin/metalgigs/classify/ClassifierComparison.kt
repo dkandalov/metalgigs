@@ -158,5 +158,5 @@ internal fun recordedVerdicts(log: GigsLog): GigClassifier {
 // Spread across the whole list rather than the first n of it, so that a population cut down to
 // something a slow classifier can be asked about is still the same spread of venues and months the
 // whole of it was, rather than one venue's listing and the next few weeks.
-internal fun <T> List<T>.spreadSample(wanted: Int): List<T> =
+internal fun <T> List<T>.spreadSample(wanted: Int) =
     if (wanted >= size) this else indices.filter { it * wanted / size != (it + 1) * wanted / size }.map { this[it] }

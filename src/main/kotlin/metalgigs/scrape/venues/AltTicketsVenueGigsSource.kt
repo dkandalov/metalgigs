@@ -45,7 +45,7 @@ internal class AltTicketsVenueGigsSource(
     private val url: String,
     override val venue: Venue,
 ) : GigsSource {
-    override fun latestGigs(): List<Gig> =
+    override fun latestGigs() =
         eventsIn(Jsoup.parse(fetchPage(client, url, browserHeaders), url)).map { event ->
             val gigUrl = gigUrlFrom(event.url, "https://www.alttickets.com/")
             val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value, browserHeaders), gigUrl.value)
