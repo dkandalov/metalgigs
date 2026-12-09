@@ -9,6 +9,7 @@ import com.ubertob.kondor.json.str
 import com.ubertob.kondor.json.toNdJson
 import metalgigs.Genre
 import metalgigs.Gig
+import metalgigs.GigId
 import metalgigs.JGig
 import java.io.File
 import java.io.FileWriter
@@ -52,7 +53,7 @@ internal class LabelledGigs(private val directory: File) {
     }
 
     // labelled or left out - either way there is no reason to offer it again
-    fun settled(): Set<metalgigs.GigId> = (all().map { it.gig.id } + excluded().map { it.gig.id }).toSet()
+    fun settled(): Set<GigId> = (all().map { it.gig.id } + excluded().map { it.gig.id }).toSet()
 
     private fun file(split: Split) = File(directory, "${split.name.lowercase()}.ndjson")
     private val excludedFile = File(directory, "excluded.ndjson")
