@@ -51,7 +51,7 @@ internal data class Answers(
 
 internal fun answersOf(name: String, classifier: GigClassifier, population: List<Gig>): Answers {
     val startedAt = System.nanoTime()
-    val run = classifyGigs(population, emptySet(), Instant.now(), classifier = classifier)
+    val run = classifyGigs(gigs = population, alreadyClassified = emptySet(), recordedAt = Instant.now(), classifier = classifier)
     return Answers(
         name,
         run.classified.associateBy { it.id },

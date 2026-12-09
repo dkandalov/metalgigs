@@ -132,7 +132,7 @@ class DevGigSource(private val client: HttpHandler, private val chat: Chat, priv
     // one whose caption reads as a month's what's-on.
     private fun monthlyFlyerOrNull(post: InstagramPost) =
         monthOfWhatsOnCaption(post.caption)?.takeIf { post.postedBy == username }?.let { month ->
-            MonthlyFlyer(month, post.imageUrl, "$postUrlPrefix${post.shortcode}/")
+            MonthlyFlyer(month, post.imageUrl, postUrl = "$postUrlPrefix${post.shortcode}/")
         }
 
     private fun recentPosts(): List<InstagramPost> {
@@ -319,7 +319,8 @@ private object JInstagramPost : JAny<InstagramPost>() {
     private val user by obj(JPostAuthor, InstagramPost::author)
     private val caption by obj(JPostCaption, InstagramPost::captionOrNull)
 
-    override fun JsonNodeObject.deserializeOrThrow() = InstagramPost(+code, +display_uri, +user, +caption)
+    override fun JsonNodeObject.deserializeOrThrow() =
+        InstagramPost(shortcode = +code, imageUrl = +display_uri, author = +user, captionOrNull = +caption)
 }
 
 private object JPostAuthor : JAny<PostAuthor>() {

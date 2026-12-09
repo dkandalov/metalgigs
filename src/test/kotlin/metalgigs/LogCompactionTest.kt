@@ -134,7 +134,7 @@ class LogCompactionTest {
         val entries = listOf(
             GigObserved(gigA, instantOn(1)),
             GigObserved(gigB, instantOn(1)),
-            GigReplaced(gigA.id, gigB.id, instantOn(2)),
+            GigReplaced(replaced = gigA.id, by = gigB.id, recordedAt = instantOn(2)),
         )
 
         val compacted = gigsLog(entries).compact()
@@ -142,7 +142,7 @@ class LogCompactionTest {
         expectThat(compacted.entries).containsExactly(
             GigObserved(gigA, instantOn(1), seq = 0),
             GigObserved(gigB, instantOn(1), seq = 1),
-            GigReplaced(gigA.id, gigB.id, instantOn(2), seq = 2),
+            GigReplaced(replaced = gigA.id, by = gigB.id, recordedAt = instantOn(2), seq = 2),
         )
         expectThat(gigsLog(compacted.entries).currentGigs()).isEqualTo(listOf(gigB))
     }

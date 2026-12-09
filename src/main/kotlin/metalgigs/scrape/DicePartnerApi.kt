@@ -63,7 +63,7 @@ private object JDicePartnerEvent : JAny<DicePartnerEvent>() {
         venue = +venue,
         permName = +perm_name,
         hash = +hash,
-        +date,
+        date = +date,
         timezone = +timezone,
         images = +images,
         rawDescription = +raw_description,

@@ -331,9 +331,9 @@ class GigsStoreTest {
         val events: List<LogEntry> = listOf(
             GigObserved(first, Instant.parse("2026-07-01T00:00:00Z")),
             GigObserved(second, Instant.parse("2026-07-05T00:00:00Z")),
-            GigReplaced(first.id, second.id, Instant.parse("2026-07-05T00:00:00Z")),
+            GigReplaced(replaced = first.id, by = second.id, recordedAt = Instant.parse("2026-07-05T00:00:00Z")),
             GigObserved(third, Instant.parse("2026-07-09T00:00:00Z")),
-            GigReplaced(second.id, third.id, Instant.parse("2026-07-09T00:00:00Z")),
+            GigReplaced(replaced = second.id, by = third.id, recordedAt = Instant.parse("2026-07-09T00:00:00Z")),
         )
 
         expectThat(gigsLog(events).firstSeenAt()[third.id]).isEqualTo(Instant.parse("2026-07-01T00:00:00Z"))
@@ -478,7 +478,7 @@ class GigsStoreTest {
         val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(listOf(GigReplaced(moved.id, listed.id, recordedAt))) }
+        val log = GigsLog(file).apply { append(listOf(GigReplaced(replaced = moved.id, by = listed.id, recordedAt = recordedAt))) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
     }
@@ -487,7 +487,7 @@ class GigsStoreTest {
     fun `leaves a gig its venue has relisted out of the current gigs`() {
         val moved = gigAt("https://example.com/lola-aus")
         val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
-        val log = gigsLog(listOf(GigObserved(moved, recordedAt), GigObserved(listed, recordedAt), GigReplaced(moved.id, listed.id, recordedAt)))
+        val log = gigsLog(listOf(GigObserved(moved, recordedAt), GigObserved(listed, recordedAt), GigReplaced(replaced = moved.id, by = listed.id, recordedAt = recordedAt)))
 
         expectThat(log.currentGigs()).isEqualTo(listOf(listed))
     }
@@ -497,7 +497,7 @@ class GigsStoreTest {
         val moved = gigAt("https://example.com/lola-aus")
         val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
         val later = recordedAt.plusSeconds(60)
-        val log = gigsLog(listOf(GigObserved(moved, recordedAt), GigObserved(listed, later), GigReplaced(moved.id, listed.id, later)))
+        val log = gigsLog(listOf(GigObserved(moved, recordedAt), GigObserved(listed, later), GigReplaced(replaced = moved.id, by = listed.id, recordedAt = later)))
 
         expectThat(log.currentGigs(recordedBefore = later)).isEqualTo(listOf(moved))
         expectThat(log.currentGigs()).isEqualTo(listOf(listed))
@@ -513,7 +513,8 @@ class GigsStoreTest {
         val log = gigsLog(
             listOf(
                 GigObserved(first, recordedAt), GigObserved(second, recordedAt), GigObserved(third, recordedAt),
-                GigReplaced(first.id, second.id, recordedAt), GigReplaced(second.id, third.id, recordedAt),
+                GigReplaced(replaced = first.id, by = second.id, recordedAt = recordedAt),
+                GigReplaced(replaced = second.id, by = third.id, recordedAt = recordedAt),
             )
         )
 
@@ -529,7 +530,7 @@ class GigsStoreTest {
                 GigObserved(moved, recordedAt),
                 GigClassified(moved.id, recordedAt, Genre.Metal, ClassificationSource.LLM),
                 GigObserved(listed, recordedAt),
-                GigReplaced(moved.id, listed.id, recordedAt),
+                GigReplaced(replaced = moved.id, by = listed.id, recordedAt = recordedAt),
             )
         )
 
@@ -549,7 +550,8 @@ class GigsStoreTest {
                 GigObserved(first, recordedAt),
                 GigClassified(first.id, recordedAt, Genre.Metal, ClassificationSource.User),
                 GigObserved(second, recordedAt), GigObserved(third, recordedAt),
-                GigReplaced(first.id, second.id, recordedAt), GigReplaced(second.id, third.id, recordedAt),
+                GigReplaced(replaced = first.id, by = second.id, recordedAt = recordedAt),
+                GigReplaced(replaced = second.id, by = third.id, recordedAt = recordedAt),
             )
         )
 
@@ -563,7 +565,7 @@ class GigsStoreTest {
     fun `counts a relisted gig as classified already, and as overridden if its old url was`() {
         val moved = gigAt("https://example.com/lola-aus")
         val listed = gigAt("https://example.com/eo6xmw-lola-aus-lucky-hit")
-        val llmJudged = gigsLog(listOf(GigClassified(moved.id, recordedAt, Genre.Metal, ClassificationSource.LLM), GigReplaced(moved.id, listed.id, recordedAt)))
+        val llmJudged = gigsLog(listOf(GigClassified(moved.id, recordedAt, Genre.Metal, ClassificationSource.LLM), GigReplaced(replaced = moved.id, by = listed.id, recordedAt = recordedAt)))
 
         expectThat(llmJudged.alreadyClassified()).contains(listed.id)
         expectThat(llmJudged.overriddenByUser()).isEqualTo(emptySet())
@@ -578,7 +580,7 @@ class GigsStoreTest {
         val log = gigsLog(
             listOf(
                 GigClassified(moved.id, recordedAt, Genre.Metal, ClassificationSource.LLM),
-                GigReplaced(moved.id, listed.id, recordedAt),
+                GigReplaced(replaced = moved.id, by = listed.id, recordedAt = recordedAt),
                 GigClassified(listed.id, recordedAt, Genre.Other, ClassificationSource.User),
             )
         )
@@ -599,8 +601,8 @@ class GigsStoreTest {
                 GigObserved(onGigantic, Instant.parse("2026-09-01T00:00:00Z")),
                 GigClassified(onGigantic.id, recordedAt, Genre.Metal, ClassificationSource.LLM),
                 GigObserved(onTicketmaster, Instant.parse("2026-09-10T00:00:00Z")),
-                GigReplaced(onTicketmaster.id, onGigantic.id, recordedAt),
-                GigReplaced(onGigantic.id, onTicketmaster.id, recordedAt),
+                GigReplaced(replaced = onTicketmaster.id, by = onGigantic.id, recordedAt = recordedAt),
+                GigReplaced(replaced = onGigantic.id, by = onTicketmaster.id, recordedAt = recordedAt),
             )
         )
 
@@ -663,7 +665,7 @@ class GigsStoreTest {
         val listed = GigId(VenueId("Blondies Brewery Taproom"), GigUrl("https://example.com/eo6xmw-lola-aus"))
         val file = File.createTempFile("events", ".ndjson").apply { deleteOnExit() }
 
-        val log = GigsLog(file).apply { append(listOf(GigReplaced(moved, listed, recordedAt))) }
+        val log = GigsLog(file).apply { append(listOf(GigReplaced(replaced = moved, by = listed, recordedAt = recordedAt))) }
 
         expectThat(GigsLog(file).entries).isEqualTo(log.entries)
         expectThat(GigsLog(file).entries.filterIsInstance<GigReplaced>().single().by.venueId).isEqualTo(VenueId("Blondies Brewery Taproom"))

@@ -182,7 +182,9 @@ private fun disagreementsAfter(log: GigsLog, listings: Map<VenueId, List<Gig>>, 
     val held = log.currentGigs().groupBy { it.id.venueId }
     val shown = log.metalGigs().groupBy { it.id.venueId }
     return listings
-        .mapValues { (venueId, listing) -> disagreementWith(listing, held[venueId].orEmpty(), shown[venueId].orEmpty(), today) }
+        .mapValues { (venueId, listing) ->
+            disagreementWith(listing = listing, held = held[venueId].orEmpty(), shown = shown[venueId].orEmpty(), today = today)
+        }
         .onEach { (venueId, disagreement) ->
             disagreement.unlisted.forEach { println("  ${venueWithId(venueId)} no longer lists ${it.id.url}, which is still on the page") }
             disagreement.hidden.forEach { println("  ${venueWithId(venueId)} lists ${it.id.url}, which the log doesn't hold") }
@@ -341,8 +343,8 @@ private fun renderGigsHtml(today: LocalDate = LocalDate.now(), force: Boolean = 
     // Read before archiveRender overwrites it, since the sitemap dates the page by whether this
     // render differs from the published one.
     val publishedHtml = indexFile.takeIf { it.exists() }?.readText()
-    val archived = archiveRender(html, renderedDir, indexFile, renderedAt)
-    val sitemapUpdated = updateSitemap(sitemapFile, publishedHtml, html, today)
+    val archived = archiveRender(html, renderedDir = renderedDir, indexFile = indexFile, at = renderedAt)
+    val sitemapUpdated = updateSitemap(sitemapFile, publishedHtml = publishedHtml, html = html, on = today)
     log.append(listOf(GigsRendered(archived.name, gigs.size, today, renderedAt)))
 
     println("Rendered ${gigs.size} gig(s) as of $today to $indexFile, archived as $archived")
@@ -504,7 +506,7 @@ private fun publishGigImages(renderedGigs: List<Gig>, keep: List<Gig>) {
     val client = httpClient()
 
     val failures = renderedGigs.mapNotNull { gig ->
-        resultFrom { publishGigImage(client, gig, imageCacheDir, publishedImagesDir) }.failureOrNull()
+        resultFrom { publishGigImage(client, gig, cacheDir = imageCacheDir, publishedDir = publishedImagesDir) }.failureOrNull()
             ?.let { "${gig.date}  ${venueWithId(gig.id.venueId)}  ${gig.title}: ${it.message}" }
     }
     if (failures.isNotEmpty()) {

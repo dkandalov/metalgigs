@@ -49,7 +49,7 @@ class LogStatsTest {
         val log = gigsLog(
             GigObserved(moved, Instant.parse("2026-08-10T09:00:00Z")),
             GigObserved(listed, Instant.parse("2026-08-11T09:00:00Z")),
-            GigReplaced(moved.id, listed.id, Instant.parse("2026-08-11T09:00:00Z")),
+            GigReplaced(replaced = moved.id, by = listed.id, recordedAt = Instant.parse("2026-08-11T09:00:00Z")),
         )
 
         expectThat(logStats(log, UTC, onOrAfterTheDay).upcomingScraped).isEqualTo(mapOf(
@@ -75,7 +75,7 @@ class LogStatsTest {
             GigClassified(notMetal.id, Instant.parse("2026-08-09T09:00:00Z"), Genre.Other, ClassificationSource.LLM),
             GigsRendered("10th.html", 2, LocalDate.of(2026, 8, 10), Instant.parse("2026-08-10T09:00:00Z")),
             GigObserved(listed, Instant.parse("2026-08-11T08:00:00Z")),
-            GigReplaced(moved.id, listed.id, Instant.parse("2026-08-11T08:00:00Z")),
+            GigReplaced(replaced = moved.id, by = listed.id, recordedAt = Instant.parse("2026-08-11T08:00:00Z")),
             GigsRendered("11th.html", 1, LocalDate.of(2026, 8, 11), Instant.parse("2026-08-11T09:00:00Z")),
             GigClassified(judgedLate.id, Instant.parse("2026-08-11T10:00:00Z"), Genre.Metal, ClassificationSource.LLM),
             GigsRendered("12th.html", 2, LocalDate.of(2026, 8, 12), Instant.parse("2026-08-12T09:00:00Z")),

@@ -17,7 +17,7 @@ class DhpPostersTest {
         val logged = gig(url = "19-00", title = "IZARO", poster = dhpPoster, description = "Their own copy")
         val listed = gig(url = "19-00", title = "Izaro", poster = listedPoster, description = "")
 
-        expectThat(keepingDhpPosters(listOf(listed), listOf(logged), emptyList()))
+        expectThat(keepingDhpPosters(scraped = listOf(listed), logged = listOf(logged), replacements = emptyList()))
             .containsExactly(gig(url = "19-00", title = "Izaro", poster = dhpPoster, description = "Their own copy"))
     }
 
@@ -25,9 +25,9 @@ class DhpPostersTest {
     fun `a gig moved to a new url in this run keeps them too`() {
         val logged = gig(url = "19-00", title = "IZARO", poster = dhpPoster, description = "Their own copy")
         val listed = gig(url = "18-00", title = "Izaro", poster = listedPoster, description = "")
-        val moved = GigReplaced(logged.id, listed.id, Instant.EPOCH)
+        val moved = GigReplaced(replaced = logged.id, by = listed.id, recordedAt = Instant.EPOCH)
 
-        expectThat(keepingDhpPosters(listOf(listed), listOf(logged), listOf(moved)))
+        expectThat(keepingDhpPosters(scraped = listOf(listed), logged = listOf(logged), replacements = listOf(moved)))
             .containsExactly(gig(url = "18-00", title = "Izaro", poster = dhpPoster, description = "Their own copy"))
     }
 
@@ -36,14 +36,14 @@ class DhpPostersTest {
         val logged = gig(url = "19-00", title = "Izaro", poster = listedPoster, description = "Old copy")
         val listed = gig(url = "19-00", title = "Izaro", poster = PosterUrl("https://alttickets-9a2.kxcdn.com/new.jpg"), description = "New copy")
 
-        expectThat(keepingDhpPosters(listOf(listed), listOf(logged), emptyList())).containsExactly(listed)
+        expectThat(keepingDhpPosters(scraped = listOf(listed), logged = listOf(logged), replacements = emptyList())).containsExactly(listed)
     }
 
     @Test
     fun `a gig the log has never held takes what is listed`() {
         val listed = gig(url = "19-00", title = "Izaro", poster = listedPoster, description = "")
 
-        expectThat(keepingDhpPosters(listOf(listed), emptyList(), emptyList())).containsExactly(listed)
+        expectThat(keepingDhpPosters(scraped = listOf(listed), logged = emptyList(), replacements = emptyList())).containsExactly(listed)
     }
 
     private fun gig(url: String, title: String, poster: PosterUrl, description: String) = Gig(

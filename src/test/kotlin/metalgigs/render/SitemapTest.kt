@@ -34,16 +34,16 @@ class SitemapTest {
     fun `dates the page by the render that changed it`() {
         val sitemapFile = tempFile()
 
-        expectThat(updateSitemap(sitemapFile, "<html>yesterday</html>", "<html>today</html>", on)).isTrue()
+        expectThat(updateSitemap(sitemapFile, publishedHtml = "<html>yesterday</html>", html = "<html>today</html>", on = on)).isTrue()
         expectThat(sitemapFile.readText()).contains("<lastmod>2026-08-12</lastmod>")
     }
 
     @Test
     fun `leaves the date alone when the render matches the published page`() {
         val sitemapFile = tempFile()
-        updateSitemap(sitemapFile, null, "<html>gigs</html>", on)
+        updateSitemap(sitemapFile, publishedHtml = null, html = "<html>gigs</html>", on = on)
 
-        expectThat(updateSitemap(sitemapFile, "<html>gigs</html>", "<html>gigs</html>", on.plusDays(3))).isFalse()
+        expectThat(updateSitemap(sitemapFile, publishedHtml = "<html>gigs</html>", html = "<html>gigs</html>", on = on.plusDays(3))).isFalse()
         expectThat(sitemapFile.readText()).contains("<lastmod>2026-08-12</lastmod>")
     }
 
@@ -51,7 +51,7 @@ class SitemapTest {
     fun `writes a sitemap that doesn't exist yet even though the page is unchanged`() {
         val sitemapFile = tempFile()
 
-        expectThat(updateSitemap(sitemapFile, "<html>gigs</html>", "<html>gigs</html>", on)).isTrue()
+        expectThat(updateSitemap(sitemapFile, publishedHtml = "<html>gigs</html>", html = "<html>gigs</html>", on = on)).isTrue()
         expectThat(sitemapFile.exists()).isTrue()
     }
 }

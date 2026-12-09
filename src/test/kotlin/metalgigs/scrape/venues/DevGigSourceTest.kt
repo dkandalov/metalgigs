@@ -276,7 +276,7 @@ class DevGigSourceTest {
     fun `a gig read off the flyer the log already holds is left as logged`() {
         val logged = devGig("Juramento / Asylum", flyer)
 
-        expectThat(keepingFlyerReadings(listOf(devGig("Juramento / Asylum", flyerSignedAfresh)), listOf(logged))).containsExactly(logged)
+        expectThat(keepingFlyerReadings(scraped = listOf(devGig("Juramento / Asylum", flyerSignedAfresh)), logged = listOf(logged))).containsExactly(logged)
     }
 
     // the flyer is the same picture, so what changed is the reading rather than the night
@@ -284,7 +284,7 @@ class DevGigSourceTest {
     fun `a second reading of the same flyer doesn't reword a gig`() {
         val logged = devGig("Juramento / Asylum", flyer)
 
-        expectThat(keepingFlyerReadings(listOf(devGig("Juramento: Asylum", flyerSignedAfresh)), listOf(logged))).containsExactly(logged)
+        expectThat(keepingFlyerReadings(scraped = listOf(devGig("Juramento: Asylum", flyerSignedAfresh)), logged = listOf(logged))).containsExactly(logged)
     }
 
     @Test
@@ -293,7 +293,7 @@ class DevGigSourceTest {
         val reposted = devGig("Juramento / Asylum / The Anchors", nextFlyer)
         val unlogged = devGig("Hot Wife", flyerSignedAfresh, night = 22)
 
-        expectThat(keepingFlyerReadings(listOf(reposted, unlogged), listOf(logged))).containsExactly(reposted, unlogged)
+        expectThat(keepingFlyerReadings(scraped = listOf(reposted, unlogged), logged = listOf(logged))).containsExactly(reposted, unlogged)
     }
 
     @Test
@@ -302,7 +302,7 @@ class DevGigSourceTest {
         val logged = devGig("Juramento / Asylum", flyer).let { it.copy(id = it.id.copy(venueId = elsewhere)) }
         val listed = devGig("Juramento / Asylum - SOLD OUT", flyerSignedAfresh).let { it.copy(id = it.id.copy(venueId = elsewhere)) }
 
-        expectThat(keepingFlyerReadings(listOf(listed), listOf(logged))).containsExactly(listed)
+        expectThat(keepingFlyerReadings(scraped = listOf(listed), logged = listOf(logged))).containsExactly(listed)
     }
 
     private fun devGig(title: String, poster: String, night: Int = 21) = Gig(

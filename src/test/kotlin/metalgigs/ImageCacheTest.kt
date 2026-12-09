@@ -77,7 +77,7 @@ class ImageCacheTest {
         downloadToCache(fakeClient, gig().posterUrl, cacheDir)
         expectThat(requestCount).isEqualTo(1)
 
-        val published = publishGigImage(fakeClient, gig(), cacheDir, publishedDir, copyingConvert)
+        val published = publishGigImage(fakeClient, gig(), cacheDir = cacheDir, publishedDir = publishedDir, convert = copyingConvert)
 
         // still 1: publishing copied the cached bytes rather than re-fetching them
         expectThat(requestCount).isEqualTo(1)
@@ -90,7 +90,7 @@ class ImageCacheTest {
         var requestCount = 0
         val fakeClient: HttpHandler = { requestCount++; Response(OK).body("fake-image-bytes") }
 
-        val published = publishGigImage(fakeClient, gig(), tempDir(), tempDir(), copyingConvert)
+        val published = publishGigImage(fakeClient, gig(), cacheDir = tempDir(), publishedDir = tempDir(), convert = copyingConvert)
 
         expectThat(requestCount).isEqualTo(1)
         expectThat(published.readText()).isEqualTo("fake-image-bytes")
@@ -101,7 +101,7 @@ class ImageCacheTest {
         val fakeClient: HttpHandler = { Response(NOT_FOUND) }
 
         val error = assertFailsWith<IllegalStateException> {
-            publishGigImage(fakeClient, gig(posterUrl = "https://example.com/images/broken.jpg"), tempDir(), tempDir(), copyingConvert)
+            publishGigImage(fakeClient, gig(posterUrl = "https://example.com/images/broken.jpg"), cacheDir = tempDir(), publishedDir = tempDir(), convert = copyingConvert)
         }
 
         expectThat(error.message!!.contains("https://example.com/images/broken.jpg")).isTrue()
