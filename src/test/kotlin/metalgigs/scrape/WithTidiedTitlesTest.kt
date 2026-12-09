@@ -239,7 +239,7 @@ class WithTidiedTitlesTest {
         val listing = object : GigsSource {
             override val venue = at
             override fun latestGigs() =
-                titles.mapIndexed { i, title -> gig(GigTitle(title), "https://example.com/$i", realText) }
+                titles.mapIndexed { i, title -> someGig(GigTitle(title), "https://example.com/$i", realText) }
         }
         return WithTidiedTitles(listing).latestGigs().map { it.title }
     }

@@ -93,10 +93,10 @@ class DiceLineupsTest {
         val bill = Lineup(listOf("URNE", "The Grey", "Moon Reaper"))
         val headliner = Lineup(listOf("URNE"))
 
-        expectThat(preferred(own = supports, onDice = bill)).isEqualTo(bill)
-        expectThat(preferred(own = Lineup.none, onDice = headliner)).isEqualTo(headliner)
-        expectThat(preferred(own = supports, onDice = headliner)).isEqualTo(supports)
-        expectThat(preferred(own = supports, onDice = Lineup.none)).isEqualTo(supports)
+        expectThat(preferredLineup(own = supports, onDice = bill)).isEqualTo(bill)
+        expectThat(preferredLineup(own = Lineup.none, onDice = headliner)).isEqualTo(headliner)
+        expectThat(preferredLineup(own = supports, onDice = headliner)).isEqualTo(supports)
+        expectThat(preferredLineup(own = supports, onDice = Lineup.none)).isEqualTo(supports)
     }
 
     @Test

@@ -11,8 +11,8 @@ class ListingAgreementTest {
     private val today = GigDate(2026, 12, 2)
 
     private val hereticOrder = GigTitle("THE HERETIC ORDER (UK) / DAVID HRADILEK BAND (CZ) / HALBERD (UK) / CALL OF FENRIR (UK)")
-    private val asEvent547967 = gig(hereticOrder, "https://www.cartandhorses.london/news-offers-events/547967-the-heretic-order-uk/", realText, date = GigDate(2026, 12, 4))
-    private val asEvent602480 = gig(hereticOrder, "https://www.cartandhorses.london/news-offers-events/602480-the-heretic-order-uk/", realText, date = GigDate(2026, 12, 4))
+    private val asEvent547967 = someGig(hereticOrder, "https://www.cartandhorses.london/news-offers-events/547967-the-heretic-order-uk/", realText, date = GigDate(2026, 12, 4))
+    private val asEvent602480 = someGig(hereticOrder, "https://www.cartandhorses.london/news-offers-events/602480-the-heretic-order-uk/", realText, date = GigDate(2026, 12, 4))
 
     @Test
     fun `agrees where the log holds what the venue lists`() {

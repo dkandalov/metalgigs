@@ -162,7 +162,7 @@ private class DicePartnerVenueGigsSource(
     // Why the redirect target is the gig's url: docs/adr/0005-a-gig-is-identified-by-the-url-it-lives-at.md
     private fun gigUrlFor(event: DicePartnerEvent): GigUrl {
         val listed = eventUrl + event.permName
-        val response = get(listed)
+        val response = fetch(listed)
         return when {
             response.status.redirection -> {
                 val location = checkNotNull(response.header("location")) { "dice.fm redirected $listed without saying where to" }
@@ -185,12 +185,12 @@ private class DicePartnerVenueGigsSource(
 
     private fun urlUnderItsHash(event: DicePartnerEvent): GigUrl {
         val underItsHash = "$eventUrl${event.hash}-${event.permName}"
-        val status = get(underItsHash).status
+        val status = fetch(underItsHash).status
         check(status.successful) { "dice.fm serves no page of this event's at $eventUrl${event.permName}, and answers $underItsHash with $status" }
         return GigUrl(underItsHash)
     }
 
-    private fun get(url: String) = client(Request(GET, url).header("User-Agent", browserUserAgent))
+    private fun fetch(url: String) = client(Request(GET, url).header("User-Agent", browserUserAgent))
 
     private val eventUrl = "https://dice.fm/event/"
 

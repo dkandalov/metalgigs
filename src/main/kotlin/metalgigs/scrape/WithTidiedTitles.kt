@@ -13,12 +13,12 @@ import kotlin.text.RegexOption.IGNORE_CASE
 // Why titles are tidied as read: docs/adr/0006-a-title-is-tidied-as-the-listing-is-read.md
 internal class WithTidiedTitles(private val source: GigsSource) : GigsSource by source {
     override fun latestGigs() = source.latestGigs().map { gig ->
-        gig.copy(title = GigTitle(tidied(gig.title.value, source.venue)))
+        gig.copy(title = GigTitle(tidiedTitle(gig.title.value, source.venue)))
     }
 }
 
 // The title a gig is published under, which a lineup read off a heading is cut from too.
-internal fun tidied(title: String, at: Venue? = null): String {
+internal fun tidiedTitle(title: String, at: Venue? = null): String {
     // first, so the rules below read "𝐋𝐨𝐧𝐝𝐨𝐧" - Mathematical Bold, the social-media way of
     // typing bold - as the London it is
     val tidied = Normalizer.normalize(title, NFKC)

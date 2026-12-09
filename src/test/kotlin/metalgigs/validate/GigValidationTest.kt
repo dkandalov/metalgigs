@@ -14,7 +14,7 @@ class GigValidationTest {
     @Test
     fun `flags a description holding markup the page showed as text`() {
         val embed = """MORAG TONG DRUIDESS OUTBACK <a href="https://moragtong.bandcamp.com/album/grieve-5">Grieve by Morag Tong</a>"""
-        val gigs = listOf(gig(title = GigTitle("Morag Tong"), url = "https://example.com/a", description = embed))
+        val gigs = listOf(someGig(title = GigTitle("Morag Tong"), url = "https://example.com/a", description = embed))
 
         expectThat(UnparsedTextCheck.problemsFor(gigs))
             .isEqualTo(listOf("1 description(s) hold unparsed markup, e.g. https://example.com/a" to emptyList()))
@@ -24,7 +24,7 @@ class GigValidationTest {
     // is told about rather than costing the site a real metal gig
     @Test
     fun `keeps a gig whose description holds markup`() {
-        val gigs = listOf(gig(title = GigTitle("Erdling"), url = "https://example.com/a", description = "<p>Plus support</p>"))
+        val gigs = listOf(someGig(title = GigTitle("Erdling"), url = "https://example.com/a", description = "<p>Plus support</p>"))
 
         expectThat(validateGigs(mapOf(someVenue to gigs), someDay).withheld).isEqualTo(emptySet())
     }
@@ -32,7 +32,7 @@ class GigValidationTest {
     // a title is published, so markup in one is withheld like any other parsing failure
     @Test
     fun `flags and withholds a title holding markup`() {
-        val gigs = listOf(gig(title = GigTitle("<strong>Doom Night</strong>"), url = "https://example.com/a", description = realText))
+        val gigs = listOf(someGig(title = GigTitle("<strong>Doom Night</strong>"), url = "https://example.com/a", description = realText))
 
         expectThat(UnparsedTextCheck.problemsFor(gigs))
             .isEqualTo(listOf("title holds unparsed markup" to listOf("https://example.com/a")))
@@ -44,9 +44,9 @@ class GigValidationTest {
     @Test
     fun `leaves a tour that brackets its name in angle brackets alone`() {
         val gigs = listOf(
-            gig(title = GigTitle("2026-27 TAEMIN WORLD TOUR <LiMiNaL>"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("ITZY 3RD WORLD TOUR <TUNNEL VISION>"), url = "https://example.com/b", description = realText),
-            gig(title = GigTitle("It's Never Over, Jeff Buckley > Screening"), url = "https://example.com/c", description = realText),
+            someGig(title = GigTitle("2026-27 TAEMIN WORLD TOUR <LiMiNaL>"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("ITZY 3RD WORLD TOUR <TUNNEL VISION>"), url = "https://example.com/b", description = realText),
+            someGig(title = GigTitle("It's Never Over, Jeff Buckley > Screening"), url = "https://example.com/c", description = realText),
         )
 
         expectThat(UnparsedTextCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -54,7 +54,7 @@ class GigValidationTest {
 
     @Test
     fun `flags an html entity the page never decoded`() {
-        val gigs = listOf(gig(title = GigTitle("A-Sun Amissa &amp; Lauren Mason"), url = "https://example.com/a", description = realText))
+        val gigs = listOf(someGig(title = GigTitle("A-Sun Amissa &amp; Lauren Mason"), url = "https://example.com/a", description = realText))
 
         expectThat(UnparsedTextCheck.problemsFor(gigs))
             .isEqualTo(listOf("title holds an html entity" to listOf("https://example.com/a")))
@@ -64,7 +64,7 @@ class GigValidationTest {
     @Test
     fun `leaves a bare ampersand alone`() {
         val gigs = listOf(
-            gig(title = GigTitle("Gurt & Bleeding Antlers"), url = "https://example.com/a", description = "Rock & roll, doors 7pm & support at 8"),
+            someGig(title = GigTitle("Gurt & Bleeding Antlers"), url = "https://example.com/a", description = "Rock & roll, doors 7pm & support at 8"),
         )
 
         expectThat(UnparsedTextCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -75,8 +75,8 @@ class GigValidationTest {
     @Test
     fun `flags text read in the wrong charset`() {
         val gigs = listOf(
-            gig(title = GigTitle("Mägick Ritüal"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Doom Night"), url = "https://example.com/b", description = "Support from Fanchonâ€™s band, Â£10 on the door"),
+            someGig(title = GigTitle("Mägick Ritüal"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Doom Night"), url = "https://example.com/b", description = "Support from Fanchonâ€™s band, Â£10 on the door"),
         )
 
         expectThat(UnparsedTextCheck.problemsFor(gigs))
@@ -87,8 +87,8 @@ class GigValidationTest {
     @Test
     fun `leaves correctly decoded accents alone`() {
         val gigs = listOf(
-            gig(title = GigTitle("Parish + Mägick Ritüal"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Fat Freddy's Drop"), url = "https://example.com/b", description = "Kamil Bednarek w Londynie, 18-nastka Bednarka"),
+            someGig(title = GigTitle("Parish + Mägick Ritüal"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Fat Freddy's Drop"), url = "https://example.com/b", description = "Kamil Bednarek w Londynie, 18-nastka Bednarka"),
         )
 
         expectThat(UnparsedTextCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -161,7 +161,7 @@ class GigValidationTest {
     fun `withholds the venue's whole listing, not only the gigs under the shared picture`() {
         val logo = PosterUrl("https://example.com/venue-logo.png")
         val shared = gigsSharing(logo, 21)
-        val ownPoster = gig(title = GigTitle("Primus"), url = "https://example.com/own", description = "Primus", poster = PosterUrl("https://example.com/primus.jpg"))
+        val ownPoster = someGig(title = GigTitle("Primus"), url = "https://example.com/own", description = "Primus", poster = PosterUrl("https://example.com/primus.jpg"))
 
         val validation = validateGigs(mapOf(someVenue to shared + ownPoster), someDay)
 
@@ -173,11 +173,11 @@ class GigValidationTest {
     // the run of them - the log would take both copies and every projection quietly keep one
     @Test
     fun `flags a gig its source listed more than once`() {
-        val listedTwice = gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText)
+        val listedTwice = someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText)
         val gigs = listOf(
             listedTwice,
             listedTwice,
-            gig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText),
+            someGig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText),
         )
 
         expectThat(DuplicateGigsCheck.problemsFor(gigs))
@@ -189,8 +189,8 @@ class GigValidationTest {
     @Test
     fun `says so when the copies its source listed are not the same gig`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Primus - SOLD OUT"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Primus - SOLD OUT"), url = "https://example.com/a", description = realText),
         )
 
         expectThat(DuplicateGigsCheck.problemsFor(gigs).map { it.first })
@@ -202,8 +202,8 @@ class GigValidationTest {
     @Test
     fun `leaves a listing whose gigs each appear once alone`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Primus"), url = "https://example.com/b", description = realText),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/b", description = realText),
         )
 
         expectThat(DuplicateGigsCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -212,8 +212,8 @@ class GigValidationTest {
     @Test
     fun `withholds every copy of a gig its source listed more than once`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Primus - SOLD OUT"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Primus - SOLD OUT"), url = "https://example.com/a", description = realText),
         )
 
         val validation = validateGigs(mapOf(someVenue to gigs), someDay)
@@ -227,8 +227,8 @@ class GigValidationTest {
     @Test
     fun `says nothing about a gig whose page had no copy`() {
         val gigs = listOf(
-            gig(title = GigTitle("Real Title"), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("Real Title"), url = "https://example.com/b", description = "   "),
+            someGig(title = GigTitle("Real Title"), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("Real Title"), url = "https://example.com/b", description = "   "),
         )
 
         expectThat(MisshapenGigsCheck.problemsFor(gigs)).isEqualTo(emptyList())
@@ -240,8 +240,8 @@ class GigValidationTest {
     fun `flags a title long enough to be a whole card rather than a heading`() {
         val wholeCard = List(30) { "Doom Night" }.joinToString(" ")
         val gigs = listOf(
-            gig(title = GigTitle(wholeCard), url = "https://example.com/a", description = realText),
-            gig(title = GigTitle("FOREVER NU - 25th anniversary of Toxicity & Iowa special! Chop Suey, Slip-Not, A7Xperience, Propa Roach"), url = "https://example.com/b", description = realText),
+            someGig(title = GigTitle(wholeCard), url = "https://example.com/a", description = realText),
+            someGig(title = GigTitle("FOREVER NU - 25th anniversary of Toxicity & Iowa special! Chop Suey, Slip-Not, A7Xperience, Propa Roach"), url = "https://example.com/b", description = realText),
         )
 
         expectThat(MisshapenGigsCheck.gigsFlaggedIn(gigs)).isEqualTo(listOf("https://example.com/a"))
@@ -252,8 +252,8 @@ class GigValidationTest {
     @Test
     fun `flags a description long enough to be a whole page rather than a gig's own copy`() {
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "nav footer ".repeat(3000)),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "x".repeat(7492)),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "nav footer ".repeat(3000)),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "x".repeat(7492)),
         )
 
         expectThat(MisshapenGigsCheck.gigsFlaggedIn(gigs)).isEqualTo(listOf("https://example.com/a"))
@@ -264,10 +264,10 @@ class GigValidationTest {
     @Test
     fun `flags a description that is a cookie wall, a bot check, or a JavaScript notice`() {
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Facebook ... Allow the use of cookies from Facebook in this browser? We use cookies and similar technologies to help provide and improve content on Meta Products."),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = """{"response":"identify"}"""),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = "Gigantic Tickets - Bot Check Enable JavaScript and cookies to continue"),
-            gig(title = GigTitle("D"), url = "https://example.com/d", description = "tixr.com Please enable JS and disable any ad blocker"),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Facebook ... Allow the use of cookies from Facebook in this browser? We use cookies and similar technologies to help provide and improve content on Meta Products."),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = """{"response":"identify"}"""),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = "Gigantic Tickets - Bot Check Enable JavaScript and cookies to continue"),
+            someGig(title = GigTitle("D"), url = "https://example.com/d", description = "tixr.com Please enable JS and disable any ad blocker"),
         )
 
         expectThat(MisshapenGigsCheck.problemsFor(gigs))
@@ -278,7 +278,7 @@ class GigValidationTest {
     @Test
     fun `leaves gig copy that merely mentions terms or a privacy policy alone`() {
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom night, doors 7pm. Tickets subject to our terms and conditions and privacy policy."),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom night, doors 7pm. Tickets subject to our terms and conditions and privacy policy."),
         )
 
         expectThat(MisshapenGigsCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -288,7 +288,7 @@ class GigValidationTest {
     // beyond being non-blank
     @Test
     fun `leaves very short text alone`() {
-        val gigs = listOf(gig(title = GigTitle("LP"), url = "https://example.com/a", description = "Lion Babe"))
+        val gigs = listOf(someGig(title = GigTitle("LP"), url = "https://example.com/a", description = "Lion Babe"))
 
         expectThat(MisshapenGigsCheck.problemsIn(gigs)).isEqualTo(emptyList())
     }
@@ -299,9 +299,9 @@ class GigValidationTest {
     fun `flags gigs given the same description as another gig they have nothing to do with`() {
         val venueBlurb = "Camden's home of live music since 1975"
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = venueBlurb),
-            gig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = venueBlurb),
-            gig(title = GigTitle("Kawehi"), url = "https://example.com/c", description = realText),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = venueBlurb),
+            someGig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = venueBlurb),
+            someGig(title = GigTitle("Kawehi"), url = "https://example.com/c", description = realText),
         )
 
         expectThat(SharedDescriptionCheck.problemsFor(gigs))
@@ -314,8 +314,8 @@ class GigValidationTest {
     fun `reports the shared text itself, shortened`() {
         val venueBlurb = "Camden's home of live music since 1975, open seven nights a week, doors at 7pm"
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = venueBlurb),
-            gig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = venueBlurb),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = venueBlurb),
+            someGig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = venueBlurb),
         )
 
         expectThat(SharedDescriptionCheck.problemsFor(gigs))
@@ -329,10 +329,10 @@ class GigValidationTest {
         val alarm = "Tickets are now available for THE ALARM 2.0 at The Garage, over two days."
         val club = "Simply the best hits and dancefloor fillers from the 80s, 10:30pm - 2:30am."
         val gigs = listOf(
-            gig(title = GigTitle("THE ALARM 2.0 - REUNION (NIGHT 1)"), url = "https://example.com/a", description = alarm),
-            gig(title = GigTitle("THE ALARM 2.0 - REUNION (NIGHT 2)"), url = "https://example.com/b", description = alarm),
-            gig(title = GigTitle("Paper Dress 80s Club"), url = "https://example.com/c", description = club),
-            gig(title = GigTitle("Paper Dress 80’s Club"), url = "https://example.com/d", description = club),
+            someGig(title = GigTitle("THE ALARM 2.0 - REUNION (NIGHT 1)"), url = "https://example.com/a", description = alarm),
+            someGig(title = GigTitle("THE ALARM 2.0 - REUNION (NIGHT 2)"), url = "https://example.com/b", description = alarm),
+            someGig(title = GigTitle("Paper Dress 80s Club"), url = "https://example.com/c", description = club),
+            someGig(title = GigTitle("Paper Dress 80’s Club"), url = "https://example.com/d", description = club),
         )
 
         expectThat(SharedDescriptionCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -342,8 +342,8 @@ class GigValidationTest {
     @Test
     fun `does not read gigs with no captured description as sharing one`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = ""),
-            gig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = ""),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = ""),
+            someGig(title = GigTitle("The Black Keys"), url = "https://example.com/b", description = ""),
         )
 
         expectThat(SharedDescriptionCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -355,9 +355,9 @@ class GigValidationTest {
     fun `reports a gig under the first check to claim it, and withholds it whoever claimed it`() {
         val botWall = "tixr.com Please enable JS and disable any ad blocker"
         val gigs = listOf(
-            gig(title = GigTitle("Suntrap Sessions 2026"), url = "https://example.com/a", description = botWall),
-            gig(title = GigTitle("Weekly Wednesday Pub Quiz"), url = "https://example.com/b", description = botWall),
-            gig(title = GigTitle("The Beertles"), url = "https://example.com/c", description = botWall),
+            someGig(title = GigTitle("Suntrap Sessions 2026"), url = "https://example.com/a", description = botWall),
+            someGig(title = GigTitle("Weekly Wednesday Pub Quiz"), url = "https://example.com/b", description = botWall),
+            someGig(title = GigTitle("The Beertles"), url = "https://example.com/c", description = botWall),
         )
 
         val validation = validateGigs(mapOf(someVenue to gigs), someDay)
@@ -370,10 +370,10 @@ class GigValidationTest {
     fun `withholds every gig at a contaminated venue, not only those measured as contaminated`() {
         val boilerplate = "Sign up for news, offers and events at our venue today"
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support. $boilerplate"),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show tonight. $boilerplate"),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual returns. $boilerplate"),
-            gig(title = GigTitle("D"), url = "https://example.com/d", description = "Grindcore all-dayer, twelve bands from noon, tickets on the door"),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support. $boilerplate"),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show tonight. $boilerplate"),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual returns. $boilerplate"),
+            someGig(title = GigTitle("D"), url = "https://example.com/d", description = "Grindcore all-dayer, twelve bands from noon, tickets on the door"),
         )
 
         val validation = validateGigs(mapOf(someVenue to gigs), someDay)
@@ -386,9 +386,9 @@ class GigValidationTest {
     fun `flags a venue whose gigs share a long stretch of boilerplate text`() {
         val boilerplate = "Sign up for news, offers and events at our venue today"
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support. $boilerplate"),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show tonight. $boilerplate"),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual returns. $boilerplate"),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support. $boilerplate"),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show tonight. $boilerplate"),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual returns. $boilerplate"),
         )
 
         expectThat(ContaminationCheck.problemsFor(gigs))
@@ -401,9 +401,9 @@ class GigValidationTest {
     fun `does not flag a venue whose gigs merely share a short disclaimer within much longer unique text`() {
         val disclaimer = "Under 18s must be accompanied by an adult at all times"
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "unique-a ".repeat(100) + disclaimer),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "unique-b ".repeat(100) + disclaimer),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = "unique-c ".repeat(100) + disclaimer),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "unique-a ".repeat(100) + disclaimer),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "unique-b ".repeat(100) + disclaimer),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = "unique-c ".repeat(100) + disclaimer),
         )
 
         expectThat(ContaminationCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -412,9 +412,9 @@ class GigValidationTest {
     @Test
     fun `does not flag a venue whose gigs have genuinely distinct descriptions`() {
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support from local acts"),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show featuring three touring bands"),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual with atmospheric visuals tonight"),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night with support from local acts"),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show featuring three touring bands"),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = "Black metal ritual with atmospheric visuals tonight"),
         )
 
         expectThat(ContaminationCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -424,8 +424,8 @@ class GigValidationTest {
     fun `does not flag a venue with too few gigs to tell a coincidence from real contamination`() {
         val boilerplate = "Sign up for news, offers and events at our venue today"
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night. $boilerplate"),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show. $boilerplate"),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night. $boilerplate"),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show. $boilerplate"),
         )
 
         expectThat(ContaminationCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -435,9 +435,9 @@ class GigValidationTest {
     fun `ignores gigs with no captured description, including toward the minimum gig count`() {
         val boilerplate = "Sign up for news, offers and events at our venue today"
         val gigs = listOf(
-            gig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night. $boilerplate"),
-            gig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show. $boilerplate"),
-            gig(title = GigTitle("C"), url = "https://example.com/c", description = ""),
+            someGig(title = GigTitle("A"), url = "https://example.com/a", description = "Doom metal night. $boilerplate"),
+            someGig(title = GigTitle("B"), url = "https://example.com/b", description = "Thrash revival show. $boilerplate"),
+            someGig(title = GigTitle("C"), url = "https://example.com/c", description = ""),
         )
 
         expectThat(ContaminationCheck.problemsIn(gigs)).isEqualTo(emptyList())
@@ -447,7 +447,7 @@ class GigValidationTest {
     // would otherwise leave the run without a word said about it
     @Test
     fun `flags a venue that scraped without listing anything`() {
-        val known = listOf(gig(title = GigTitle("A"), url = "https://example.com/a", description = realText))
+        val known = listOf(someGig(title = GigTitle("A"), url = "https://example.com/a", description = realText))
 
         expectThat(EmptyListingCheck.problemsIn(gigs = emptyList(), previous = known))
             .isEqualTo(listOf(GigsProblem(someVenue, "listed nothing, though the log holds 1 gig(s) for it", emptySet())))
@@ -463,7 +463,7 @@ class GigValidationTest {
 
     @Test
     fun `leaves a venue that listed something alone`() {
-        val gigs = listOf(gig(title = GigTitle("A"), url = "https://example.com/a", description = realText))
+        val gigs = listOf(someGig(title = GigTitle("A"), url = "https://example.com/a", description = realText))
 
         expectThat(EmptyListingCheck.problemsIn(gigs)).isEqualTo(emptyList())
     }
@@ -483,7 +483,7 @@ class GigValidationTest {
     @Test
     fun `hands each venue the log's gigs for that venue alone`() {
         val otherVenue = VenueId("Other Venue")
-        val known = gig(title = GigTitle("A"), url = "https://example.com/a", description = realText)
+        val known = someGig(title = GigTitle("A"), url = "https://example.com/a", description = realText)
 
         val validation = validateGigs(
             scraped = mapOf(someVenue to emptyList(), otherVenue to emptyList()),
@@ -504,8 +504,8 @@ class GigValidationTest {
     @Test
     fun `flags a venue whose listing starts beyond the next fortnight`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2027, 8, 8)),
-            gig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = GigDate(2027, 8, 20)),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2027, 8, 8)),
+            someGig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = GigDate(2027, 8, 20)),
         )
 
         expectThat(NothingSoonCheck(someDay).problemsFor(gigs))
@@ -516,7 +516,7 @@ class GigValidationTest {
     // a venue named here is one to go and look at rather than a source known to have broken
     @Test
     fun `keeps the listing of a venue that is only quiet`() {
-        val gigs = listOf(gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 9, 30)))
+        val gigs = listOf(someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 9, 30)))
 
         val validation = validateGigs(mapOf(someVenue to gigs), someDay)
 
@@ -528,8 +528,8 @@ class GigValidationTest {
     // ahead not, so the two either side of that line are what say where it falls
     @Test
     fun `leaves a venue whose soonest gig is inside the fortnight alone`() {
-        val onTheLastDay = listOf(gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 8, 21)))
-        val today = listOf(gig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = someDay))
+        val onTheLastDay = listOf(someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 8, 21)))
+        val today = listOf(someGig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = someDay))
 
         expectThat(NothingSoonCheck(someDay).problemsIn(onTheLastDay)).isEqualTo(emptyList())
         expectThat(NothingSoonCheck(someDay).problemsIn(today)).isEqualTo(emptyList())
@@ -537,7 +537,7 @@ class GigValidationTest {
 
     @Test
     fun `flags a venue whose soonest gig is a day beyond the fortnight`() {
-        val gigs = listOf(gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 8, 22)))
+        val gigs = listOf(someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2026, 8, 22)))
 
         expectThat(NothingSoonCheck(someDay).problemsFor(gigs))
             .isEqualTo(listOf("soonest of 1 gig(s) is 2026-08-22, 14 days ahead" to emptyList()))
@@ -548,8 +548,8 @@ class GigValidationTest {
     @Test
     fun `flags a venue whose listing is all in the past`() {
         val gigs = listOf(
-            gig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2025, 8, 8)),
-            gig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = GigDate(2025, 8, 20)),
+            someGig(title = GigTitle("Primus"), url = "https://example.com/a", description = realText, date = GigDate(2025, 8, 8)),
+            someGig(title = GigTitle("Kawehi"), url = "https://example.com/b", description = realText, date = GigDate(2025, 8, 20)),
         )
 
         expectThat(NothingSoonCheck(someDay).problemsFor(gigs))

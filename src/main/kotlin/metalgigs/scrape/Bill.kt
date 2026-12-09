@@ -29,7 +29,7 @@ private val billInCopy = Regex(
 // A heading that is itself the bill: acts joined by "+" or "/", and by commas where a venue lists them
 // so. It is taken whole or not at all - a piece that is more than a name leaves the gig with no lineup.
 internal fun lineupHeadedBy(heading: GigTitle, joinedActs: JoinedActs, commaLists: Boolean = false): Lineup {
-    val bill = tidied(heading.value).removeSuffix(soldOutSuffix).removeSuffix(cancelledSuffix)
+    val bill = tidiedTitle(heading.value).removeSuffix(soldOutSuffix).removeSuffix(cancelledSuffix)
     val pieces = bill.split(if (commaLists) actSeparator else Regex(" / ")).map { it.trim(::decorates).replace(trailingNote, "").trim() }
     if (pieces.size < 2 || pieces.any { it.contains(moreThanAName) }) return Lineup.none
     val acts = pieces.map { it.replace(guestLabel, "") }.filterNot { it.matches(unnamedAct) }

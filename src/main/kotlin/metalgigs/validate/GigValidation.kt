@@ -200,10 +200,10 @@ internal object SharedDescriptionCheck : GigsCheck {
     private const val QUOTED_DESCRIPTION_CHARS = 60
 
     private fun titleWords(title: GigTitle) =
-        words(title.value.lowercase()).map { it.filter(Char::isLetterOrDigit) }.filter { it.isNotBlank() }.toSet()
+        wordsIn(title.value.lowercase()).map { it.filter(Char::isLetterOrDigit) }.filter { it.isNotBlank() }.toSet()
 
     private fun shortened(description: GigDescription) =
-        words(description.value).joinToString(" ")
+        wordsIn(description.value).joinToString(" ")
             .let { if (it.length <= QUOTED_DESCRIPTION_CHARS) "\"$it\"" else "\"${it.take(QUOTED_DESCRIPTION_CHARS)}...\"" }
 }
 
@@ -223,7 +223,7 @@ internal object ContaminationCheck : GigsCheck {
     private fun contaminatedGigs(venueGigs: List<Gig>): Int {
         if (venueGigs.size < MIN_GIGS_TO_COMPARE) return 0
 
-        val wordsByGig = venueGigs.associateWith { words(it.description.value) }
+        val wordsByGig = venueGigs.associateWith { wordsIn(it.description.value) }
         val ngramsByGig = wordsByGig.mapValues { (_, ws) -> wordNGrams(ws) }
         val minSharedBy = ceil(venueGigs.size / 2.0).toInt().coerceAtLeast(2)
         val sharedNGrams = ngramsByGig.values.map { it.toSet() }.flatten()
@@ -243,4 +243,4 @@ internal object ContaminationCheck : GigsCheck {
         words.windowed(SHARED_PHRASE_WORDS, 1).map { it.joinToString(" ") }
 }
 
-private fun words(text: String) = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+private fun wordsIn(text: String) = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }

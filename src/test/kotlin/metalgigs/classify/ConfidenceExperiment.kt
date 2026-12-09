@@ -54,19 +54,19 @@ class ConfidenceExperiment {
         val candidates = listOf(
             "the log" to recordedVerdicts(log),
         ) + listOfNotNull(
-            System.getenv("SCORE_CONFIDENCE_LOCAL")?.let { "scoped, $it here" to local(it) },
+            System.getenv("SCORE_CONFIDENCE_LOCAL")?.let { "scoped, $it here" to localClassifier(it) },
             // asking the billed classifier is a call per gig and real money, so it is opt-in
-            System.getenv("SCORE_CONFIDENCE_PAID")?.let { "scoped, billed" to paid() },
+            System.getenv("SCORE_CONFIDENCE_PAID")?.let { "scoped, billed" to paidClassifier() },
         )
 
         val results = candidates.map { (name, classifier) -> name to answersOf(name, classifier, population) }
 
-        val report = report(labelled, onText, results, modelVerdictsIn(log))
+        val report = confidenceReport(labelled, onText, results, modelVerdictsIn(log))
         File("build/confidence-score.md").apply { parentFile.mkdirs() }.writeText(report)
         println(report)
     }
 
-    private fun paid(): GigClassifier {
+    private fun paidClassifier(): GigClassifier {
         val apiKey = ApiKey.of(
             System.getenv("ANTHROPIC_API_KEY") ?: error("scoring the billed classifier needs ANTHROPIC_API_KEY")
         )
@@ -78,7 +78,7 @@ class ConfidenceExperiment {
         )
     }
 
-    private fun local(model: String): GigClassifier {
+    private fun localClassifier(model: String): GigClassifier {
         val http = httpClient(ollamaCallTimeout)
         return LlmGigClassifier(
             http,
@@ -90,7 +90,7 @@ class ConfidenceExperiment {
     }
 }
 
-private fun report(
+private fun confidenceReport(
     labelled: List<LabelledGig>,
     onText: List<LabelledGig>,
     results: List<Pair<String, Answers>>,
@@ -114,7 +114,7 @@ private fun report(
     )
 
     results.forEach { (name, answers) ->
-        val scored = scored(answers, labelFor)
+        val scored = scoredAgainstLabels(answers, labelFor)
         lines += "## $name"
         lines += ""
         lines += "| split | gigs | correct | missing | wrongly shown | Metal recall | Metal precision |"
@@ -231,7 +231,7 @@ private data class Scored(
     val correct get() = given == labelled.genre
 }
 
-private fun scored(answers: Answers, labelFor: Map<GigId, LabelledGig>) =
+private fun scoredAgainstLabels(answers: Answers, labelFor: Map<GigId, LabelledGig>) =
     answers.verdicts.mapNotNull { (id, verdict) ->
         labelFor[id]?.let { Scored(it, verdict.genre, verdict.confidence, verdict.source) }
     }

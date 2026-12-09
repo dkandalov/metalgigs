@@ -18,7 +18,7 @@ internal fun gigsOn(date: GigDate, count: Int) = (1..count).map {
 
 // a day apart each, so a venue sharing one picture is the only thing odd about them
 internal fun gigsSharing(poster: PosterUrl, count: Int, from: Int = 1) = (from until from + count).map {
-    gig(title = GigTitle("Gig $it"), url = "https://example.com/$it", description = "Gig $it", poster = poster, date = GigDate(2026, 8, it))
+    someGig(title = GigTitle("Gig $it"), url = "https://example.com/$it", description = "Gig $it", poster = poster, date = GigDate(2026, 8, it))
 }
 
 // Every check is asked about one venue at a time, so a test names the gigs and nothing else. These

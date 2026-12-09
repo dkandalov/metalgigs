@@ -135,7 +135,7 @@ private fun scrapeGigs(venueIds: Set<VenueId> = emptySet(), force: Boolean = fal
     val validation = validateGigs(scrapedByVenue, GigDate(LocalDate.now()), currentGigs)
     validation.reports.forEach { (heading, problems) ->
         println(heading)
-        problems.forEach { println("  ${venueWithId(it.venueId)} (${it.detail}) ${it.where()}".trimEnd()) }
+        problems.forEach { println("  ${venueWithId(it.venueId)} (${it.detail}) ${it.whereItLands()}".trimEnd()) }
     }
 
     val withheldVenues = validation.withheld.map { it.id.venueId }.toSet()
@@ -480,7 +480,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
     ).map(::WithTidiedTitles)
 }
 
-private fun GigsProblem.where() = when {
+private fun GigsProblem.whereItLands() = when {
     gigs.isEmpty() -> ""
     gigs.size == 1 -> gigs.first().id.url
     else -> "${gigs.size} gigs, e.g. ${gigs.first().id.url}"
