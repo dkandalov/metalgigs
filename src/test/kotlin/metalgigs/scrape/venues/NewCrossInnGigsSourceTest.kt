@@ -58,7 +58,7 @@ class NewCrossInnGigsSourceTest {
             <div>KINGS OF THRASH</div>
         """.trimIndent()
 
-        val pageText = NewCrossInnGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = NewCrossInnGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("The Authentic UK Tribute to the band Ghost!")).isTrue()
         expectThat(pageText.contains("New Cross Live")).isTrue()
@@ -102,14 +102,14 @@ class NewCrossInnGigsSourceTest {
     // Ghost UK's page gives its one performer as an object rather than an array of one
     @Test
     fun `reads a lone performer given as an object rather than an array`() {
-        val page = pageOf("""<script type="application/ld+json">{"@type":"Event","name":"Ghost UK","performer":{"@type":"PerformingGroup","name":"Ghost UK"}}</script>""")
+        val page = gigPageOf("""<script type="application/ld+json">{"@type":"Event","name":"Ghost UK","performer":{"@type":"PerformingGroup","name":"Ghost UK"}}</script>""")
 
         expectThat(NewCrossInnGigsSource(noHttp).performersOn(page)).isEqualTo(listOf("Ghost UK"))
     }
 
     private fun titleOf(listedAs: String, vararg performers: String): GigTitle {
         val json = performers.joinToString(",", prefix = "[", postfix = "]") { """{"@type":"PerformingGroup","name":"$it"}""" }
-        val page = pageOf("""<script type="application/ld+json">{"@type":"Event","name":"$listedAs","performer":$json}</script>""")
+        val page = gigPageOf("""<script type="application/ld+json">{"@type":"Event","name":"$listedAs","performer":$json}</script>""")
         val lineup = NewCrossInnGigsSource(noHttp).performersOn(page)
         return titleWithLineup(GigTitle(listedAs), lineup) ?: GigTitle(listedAs)
     }

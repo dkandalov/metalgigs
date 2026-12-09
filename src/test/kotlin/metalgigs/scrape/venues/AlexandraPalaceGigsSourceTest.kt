@@ -85,7 +85,7 @@ class AlexandraPalaceGigsSourceTest {
             </div>
         """.trimIndent()
 
-        val pageText = AlexandraPalaceGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = AlexandraPalaceGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Kings of Thrash")).isTrue()
@@ -134,7 +134,7 @@ class AlexandraPalaceGigsSourceTest {
 
     @Test
     fun `keeps the venue's title where the page has no subheader`() {
-        val page = pageOf("""<div id="event_content"><h1>Palace</h1></div>""")
+        val page = gigPageOf("""<div id="event_content"><h1>Palace</h1></div>""")
 
         expectThat(AlexandraPalaceGigsSource(noHttp, JoinedActs.keptWhole).billedTitle(page, GigTitle("Palace"))).isEqualTo(null)
     }
@@ -143,16 +143,16 @@ class AlexandraPalaceGigsSourceTest {
     fun `takes the acts its subheader bills as a gig's lineup`() {
         val whetherTwoActs = JoinedActs { joined -> if (joined == "The Royston Club and Heidi Curtis") joined.split(" and ") else listOf(joined) }
         fun lineupOf(subheader: String) = AlexandraPalaceGigsSource(noHttp, whetherTwoActs)
-            .billedLineup(pageOf("""<div id="event_content"><h1>Headliner</h1><h3 class="subheader">$subheader</h3></div>"""))
+            .billedLineup(gigPageOf("""<div id="event_content"><h1>Headliner</h1><h3 class="subheader">$subheader</h3></div>"""))
 
         expectThat(lineupOf("Plus Special Guests: In Flames + Paleface Swiss + VOLA")).isEqualTo(Lineup(listOf("In Flames", "Paleface Swiss", "VOLA")))
         expectThat(lineupOf("plus very special guests The Royston Club and Heidi Curtis")).isEqualTo(Lineup(listOf("The Royston Club", "Heidi Curtis")))
         expectThat(lineupOf("Emotional World Tour")).isEqualTo(Lineup.none)
-        expectThat(AlexandraPalaceGigsSource(noHttp, whetherTwoActs).billedLineup(pageOf("""<div id="event_content"><h1>Palace</h1></div>"""))).isEqualTo(Lineup.none)
+        expectThat(AlexandraPalaceGigsSource(noHttp, whetherTwoActs).billedLineup(gigPageOf("""<div id="event_content"><h1>Palace</h1></div>"""))).isEqualTo(Lineup.none)
     }
 
     private fun billedTitle(listedAs: String, subheader: String): GigTitle? {
-        val page = pageOf("""<div id="event_content"><h1>$listedAs</h1><h3 class="subheader">$subheader</h3></div>""")
+        val page = gigPageOf("""<div id="event_content"><h1>$listedAs</h1><h3 class="subheader">$subheader</h3></div>""")
         return AlexandraPalaceGigsSource(noHttp, JoinedActs.keptWhole).billedTitle(page, GigTitle(listedAs))
     }
 }

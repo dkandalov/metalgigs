@@ -111,7 +111,7 @@ class BushHallGigsSourceTest {
         """.trimIndent()
 
         val source = BushHallGigsSource(noHttp)
-        val copy = source.eventPageContent(pageOf(detailColumn(narratives)))!!
+        val copy = source.eventPageContent(gigPageOf(detailColumn(narratives)))!!
 
         expectThat(copy.contains("Plus special guests")).isTrue()
         // See Tickets' own furniture, all of it inside or beside the column the copy is scoped to
@@ -121,9 +121,9 @@ class BushHallGigsSourceTest {
         expectThat(copy.contains("Booking fees apply")).isFalse()
 
         // no narratives section: a blank description, not a source that has stopped parsing
-        expectThat(source.eventPageContent(pageOf(detailColumn("")))).isEqualTo("")
+        expectThat(source.eventPageContent(gigPageOf(detailColumn("")))).isEqualTo("")
         // no detail column at all: the page is no longer the shape this reads
-        expectThat(source.eventPageContent(pageOf("<main><p>Unusual Traffic Detected</p></main>"))).isEqualTo(null)
+        expectThat(source.eventPageContent(gigPageOf("<main><p>Unusual Traffic Detected</p></main>"))).isEqualTo(null)
     }
 
     // Why the listing is checked rather than walked: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md

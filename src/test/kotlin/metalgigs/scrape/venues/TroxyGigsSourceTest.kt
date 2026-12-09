@@ -85,7 +85,7 @@ class TroxyGigsSourceTest {
             </section>
         """.trimIndent()
 
-        expectThat(TroxyGigsSource(noHttp).eventPageContent(pageOf(html))).isEqualTo("thrown is a Swedish hardcore/metalcore band from Stockholm.")
+        expectThat(TroxyGigsSource(noHttp).eventPageContent(gigPageOf(html))).isEqualTo("thrown is a Swedish hardcore/metalcore band from Stockholm.")
     }
 
     // Kings Of Gaana's page on 2026-11-26, the one of 32 whose promoter wrote nothing
@@ -98,7 +98,7 @@ class TroxyGigsSourceTest {
             </div>
         """.trimIndent()
 
-        expectThat(TroxyGigsSource(noHttp).eventPageContent(pageOf(html))).isEqualTo("")
+        expectThat(TroxyGigsSource(noHttp).eventPageContent(gigPageOf(html))).isEqualTo("")
     }
 
     @Test

@@ -24,12 +24,12 @@ internal data class LabelledGig(
 
 internal class LabelledGigs(private val directory: File) {
 
-    fun read(split: Split): List<LabelledGig> = file(split)
+    fun labelledIn(split: Split): List<LabelledGig> = file(split)
         .takeIf { it.exists() }
         ?.let { fromNdJsonToList(JLabelledGig)(it.readLines().asSequence()).orThrow() }
         ?: emptyList()
 
-    fun all() = Split.entries.flatMap(::read)
+    fun allLabelled() = Split.entries.flatMap(::labelledIn)
 
     fun add(labelled: List<LabelledGig>) {
         labelled.groupBy { splitOf(it.gig) }.forEach { (split, rows) ->
@@ -53,7 +53,7 @@ internal class LabelledGigs(private val directory: File) {
     }
 
     // labelled or left out - either way there is no reason to offer it again
-    fun settled(): Set<GigId> = (all().map { it.gig.id } + excluded().map { it.gig.id }).toSet()
+    fun settled(): Set<GigId> = (allLabelled().map { it.gig.id } + excluded().map { it.gig.id }).toSet()
 
     private fun file(split: Split) = File(directory, "${split.name.lowercase()}.ndjson")
     private val excludedFile = File(directory, "excluded.ndjson")

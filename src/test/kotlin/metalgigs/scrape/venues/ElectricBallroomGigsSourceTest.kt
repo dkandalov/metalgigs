@@ -61,7 +61,7 @@ class ElectricBallroomGigsSourceTest {
             <footer><a>Facebook</a></footer>
         """.trimIndent()
 
-        val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(pageOf(html))!!
+        val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText).isEqualTo("Doom metal night!")
     }
@@ -77,7 +77,7 @@ class ElectricBallroomGigsSourceTest {
         phrasings.forEach { policy ->
             val html = """<div class="article-content"><p>Doom metal night!</p><p>$policy</p></div>"""
 
-            val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(pageOf(html))!!
+            val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(gigPageOf(html))!!
 
             expectThat(pageText).isEqualTo("Doom metal night!")
         }
@@ -89,7 +89,7 @@ class ElectricBallroomGigsSourceTest {
     fun `tells an empty Electric Ballroom content block from a missing one`() {
         val source = ElectricBallroomGigsSource(noHttp, year = 2026)
 
-        expectThat(source.eventPageContent(pageOf("""<div class="article-content">   </div>"""))).isEqualTo("")
-        expectThat(source.eventPageContent(pageOf("<article><h1>Doom Night</h1></article>"))).isNull()
+        expectThat(source.eventPageContent(gigPageOf("""<div class="article-content">   </div>"""))).isEqualTo("")
+        expectThat(source.eventPageContent(gigPageOf("<article><h1>Doom Night</h1></article>"))).isNull()
     }
 }

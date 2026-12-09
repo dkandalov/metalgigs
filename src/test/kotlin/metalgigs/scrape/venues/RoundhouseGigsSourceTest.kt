@@ -119,7 +119,7 @@ class RoundhouseGigsSourceTest {
             </section>
         """.trimIndent()
 
-        val pageText = RoundhouseGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = RoundhouseGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Other Gig")).isEqualTo(false)
@@ -136,6 +136,6 @@ class RoundhouseGigsSourceTest {
             </section>
         """.trimIndent()
 
-        expectThat(RoundhouseGigsSource(noHttp).eventPageContent(pageOf(html))).isEqualTo("Doom metal night!")
+        expectThat(RoundhouseGigsSource(noHttp).eventPageContent(gigPageOf(html))).isEqualTo("Doom metal night!")
     }
 }

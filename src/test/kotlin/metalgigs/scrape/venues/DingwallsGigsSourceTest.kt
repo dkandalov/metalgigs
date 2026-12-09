@@ -170,7 +170,7 @@ class DingwallsGigsSourceTest {
             <footer><a>Instagram</a></footer>
         """.trimIndent()
 
-        val pageText = DingwallsGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = DingwallsGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Home")).isEqualTo(false)
@@ -180,8 +180,8 @@ class DingwallsGigsSourceTest {
     @Test
     fun `takes a gig's lineup from its heading where that bills the acts, and from its copy where that does`() {
         val source = DingwallsGigsSource(noHttp, JoinedActs.keptWhole)
-        val copyBillingSupport = pageOf("""<div class="elementor-location-single"><p class="wp-block-paragraph">W/Support from: <strong>Spencer Mackenzie</strong></p></div>""")
-        val copyBillingNobody = pageOf("""<div class="elementor-location-single"><p>There’s a murmuring amidst the monoliths of New York City.</p></div>""")
+        val copyBillingSupport = gigPageOf("""<div class="elementor-location-single"><p class="wp-block-paragraph">W/Support from: <strong>Spencer Mackenzie</strong></p></div>""")
+        val copyBillingNobody = gigPageOf("""<div class="elementor-location-single"><p>There’s a murmuring amidst the monoliths of New York City.</p></div>""")
 
         expectThat(source.billedLineup(copyBillingNobody, GigTitle("IMPERIAL TRIUMPHANT + very special guests KNOLL"))).isEqualTo(Lineup(listOf("IMPERIAL TRIUMPHANT", "KNOLL")))
         expectThat(source.billedLineup(copyBillingSupport, GigTitle("The Commoners"))).isEqualTo(Lineup(listOf("Spencer Mackenzie")))

@@ -102,7 +102,7 @@ class TheLexingtonGigsSourceTest {
             </section>
         """.trimIndent()
 
-        val copy = TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(pageOf(html))!!
+        val copy = TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf(html))!!
 
         expectThat(copy).isEqualTo("8PM NEWHVN 9PM WILD PINK Still Coming Down is Wild Pink's sixth studio album. Out now.")
         // the date is already a field, and the price, ticket link and age policy say nothing about the act
@@ -117,14 +117,14 @@ class TheLexingtonGigsSourceTest {
     fun `reads an event page with no copy block as one that said nothing`() {
         val html = """<div class="event-details"><h1 class="serif-heading">Wild Pink, newhvn</h1></div>"""
 
-        expectThat(TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(pageOf(html))).isEqualTo("")
+        expectThat(TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf(html))).isEqualTo("")
     }
 
     // Why this copy is no copy: docs/adr/0007-a-description-is-the-gigs-own-copy.md
     @Test
     fun `reads copy that says only that the act plays live as no copy at all`() {
         fun copyOf(paragraph: String) =
-            TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(pageOf("""<div class="event-details"><div class="event-desc">$paragraph</div></div>"""))
+            TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf("""<div class="event-details"><div class="event-desc">$paragraph</div></div>"""))
 
         expectThat(copyOf("live")).isEqualTo("")
         expectThat(copyOf("play live")).isEqualTo("")

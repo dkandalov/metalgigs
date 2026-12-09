@@ -191,7 +191,7 @@ class SquarespaceEventsGigsSourceTest {
         """.trimIndent()
 
         val source = SquarespaceEventsGigsSource(noHttp, url = "https://example.com/events", venue = theBlackHeart)
-        val pageText = source.eventPageContent(pageOf(html))!!
+        val pageText = source.eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Greenland Place")).isEqualTo(false)
@@ -215,7 +215,7 @@ class SquarespaceEventsGigsSourceTest {
         """.trimIndent()
 
         val source = SquarespaceEventsGigsSource(noHttp, url = "https://example.com/events", venue = theBlackHeart)
-        val pageText = source.eventPageContent(pageOf(html))!!
+        val pageText = source.eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("MORAG TONG DRUIDESS OUTBACK")).isTrue()
         expectThat(pageText.contains("Grieve by Morag Tong")).isTrue()
@@ -239,7 +239,7 @@ class SquarespaceEventsGigsSourceTest {
 
         val source = SquarespaceEventsGigsSource(noHttp, url = "https://example.com/events", venue = theBlackHeart)
 
-        expectThat(source.eventPageContent(pageOf(html))).isEqualTo(
+        expectThat(source.eventPageContent(gigPageOf(html))).isEqualTo(
             "London Doom Collective presents...\nHÄNDGEMENG\nPlus guests...\nWARPSTORMER\nBIRDWITCH",
         )
     }
@@ -258,7 +258,7 @@ class SquarespaceEventsGigsSourceTest {
 
         val source = SquarespaceEventsGigsSource(noHttp, url = "https://example.com/events", venue = theBlackHeart)
 
-        expectThat(source.eventPageContent(pageOf(html))).isEqualTo("")
+        expectThat(source.eventPageContent(gigPageOf(html))).isEqualTo("")
     }
 
     // The Dome's Havok night: the band's press shot on the card, the night's poster in the copy.

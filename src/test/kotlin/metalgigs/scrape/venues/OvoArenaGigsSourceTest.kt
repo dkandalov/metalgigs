@@ -76,7 +76,7 @@ class OvoArenaGigsSourceTest {
             </div>
         """.trimIndent()
 
-        val pageText = OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("California-based alternative rock band")).isTrue()
         expectThat(pageText.contains("Age Restriction")).isEqualTo(false)
@@ -88,10 +88,10 @@ class OvoArenaGigsSourceTest {
 
     @Test
     fun `takes the acts an event page's tagline bills as a gig's lineup`() {
-        fun page(tagline: String) = pageOf("""<h1 class="title has_tagline">Meshuggah</h1><h2 class="tagline ">$tagline</h2>""")
+        fun page(tagline: String) = gigPageOf("""<h1 class="title has_tagline">Meshuggah</h1><h2 class="tagline ">$tagline</h2>""")
 
         expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(page("Plus special guests Periphery + Vildjharta"))).isEqualTo(Lineup(listOf("Periphery", "Vildjharta")))
         expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(page("30th Anniversary Tour"))).isEqualTo(Lineup.none)
-        expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(pageOf("""<h1 class="title">Meshuggah</h1>"""))).isEqualTo(Lineup.none)
+        expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(gigPageOf("""<h1 class="title">Meshuggah</h1>"""))).isEqualTo(Lineup.none)
     }
 }

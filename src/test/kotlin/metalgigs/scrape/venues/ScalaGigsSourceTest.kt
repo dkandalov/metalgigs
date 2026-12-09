@@ -72,7 +72,7 @@ class ScalaGigsSourceTest {
             <div id="sidebar"><ul><li>Other Gig</li></ul></div>
         """.trimIndent()
 
-        val pageText = ScalaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = ScalaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Kings Of Thrash")).isTrue()
@@ -90,7 +90,7 @@ class ScalaGigsSourceTest {
     // the header box off De Staat's page, and off Split The Dealer's, which bills no support
     @Test
     fun `takes the support the header box names under the headliner as a gig's lineup`() {
-        fun headerBox(subtitle: String) = pageOf("""<div class="tb-event-headerbox"><p class="promoter">DHP Presents</p><h1 class="event-title">DE STAAT</h1><h2 class="event-subtitle">$subtitle</h2></div>""")
+        fun headerBox(subtitle: String) = gigPageOf("""<div class="tb-event-headerbox"><p class="promoter">DHP Presents</p><h1 class="event-title">DE STAAT</h1><h2 class="event-subtitle">$subtitle</h2></div>""")
 
         expectThat(ScalaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(headerBox("Plus Hiqpy"))).isEqualTo(Lineup(listOf("Hiqpy")))
         expectThat(ScalaGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(headerBox("Plus Talia Rae + Toast Club"))).isEqualTo(Lineup(listOf("Talia Rae", "Toast Club")))

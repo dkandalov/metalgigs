@@ -41,7 +41,7 @@ class ConfidenceExperiment {
         assumeTrue(System.getenv("SCORE_CONFIDENCE") != null, "set SCORE_CONFIDENCE=1 to run this experiment")
 
         val dataset = LabelledGigs(File("src/test/resources/metalgigs/classify/labelling"))
-        val labelled = dataset.all()
+        val labelled = dataset.allLabelled()
         // a gig whose page said too little went to its poster instead, and a text prompt asked about
         // that description is answering a different question from the one the label was given for
         val onText = labelled.filter { it.gig.description.value.length >= THIN_TEXT_THRESHOLD }

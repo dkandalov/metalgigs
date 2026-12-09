@@ -75,7 +75,7 @@ class EventimApolloGigsSourceTest {
             <div class="site-footer bg-eventim-navy"><p>&copy; 2026 Eventim Apollo. All rights reserved.</p></div>
         """.trimIndent()
 
-        val pageText = EventimApolloGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = EventimApolloGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("A Tour With Wilco is coming to Eventim Apollo this August.")).isTrue()
         expectThat(pageText.contains("pioneering force in independent music")).isTrue()

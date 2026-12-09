@@ -143,7 +143,7 @@ class AltTicketsVenueGigsSourceTest {
 
     @Test
     fun `takes the event's copy and bill, leaving out the ticket limit and the venue's information`() {
-        val content = source.eventPageContent(pageOf(articleWith("""
+        val content = source.eventPageContent(gigPageOf(articleWith("""
             <p>You can buy a maximum of 10 tickets for this event</p>
             <h3>Event Information</h3><p>Formed in 2020, Allt is a progressive metalcore band.</p>
             <p>Now returning to Europe.</p><br>
@@ -157,7 +157,7 @@ class AltTicketsVenueGigsSourceTest {
 
     @Test
     fun `takes copy written straight into the article rather than in a paragraph`() {
-        val content = source.eventPageContent(pageOf(articleWith("""
+        val content = source.eventPageContent(gigPageOf(articleWith("""
             <h3>Event Information</h3>Doom from Padua.<br>
             <h3>Venue Address:</h3>The Garage
         """)))
@@ -167,7 +167,7 @@ class AltTicketsVenueGigsSourceTest {
 
     @Test
     fun `leaves out a tracking pixel pasted in as the copy`() {
-        val content = source.eventPageContent(pageOf(articleWith("""
+        val content = source.eventPageContent(gigPageOf(articleWith("""
             <h3>Event Information</h3><p>&lt;!-- Meta Pixel Code --&gt;</p>
             <p>&lt;script&gt; !function(f,b,e,v,n,t,s) {} &lt;/script&gt;</p>
             <p>&lt;!-- End Meta Pixel Code --&gt;</p><br>
@@ -179,7 +179,7 @@ class AltTicketsVenueGigsSourceTest {
 
     @Test
     fun `reads a page saying nothing about the gig as a blank description`() {
-        val content = source.eventPageContent(pageOf(articleWith("""
+        val content = source.eventPageContent(gigPageOf(articleWith("""
             <p>You can buy a maximum of 10 tickets for this event</p>
             <h3>Venue Address:</h3>The Garage
         """)))
@@ -189,14 +189,14 @@ class AltTicketsVenueGigsSourceTest {
 
     @Test
     fun `reads a gig not on sale yet as a blank description, its page having no information block`() {
-        val content = source.eventPageContent(pageOf("""<p><span class="glyphicon"></span> This event is not on sale yet.<br></p>"""))
+        val content = source.eventPageContent(gigPageOf("""<p><span class="glyphicon"></span> This event is not on sale yet.<br></p>"""))
 
         expectThat(content).isEqualTo("")
     }
 
     @Test
     fun `says nothing was found on a page that is neither`() {
-        expectThat(source.eventPageContent(pageOf("<p>Something else entirely</p>"))).isNull()
+        expectThat(source.eventPageContent(gigPageOf("<p>Something else entirely</p>"))).isNull()
     }
 
     private fun articleWith(html: String) = """<div class="information venue"><div class="container"><article>$html</article></div></div>"""
@@ -243,7 +243,7 @@ class AltTicketsVenueGigsSourceTest {
     fun `takes the acts the line under its heading bills as a gig's lineup`() {
         val whetherTwoActs = JoinedActs { joined -> if (joined == "Mizmor & This Gift") joined.split(" & ") else listOf(joined) }
         fun lineupOf(line: String) = AltTicketsVenueGigsSource(noHttp, whetherTwoActs, url = "https://example.com/venue", venue = theGarage)
-            .billedLineup(pageOf("""<h1 class="page-title">Headliner<br><small>$line</small><br></h1>"""))
+            .billedLineup(gigPageOf("""<h1 class="page-title">Headliner<br><small>$line</small><br></h1>"""))
 
         expectThat(lineupOf("Supports : Avralize + Bite Down")).isEqualTo(Lineup(listOf("Avralize", "Bite Down")))
         expectThat(lineupOf("Special Guests: Mizmor & This Gift")).isEqualTo(Lineup(listOf("Mizmor", "This Gift")))
@@ -252,7 +252,7 @@ class AltTicketsVenueGigsSourceTest {
     }
 
     private fun billedTitle(listedAs: String, line: String): GigTitle? {
-        val page = pageOf("""<h1 class="page-title">$listedAs<br><small>$line</small><br></h1>""")
+        val page = gigPageOf("""<h1 class="page-title">$listedAs<br><small>$line</small><br></h1>""")
         return AltTicketsVenueGigsSource(noHttp, JoinedActs.keptWhole, url = "https://example.com/venue", venue = theGarage).billedTitle(page, GigTitle(listedAs))
     }
 }

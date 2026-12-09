@@ -111,7 +111,7 @@ class CartAndHorsesGigsSourceTest {
             <footer>Opening times Mon: 12:00 - 00:00 Cart & Horses 1 Maryland Point</footer>
         """.trimIndent()
 
-        val pageText = CartAndHorsesGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(pageOf(html))!!
+        val pageText = CartAndHorsesGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom Night")).isTrue()
         expectThat(pageText.contains("Doom metal night!")).isTrue()

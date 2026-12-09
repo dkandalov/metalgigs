@@ -30,4 +30,4 @@ internal fun assertScrapesGigs(source: GigsSource, size: Int, first: Gig, last: 
 // to scrape first, and no http.
 internal val noHttp: HttpHandler = { request -> error("unexpected http request: ${request.uri}") }
 
-internal fun pageOf(html: String) = Jsoup.parse(html, "https://example.com/gig")
+internal fun gigPageOf(html: String) = Jsoup.parse(html, "https://example.com/gig")

@@ -71,7 +71,7 @@ class NambuccaGigsSourceTest {
     // Kate Gore's page, its video and its artwork side by side
     @Test
     fun `takes the widest of the artwork's sizes, past a video embedded beside it`() {
-        val page = pageOf("""
+        val page = gigPageOf("""
             <div class="event_right">
                 <div class="lc_embed_video_container_full"><iframe src="https://www.youtube.com/embed/abc123?feature=oembed"></iframe></div>
                 <img width="950" height="950" src="https://nambuccalondon.co.uk/wp-content/uploads/2026/10/s-1024x1024.png" itemprop="image"
@@ -86,7 +86,7 @@ class NambuccaGigsSourceTest {
     // Tokyo Taboo's page, which has a video where its artwork would be and no image anywhere
     @Test
     fun `takes the video's still where a page has no artwork`() {
-        val page = pageOf("""
+        val page = gigPageOf("""
             <div class="event_right">
                 <div class="lc_embed_video_container_full">
                     <iframe title="Tokyo Taboo - WINGS (Official Music Video)" width="950" height="534" src="https://www.youtube.com/embed/CtM4L4M8Pyk?feature=oembed"></iframe>
@@ -100,7 +100,7 @@ class NambuccaGigsSourceTest {
 
     @Test
     fun `finds no poster on a page with neither artwork nor video`() {
-        val page = pageOf("""<img src="https://nambuccalondon.co.uk/wp-content/uploads/2026/07/title-1.png" class="custom-logo"><div class="event_right"></div>""")
+        val page = gigPageOf("""<img src="https://nambuccalondon.co.uk/wp-content/uploads/2026/07/title-1.png" class="custom-logo"><div class="event_right"></div>""")
 
         expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).posterOn(page)).isNull()
     }
@@ -121,7 +121,7 @@ class NambuccaGigsSourceTest {
             <footer>Copyright © 2026 Nambucca</footer>
         """.trimIndent()
 
-        val pageText = NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(pageOf(html))!!
+        val pageText = NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("as part of The Misery Tour!")).isTrue()
         expectThat(pageText.contains("CRY-99 (emo gaze-pop)")).isTrue()

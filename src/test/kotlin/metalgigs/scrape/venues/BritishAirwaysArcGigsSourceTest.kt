@@ -55,7 +55,7 @@ class BritishAirwaysArcGigsSourceTest {
             </article>
         """.trimIndent()
 
-        expectThat(source.startDateOf(pageOf(html).selectFirst("article")!!)).isEqualTo(GigDate(2027, 4, 1))
+        expectThat(source.startDateOf(gigPageOf(html).selectFirst("article")!!)).isEqualTo(GigDate(2027, 4, 1))
     }
 
     // the modal is verbatim from the footer every page of the site ends with
@@ -74,7 +74,7 @@ class BritishAirwaysArcGigsSourceTest {
             </footer>
         """.trimIndent()
 
-        expectThat(source.eventPageContent(pageOf(html)))
+        expectThat(source.eventPageContent(gigPageOf(html)))
             .isEqualTo("Half a century after igniting the fuse of the British punk explosion, The Damned announce a celebratory UK tour.")
     }
 

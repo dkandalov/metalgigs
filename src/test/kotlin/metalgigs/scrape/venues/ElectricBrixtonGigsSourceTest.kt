@@ -54,7 +54,7 @@ class ElectricBrixtonGigsSourceTest {
             <div class="uabb-subscribe-form"><label>Sign up to our mailing list</label></div>
         """.trimIndent()
 
-        val pageText = ElectricBrixtonGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = ElectricBrixtonGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night, with Kings Of Thrash in support.")).isTrue()
         expectThat(pageText.contains("Physical photo ID required")).isEqualTo(false)

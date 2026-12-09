@@ -236,8 +236,8 @@ class LabellingTest {
 
         set.add(rows)
 
-        expectThat(set.all()).containsExactlyInAnyOrder(*rows.toTypedArray())
-        expectThat(set.all().map { it.gig.description }).containsExactlyInAnyOrder(doom.description, folk.description)
+        expectThat(set.allLabelled()).containsExactlyInAnyOrder(*rows.toTypedArray())
+        expectThat(set.allLabelled().map { it.gig.description }).containsExactlyInAnyOrder(doom.description, folk.description)
     }
 
     @Test
@@ -249,8 +249,8 @@ class LabellingTest {
 
         // it is a row like any other - it is still ground truth - and it survives being written and
         // read back, because what it is for is telling a classifier's failure from the page's silence
-        expectThat(set.all().filterNot { it.canBeDerivedPurelyFromText }).containsExactlyInAnyOrder(offPage)
-        expectThat(set.all().count { it.canBeDerivedPurelyFromText }).isEqualTo(1)
+        expectThat(set.allLabelled().filterNot { it.canBeDerivedPurelyFromText }).containsExactlyInAnyOrder(offPage)
+        expectThat(set.allLabelled().count { it.canBeDerivedPurelyFromText }).isEqualTo(1)
     }
 
     @Test
@@ -262,7 +262,7 @@ class LabellingTest {
 
         // an exclusion is a gig the set has settled without holding an opinion on, so it counts
         // against being asked again but not towards anything a classifier is scored on
-        expectThat(set.all().map { it.gig }).containsExactly(doom)
+        expectThat(set.allLabelled().map { it.gig }).containsExactly(doom)
         expectThat(set.excluded().map { it.gig }).containsExactly(folk)
         expectThat(set.settled()).isEqualTo(setOf(doom.id, folk.id))
 
@@ -281,7 +281,7 @@ class LabellingTest {
 
     @Test
     fun `an empty set reads as empty rather than failing`(@TempDir dir: File) {
-        expectThat(LabelledGigs(dir).all()).isEmpty()
+        expectThat(LabelledGigs(dir).allLabelled()).isEmpty()
         expectThat(LabelledGigs(dir).excluded()).isEmpty()
     }
 }

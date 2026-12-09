@@ -51,7 +51,7 @@ class GigsSourceTest {
         val servingChangedMarkup: HttpHandler = { Response(OK).body(changedMarkup) }
         val source = TheUnderworldGigsSource(noHttp)
 
-        expectThat(source.eventPageContent(pageOf(changedMarkup))).isEqualTo(null)
+        expectThat(source.eventPageContent(gigPageOf(changedMarkup))).isEqualTo(null)
         // markup that no longer matches, and a page that won't fetch at all, both fail outright
         assertFailsWith<IllegalStateException> {
             fetchDescription(servingChangedMarkup, GigUrl("https://example.com/gig"), source::eventPageContent)

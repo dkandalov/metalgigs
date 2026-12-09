@@ -79,7 +79,7 @@ class TheUnderworldGigsSourceTest {
             </article>
         """.trimIndent()
 
-        val pageText = TheUnderworldGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = TheUnderworldGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("KINGS OF THRASH")).isEqualTo(false)
@@ -101,7 +101,7 @@ class TheUnderworldGigsSourceTest {
             </article>
         """.trimIndent()
 
-        val pageText = TheUnderworldGigsSource(noHttp).eventPageContent(pageOf(html))!!
+        val pageText = TheUnderworldGigsSource(noHttp).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText).isEqualTo("Doom metal night!")
     }
@@ -151,7 +151,7 @@ class TheUnderworldGigsSourceTest {
             .isEqualTo(GigTitle("SPY / SPACED / Dry Socket / Shooting Daggers"))
     }
 
-    private fun runningOrderOf(vararg rows: Pair<String, String>) = pageOf(
+    private fun runningOrderOf(vararg rows: Pair<String, String>) = gigPageOf(
         rows.joinToString("", """<ul class="event-details-lineup">""", "</ul>") { (time, act) ->
             "<li><time>$time</time><span>&middot;</span><p>$act</p></li>"
         }

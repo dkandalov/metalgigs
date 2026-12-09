@@ -95,14 +95,14 @@ private fun recordLabels(log: GigsLog, dataset: LabelledGigs, labelsFile: File) 
     // spent, and the Metal rows are what a recall figure is measured on, so a run of batches that
     // adds none says the gigs are being chosen wrong while there is still time to change it.
     val added = labelled.map { (_, label) -> label }
-    val all = dataset.all()
+    val all = dataset.allLabelled()
     // the file is left where it was found - what stops a label being recorded twice is the set already
     // holding that gig
     println(
         "${labelled.size} label(s) and ${excluded.size} exclusion(s) added, " +
             "${added.count { it.genre == Genre.Metal }} Metal and " +
             "${added.count { !it.canBeDerivedPurelyFromText }} the page cannot answer. " +
-            "The set now holds ${dataset.read(Split.Train).size} train and ${dataset.read(Split.Test).size} test, " +
+            "The set now holds ${dataset.labelledIn(Split.Train).size} train and ${dataset.labelledIn(Split.Test).size} test, " +
             "with ${dataset.excluded().size} left out, ${all.count { !it.canBeDerivedPurelyFromText }} the page " +
             "cannot answer, and ${all.count { it.genre == Genre.Metal && it.canBeDerivedPurelyFromText }} Metal " +
             "row(s) for a recall figure to rest on."

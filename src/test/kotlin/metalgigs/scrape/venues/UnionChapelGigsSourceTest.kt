@@ -64,7 +64,7 @@ class UnionChapelGigsSourceTest {
             <footer class="pt-4"><a>Instagram</a></footer>
         """.trimIndent()
 
-        val pageText = UnionChapelGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = UnionChapelGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("7pm")).isTrue()
@@ -78,15 +78,15 @@ class UnionChapelGigsSourceTest {
     // ROME's page, where the promoter typed the bill as two subheadings under the gig's name
     @Test
     fun `takes the acts billed in the subheadings under a gig's name as its lineup`() {
-        val page = pageOf("""<article class="pt-4"><h1>ROME</h1><h3>plus very special guests</h3><h3>OF THE WAND &amp; THE MOON</h3><p>&nbsp;</p><h4>To book tickets</h4><p>ROME will be rewilding the sacred.</p></article>""")
+        val page = gigPageOf("""<article class="pt-4"><h1>ROME</h1><h3>plus very special guests</h3><h3>OF THE WAND &amp; THE MOON</h3><p>&nbsp;</p><h4>To book tickets</h4><p>ROME will be rewilding the sacred.</p></article>""")
 
         expectThat(UnionChapelGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(page)).isEqualTo(Lineup(listOf("OF THE WAND & THE MOON")))
     }
 
     @Test
     fun `names no lineup where nothing is billed under a gig's name`() {
-        val unnamed = pageOf("""<article class="pt-4"><h1>Jake Bugg</h1><h3>+ special guests</h3><p>Copy.</p></article>""")
-        val straightToCopy = pageOf("""<article class="pt-4"><h1>Darren Kiely</h1><p>Copy.</p><h3>plus support from Someone</h3></article>""")
+        val unnamed = gigPageOf("""<article class="pt-4"><h1>Jake Bugg</h1><h3>+ special guests</h3><p>Copy.</p></article>""")
+        val straightToCopy = gigPageOf("""<article class="pt-4"><h1>Darren Kiely</h1><p>Copy.</p><h3>plus support from Someone</h3></article>""")
 
         expectThat(UnionChapelGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(unnamed)).isEqualTo(Lineup.none)
         expectThat(UnionChapelGigsSource(noHttp, JoinedActs.keptWhole).billedLineup(straightToCopy)).isEqualTo(Lineup.none)

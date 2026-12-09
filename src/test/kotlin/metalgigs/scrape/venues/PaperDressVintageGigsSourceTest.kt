@@ -44,7 +44,7 @@ class PaperDressVintageGigsSourceTest {
             <footer><a>Contact</a><a>Opening hours</a></footer>
         """.trimIndent()
 
-        val pageText = PaperDressVintageGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = PaperDressVintageGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night!")).isTrue()
         expectThat(pageText.contains("Opening hours")).isEqualTo(false)

@@ -87,7 +87,7 @@ class TheO2VenueGigsSourceTest {
             </div>
         """.trimIndent()
 
-        val date = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).startDateOf(pageOf(html).select(".date").first()!!)
+        val date = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).startDateOf(gigPageOf(html).select(".date").first()!!)
 
         expectThat(date).isEqualTo(GigDate(2026, 12, 28))
     }
@@ -100,7 +100,7 @@ class TheO2VenueGigsSourceTest {
             </div>
         """.trimIndent()
 
-        val date = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).startDateOf(pageOf(html).select(".date").first()!!)
+        val date = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).startDateOf(gigPageOf(html).select(".date").first()!!)
 
         expectThat(date).isEqualTo(GigDate(2026, 8, 22))
     }
@@ -119,7 +119,7 @@ class TheO2VenueGigsSourceTest {
             <div class="terms_conditions holder"><h3>Terms of entry</h3><p>Unless otherwise stated, all indigo shows are 3+.</p></div>
         """.trimIndent()
 
-        val pageText = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).eventPageContent(pageOf(html))!!
+        val pageText = TheO2VenueGigsSource(noHttp, JoinedActs.keptWhole, theO2VenueId = 2, venue = indigoAtTheO2).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText).isEqualTo("German heavy metal pioneers ACCEPT celebrate their 50th anniversary.")
     }
@@ -157,7 +157,7 @@ class TheO2VenueGigsSourceTest {
 
     @Test
     fun `keeps the venue's title where the page has no tagline`() {
-        val page = pageOf("""<h1 class="title">Headliner</h1>""")
+        val page = gigPageOf("""<h1 class="title">Headliner</h1>""")
 
         expectThat(source.billedTitle(page, GigTitle("Headliner"))).isEqualTo(null)
     }
@@ -166,16 +166,16 @@ class TheO2VenueGigsSourceTest {
     fun `takes the acts its tagline bills as a gig's lineup`() {
         val whetherTwoActs = JoinedActs { joined -> if (joined == "Lamb Of God and Bleed From Within") joined.split(" and ") else listOf(joined) }
         fun lineupOf(tagline: String) = TheO2VenueGigsSource(noHttp, whetherTwoActs, theO2VenueId = 1, venue = theO2Arena)
-            .billedLineup(pageOf("""<h1 class="title has_tagline">Headliner</h1><h2 class="tagline ">$tagline</h2>"""))
+            .billedLineup(gigPageOf("""<h1 class="title has_tagline">Headliner</h1><h2 class="tagline ">$tagline</h2>"""))
 
         expectThat(lineupOf("Plus special guests Plus Lamb Of God and Bleed From Within")).isEqualTo(Lineup(listOf("Lamb Of God", "Bleed From Within")))
         expectThat(lineupOf("Plus Ben Harper and Donavon Frankenreiter / G.Love")).isEqualTo(Lineup(listOf("Ben Harper and Donavon Frankenreiter", "G.Love")))
         expectThat(lineupOf("Live in Concert")).isEqualTo(Lineup.none)
-        expectThat(source.billedLineup(pageOf("""<h1 class="title">Headliner</h1>"""))).isEqualTo(Lineup.none)
+        expectThat(source.billedLineup(gigPageOf("""<h1 class="title">Headliner</h1>"""))).isEqualTo(Lineup.none)
     }
 
     private fun billedTitle(listedAs: String, tagline: String): GigTitle? {
-        val page = pageOf("""<h1 class="title has_tagline">$listedAs</h1><h2 class="tagline ">$tagline</h2>""")
+        val page = gigPageOf("""<h1 class="title has_tagline">$listedAs</h1><h2 class="tagline ">$tagline</h2>""")
         return source.billedTitle(page, GigTitle(listedAs))
     }
 

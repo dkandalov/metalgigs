@@ -79,7 +79,7 @@ class WindmillBrixtonGigsSourceTest {
             <div class="MailingList"><p>By signing up you agree to receive news and offers from Windmill Brixton.</p></div>
         """.trimIndent()
 
-        val pageText = WindmillBrixtonGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(pageOf(html))!!
+        val pageText = WindmillBrixtonGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night, with Kings Of Thrash in support.")).isTrue()
         expectThat(pageText.contains("Entry Requirements")).isEqualTo(false)
@@ -108,8 +108,8 @@ class WindmillBrixtonGigsSourceTest {
             <div class="Card MailingList"><div class="Card-title">Mailing List</div></div>
         """.trimIndent()
 
-        expectThat(source.saysNotFound(pageOf(dropped))).isEqualTo(true)
-        expectThat(source.saysNotFound(pageOf(served))).isEqualTo(false)
+        expectThat(source.saysNotFound(gigPageOf(dropped))).isEqualTo(true)
+        expectThat(source.saysNotFound(gigPageOf(served))).isEqualTo(false)
     }
 
     @Test
