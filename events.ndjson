@@ -14048,3 +14048,4 @@
 {"_type": "classified", "seq": 15176, "venue": "o2-shepherds-bush-empire", "url": "https://www.ticketmaster.co.uk/event/3E006587F7316B30", "recordedAt": "2026-12-09T09:02:16.148162Z", "genre": "Other", "source": "LLM", "llmModel": "claude-haiku-4-5-20251001", "useVision": false, "inputTokens": 363, "outputTokens": 4}
 {"_type": "rendered", "seq": 15177, "file": "2026-12-09T09-02-43Z.html", "gigCount": 305, "logicalDate": "2026-12-09", "recordedAt": "2026-12-09T09:02:43.376002Z"}
 {"_type": "rendered", "seq": 15178, "file": "2026-12-10T11-08-47Z.html", "gigCount": 303, "logicalDate": "2026-12-10", "recordedAt": "2026-12-10T11:08:47.882368Z"}
+{"_type": "rendered", "seq": 15179, "file": "2026-12-11T11-11-12Z.html", "gigCount": 296, "logicalDate": "2026-12-11", "recordedAt": "2026-12-11T11:11:12.167337Z"}
