@@ -53,10 +53,9 @@ class OvoArenaGigsSource(private val client: HttpHandler, private val joinedActs
     private fun gigUrl(event: OvoArenaEvent, date: GigDate) =
         gigUrlFrom("${event.url}#$date", "https://www.ovoarena.co.uk/events/detail/")
 
-    // Everything around this is the venue's own: door times and ticket links above it, then age
-    // policy, an AXS ticket-transfer notice, and travel warnings about whatever is on at the stadium
-    // next door - none of it about the act, and on a short listing far longer than the copy.
-    internal fun eventPageContent(page: Document) = page.select(".event_description").textOrNull()
+    // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
+    internal fun eventPageContent(page: Document) =
+        page.selectOrNull(".event_detail") { event -> event.select(".event_description").text() }
 
     // The page is The O2's own template, tagline and all.
     internal fun billedLineup(page: Document) =

@@ -85,9 +85,9 @@ internal class TheO2VenueGigsSource(
 
     private val tagline = "h2.tagline"
 
-    // The whole page's text is the site's nav, its own venue furniture and a mailing-list form
-    // around the copy; this is the one block the promoter writes, and every event page read had one.
-    internal fun eventPageContent(page: Document) = page.select(".event_description").textOrNull()
+    // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
+    internal fun eventPageContent(page: Document) =
+        page.selectOrNull("div.content_item.textarea") { details -> details.select(".event_description").text() }
 
     // A single date writes its day, month and year together. A range writes the year once, on its
     // end date, so a range crossing new year would date its start a year late - "28 Dec - 3 Jan

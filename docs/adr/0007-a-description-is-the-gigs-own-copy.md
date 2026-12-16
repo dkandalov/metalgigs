@@ -1,6 +1,6 @@
 # 7. A description is the gig's own copy, scoped per venue, and cut by wording where markup will not do
 
-Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added.
+Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added. Amended 2026-12-15: The O2's copy block is optional, and OVO Arena's taken to be.
 
 ## Context
 
@@ -28,8 +28,8 @@ the gigs it books without copy.
 | Roundhouse | `.event-hero__heading-wrapper, section.event-about` less two blocks | the related-events carousel sits *inside* it, as does a card carrying 142 words of booking schedule, digital-ticket notice and restoration levy |
 | Electric Brixton | `.event-context` | door times, price, age and ID policy, a mailing-list form, the footer |
 | Windmill Brixton | `.EventDetailDescription` | the one block the promoter writes |
-| The O2 | `.event_description` | likewise; every event page read had one |
-| OVO Arena | `.event_description` | door times and ticket links above, then age policy, an AXS transfer notice, travel warnings about the stadium next door |
+| The O2 | `.event_description` of `div.content_item.textarea` | the site's nav, its own venue furniture and a mailing-list form surround the one block the promoter writes. The block is optional - Don Toliver's rescheduled night kept its "Event Details" heading with nothing under it, which failed the arena's whole listing on every scrape from 2026-12-11 to 2026-12-15 - so the copy is taken from the container holding the heading |
+| OVO Arena | `.event_description` of `.event_detail` | door times and ticket links above, then age policy, an AXS transfer notice, travel warnings about whatever is on at the stadium next door - none of it about the act, and on a short listing far longer than the copy. The template is The O2's, so the block is taken as optional here too, though no page had been seen without one by 2026-12-15: its "Event Details" heading sits loose beside the block rather than in a container of its own, so the event's whole block is what the copy is taken from |
 | Alexandra Palace | `.ap_text_block, #key-information` | `#event_content` also holds a sidebar of Buy Tickets / FAQs / Accessibility repeated on every page |
 | Eventim Apollo | `.event-hero .variable-color.mt-sm` | the one hero element belonging to the gig; measured 82 to 1343 characters |
 | Squarespace | `.eventitem-column-content` less its button blocks | `article.eventitem` holds the date twice over, the postal address, Calendar and ICS links - longer than some blurbs; inside the column, a ticket button ("buy tickets" at The Black Heart, "TICKETS" at The Dome) is the whole text of a page whose promoter wrote nothing, so two such gigs carried one description word for word (2026-09-15) |

@@ -124,6 +124,30 @@ class TheO2VenueGigsSourceTest {
         expectThat(pageText).isEqualTo("German heavy metal pioneers ACCEPT celebrate their 50th anniversary.")
     }
 
+    // Don Toliver's rescheduled night, as its page stood on 2026-12-15: the heading with nothing under it.
+    @Test
+    fun `reads a The O2 page whose promoter wrote nothing as saying nothing`() {
+        val html = """
+            <ul class="eventDetailList content_item textarea"><li class="item sidebar_event_date">15 Dec 2026</li></ul>
+            <div class="content_item textarea">
+              <h2>Event Details</h2>
+            </div>
+            <div class="faq content_item"><div class="dl" data-options="faq_accessible"></div></div>
+        """.trimIndent()
+
+        expectThat(source.eventPageContent(gigPageOf(html))).isEqualTo("")
+    }
+
+    @Test
+    fun `finds no copy on a The O2 page without its details block`() {
+        val html = """
+            <ul class="eventDetailList content_item textarea"><li class="item sidebar_event_date">15 Dec 2026</li></ul>
+            <div class="faq content_item"><div class="dl" data-options="faq_accessible"></div></div>
+        """.trimIndent()
+
+        expectThat(source.eventPageContent(gigPageOf(html))).isEqualTo(null)
+    }
+
     @Test
     fun `titles a gig with the acts its tagline bills`() {
         expectThat(billedTitle("Papa Roach", "Plus special guests Landmvrks and Sleep Theory"))

@@ -86,6 +86,27 @@ class OvoArenaGigsSourceTest {
         expectThat(pageText.contains("Doors 18:00")).isEqualTo(false)
     }
 
+    // The template is The O2's, which keeps the heading and drops the block where the promoter wrote
+    // nothing. No OVO Arena page had been seen without the block by 2026-12-15.
+    @Test
+    fun `reads an OVO Arena page with no copy block as saying nothing`() {
+        val html = """
+            <div class="event_detail one_sidebar_right has_branding">
+                <div class="details_heading">Event Details</div>
+                <div class="faq content_item"></div>
+            </div>
+        """.trimIndent()
+
+        expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))).isEqualTo("")
+    }
+
+    @Test
+    fun `finds no copy on a page that is not an OVO Arena event's`() {
+        val html = """<div class="event_list"><h3 class="title">Megadeth</h3></div>"""
+
+        expectThat(OvoArenaGigsSource(noHttp, JoinedActs.keptWhole).eventPageContent(gigPageOf(html))).isEqualTo(null)
+    }
+
     @Test
     fun `takes the acts an event page's tagline bills as a gig's lineup`() {
         fun page(tagline: String) = gigPageOf("""<h1 class="title has_tagline">Meshuggah</h1><h2 class="tagline ">$tagline</h2>""")
