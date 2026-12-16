@@ -92,7 +92,7 @@ internal class AltTicketsVenueGigsSource(
     // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
     internal fun eventPageContent(page: Document): String? {
         val article = page.selectFirst(".information.venue article")
-            ?: return if (page.text().contains("This event is not on sale yet")) "" else null
+            ?: return if (page.sellsNoTickets()) "" else null
         val copy = article.childNodes()
             .dropWhile { !it.isHeading("Event Information") }
             .drop(1)
@@ -101,6 +101,9 @@ internal class AltTicketsVenueGigsSource(
         val bill = article.select("> div:has(h3:contains(Performing Artist)) > p").eachText()
         return (copy + bill).filter { it.isNotBlank() }.joinToString(" ").replace(pastedTrackingPixel, "").trim()
     }
+
+    private fun Document.sellsNoTickets() =
+        text().contains("This event is not on sale yet") || selectFirst(".tickets .alert") != null
 
     // Tom High's copy on 2026-11-04 was a promoter's Meta Pixel snippet pasted in as visible text, and nothing else.
     private val pastedTrackingPixel = Regex("""<!-- Meta Pixel Code -->.*<!-- End Meta Pixel Code -->""")

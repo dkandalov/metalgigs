@@ -194,8 +194,35 @@ class AltTicketsVenueGigsSourceTest {
         expectThat(content).isEqualTo("")
     }
 
+    // Boston Manor's page on the night of the show, 2026-12-13, while The Garage still listed it.
     @Test
-    fun `says nothing was found on a page that is neither`() {
+    fun `reads a sold out gig as a blank description, its page having no information block`() {
+        val content = source.eventPageContent(gigPageOf("""
+            <h1 class="page-title">Boston Manor<br><small>Support: Mashaal</small><br></h1>
+            <div class="tickets">
+                <div class="panel container">
+                    <div class="alert alert-warning text-center" role="alert">
+                        <span class="glyphicon glyphicon-warning-sign"></span> Sold Out
+                    </div>
+                </div>
+            </div>
+        """))
+
+        expectThat(content).isEqualTo("")
+    }
+
+    // What the same url answered three days after the show, with a 200 like any other page.
+    @Test
+    fun `says nothing was found on the page of a gig AltTickets no longer has`() {
+        val content = source.eventPageContent(gigPageOf("""
+            <div id="available_ticket_container" class="bordered">Sorry, we couldn't find the event you were looking for.</div>
+        """))
+
+        expectThat(content).isNull()
+    }
+
+    @Test
+    fun `says nothing was found on a page that is none of these`() {
         expectThat(source.eventPageContent(gigPageOf("<p>Something else entirely</p>"))).isNull()
     }
 
