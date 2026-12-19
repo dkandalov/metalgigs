@@ -478,6 +478,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         EarthGigsSource(unredirectedClient),
         NewRiverStudiosGigsSource(client, joinedActs),
         OsloHackneyGigsSource(pausing(altTicketsPause).then(client), joinedActs),
+        WembleyStadiumGigsSource(client),
         DevGigSource(client, Chat.Ollama(httpClient(ollamaCallTimeout), SystemPrompt.of(flyerExtractionSystemPrompt)), joinedActs),
     ).map(::WithTidiedTitles)
 }

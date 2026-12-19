@@ -51,6 +51,7 @@ val allVenues: List<Venue> = listOf(
     earth,
     newRiverStudios,
     osloHackney,
+    wembleyStadium,
 )
 
 // Top-level properties are initialised in the order the file declares them, so this can only follow
