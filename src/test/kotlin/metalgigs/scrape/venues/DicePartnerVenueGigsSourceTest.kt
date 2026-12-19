@@ -195,35 +195,6 @@ class DicePartnerVenueGigsSourceTest {
     }
 
     @Test
-    fun `extracts gig events from Barfly's listing`() {
-        val gigs = assertScrapesGigs(
-            source = BarflyGigsSource(cachedClient(followRedirects = false)),
-            size = 26,
-            first = Gig(
-                GigId(barfly.id, GigUrl("https://dice.fm/event/3kqkwp-sleazebox-indie-disco-at-camden-barfly-free-entry-27th-nov-barfly-camden-london-tickets")),
-                GigTitle("SleazeBox indie disco at Camden Barfly (free entry)"),
-                GigDate(2026, 11, 27),
-                PosterUrl("https://dice-media.imgix.net/attachments/2026-11-02/036de721-be3c-40f8-affa-240e57a67880.jpg"),
-                GigDescription(""),
-                Lineup.none,
-                status = null,
-            ),
-            last = Gig(
-                GigId(barfly.id, GigUrl("https://dice.fm/event/2wakgo-lost-alone-20th-anniversary-show-26th-mar-barfly-camden-london-tickets")),
-                GigTitle("LOST ALONE - 20th Anniversary Show"),
-                GigDate(2027, 3, 26),
-                PosterUrl("https://dice-media.imgix.net/attachments/2026-09-14/e2b19430-2245-4576-87df-98754bcf2d75.jpg"),
-                GigDescription(""),
-                Lineup.none,
-                status = null,
-            ),
-        )
-
-        // the api lists a 27th event with no image of any size, which is named as ok to lose
-        expectThat(gigs.none { it.title == GigTitle("Mock Tudors") }).isTrue()
-    }
-
-    @Test
     fun `extracts gig events from Strongroom's listing`() {
         val gigs = assertScrapesGigs(
             source = StrongroomGigsSource(cachedClient(followRedirects = false)),

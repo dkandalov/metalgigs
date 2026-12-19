@@ -463,7 +463,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         PaperDressVintageGigsSource(client, joinedActs),
         WindmillBrixtonGigsSource(client, joinedActs),
         IslingtonAssemblyHallGigsSource(client, joinedActs, LocalDate.now().year),
-        BarflyGigsSource(unredirectedClient),
+        BarflyGigsSource(client, joinedActs),
         EventimApolloGigsSource(client),
         OvoArenaGigsSource(client, joinedActs),
         IndigoAtTheO2GigsSource(client, joinedActs),

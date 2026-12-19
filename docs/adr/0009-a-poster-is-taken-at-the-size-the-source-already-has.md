@@ -28,6 +28,7 @@ The full-size image is recovered from what the listing already carries, with no 
 | Eventim Apollo | nothing | the card's url already asks the CDN for 768 square |
 | Dice | nothing | same imgix CDN, linked with no `w` at all |
 | New River Studios | nothing | the api's `image.url` is the upload itself, 750x1061 to 1810x2560 on the 11 events listed on 2026-11-26, beside the resizes it names under `sizes` |
+| Barfly | the narrowest `srcset` entry from 768px up | Webflow's `srcset` runs 500w, 800w, 1080w, 1600w and the upload, which reached a 3508px print PNG on 2026-12-19; an upload narrower than 768 has no larger entry, and its `src` is taken |
 | Troxy | swapping Ticketmaster's crop suffix for `_SOURCE` | the card's `_TABLET_LANDSCAPE_LARGE_16_9.jpg` is 2048x1152; the upload behind it measured 2048x1517, 2048x2248, 2051x2051 and 6000x4000 on four gigs, and answered for all 23 cards showing the crop on 2026-11-26, the other 9 linking `_SOURCE` already |
 
 Where a card holds more than one image, which is the gig's is stated: **Electric Brixton** takes the

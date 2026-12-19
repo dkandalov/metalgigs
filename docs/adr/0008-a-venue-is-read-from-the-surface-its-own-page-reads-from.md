@@ -26,6 +26,7 @@ own script does, and documented beside the url.
 | Bush Hall | `bushhall.seetickets.com/search/all` | the venue's own What's On page is one iframe pointed at that listing and nothing else |
 | British Airways ARC | `/wp-json/dest/v1/events` | the What's On page is an empty `<event-filter-list>` a Vue app fills from the url the page names in `appObj.filter_events_rest_url` |
 | Cart & Horses | `/news-offers-events/next/events/{offset}/{lastDate}/` | the page renders ten calendar entries above a "More" that fetches the rest, and a carousel of 21 above that - which is what was read until 2026-11-26, of a calendar holding 42 |
+| Barfly | its own Webflow page, `/whatson` | not a surface behind the page but the page itself, chosen over Dice: Dice listed 27 of its events on 2026-11-25 where the page, selling most of them through Tixr, listed 50 on 2026-12-19. The page renders every upcoming event into one collection list with no pagination, the cards fading in on scroll being already on it; all 145 events the sitemap held beyond the listing that day had already happened |
 | New River Studios | `/wp-json/tribe/events/v1/events` | the `/events/` page prints ten events and pages the rest; The Events Calendar's own api answers the whole calendar with each event's date in full, its upload and its copy, so no event page is read. Only 5 of the 11 events listed on 2026-11-26 sold through Dice, which rules out Dice's api |
 
 The credentials these need are the public ones the page ships. Dice's widget config is inline in 229's page,

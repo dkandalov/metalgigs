@@ -42,20 +42,6 @@ val helgis = Venue(VenueId("helgis"), "Helgi's")
 class HelgisGigsSource(client: HttpHandler) :
     GigsSource by DicePartnerVenueGigsSource(client, venueFilter = "Helgi's", venue = helgis)
 
-val barfly = Venue(VenueId("barfly"), "Barfly")
-
-class BarflyGigsSource(client: HttpHandler) :
-    GigsSource by DicePartnerVenueGigsSource(
-        client,
-        venueFilter = "Barfly Camden",
-        venue = barfly,
-        skippableGigs = setOf(
-            // published with no image: `images` is empty and every size under `event_images` null, the
-            // only one of the 27 events listed on 2026-11-25
-            GigUrl("https://dice.fm/event/5wo55w-mock-tudors-31st-jan-barfly-camden-london-tickets"),
-        ),
-    )
-
 val strongroom = Venue(VenueId("strongroom"), "Strongroom")
 
 class StrongroomGigsSource(client: HttpHandler) :
@@ -115,7 +101,6 @@ private class DicePartnerVenueGigsSource(
     private val notAGig: (DicePartnerEvent) -> Boolean = { false },
     private val placeholderCopy: Regex? = null,
     private val venuesOwnLines: Regex? = null,
-    private val skippableGigs: Set<GigUrl> = emptySet(),
 ) : GigsSource {
     override fun latestGigs(): List<Gig> {
         val events = DicePartnerApi(client).eventsAt(venueFilter)
@@ -123,19 +108,17 @@ private class DicePartnerVenueGigsSource(
 
         return events
             .filterNot(notAGig)
-            .mapNotNull { event ->
+            .map { event ->
                 val gigUrl = gigUrlFor(event)
-                gigOrSkipped(gigUrl, skippableGigs) {
-                    Gig(
-                        GigId(venue.id, gigUrl),
-                        titleWithCancellation(event),
-                        event.startsOn,
-                        posterUrlFrom(gigUrl, event.images.firstOrNull()),
-                        descriptionOf(event),
-                        lineupFrom(event.artists),
-                        statusOf(event),
-                    )
-                }
+                Gig(
+                    GigId(venue.id, gigUrl),
+                    titleWithCancellation(event),
+                    event.startsOn,
+                    posterUrlFrom(gigUrl, event.images.firstOrNull()),
+                    descriptionOf(event),
+                    lineupFrom(event.artists),
+                    statusOf(event),
+                )
             }
     }
 

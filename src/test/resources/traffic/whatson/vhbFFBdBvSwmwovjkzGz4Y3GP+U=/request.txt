@@ -1,0 +1,3 @@
+GET https://www.barflycamden.com/whatson HTTP/1.1
+
+
