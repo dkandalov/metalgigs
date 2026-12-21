@@ -8,7 +8,9 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.jsoup.select.Elements
+import java.time.LocalDate
 import java.time.Month
+import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -86,3 +88,9 @@ internal fun Elements.widestImageUrl(): String {
 }
 
 internal val monthsByShortName = Month.entries.associateBy { it.getDisplayName(TextStyle.SHORT, Locale.ENGLISH) }
+
+// Why the first card's year is read off today: docs/adr/0010-a-date-is-read-per-venue-and-a-missing-year-is-inferred.md
+internal fun yearOfFirstListed(month: Month, today: LocalDate): Int {
+    val earliest = YearMonth.from(today).minusMonths(1)
+    return if (YearMonth.of(earliest.year, month) < earliest) earliest.year + 1 else earliest.year
+}

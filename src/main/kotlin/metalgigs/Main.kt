@@ -435,7 +435,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
 
     val joinedActs = JoinedActsReadByModel(Chat.Ollama(httpClient(ollamaCallTimeout), SystemPrompt.of(billReadingSystemPrompt)))
     return listOf(
-        CartAndHorsesGigsSource(client, joinedActs, LocalDate.now().year),
+        CartAndHorsesGigsSource(client, joinedActs, LocalDate.now()),
         NewCrossInnGigsSource(client),
         TheBlackHeartGigsSource(client),
         TheUnderworldGigsSource(client),
@@ -444,7 +444,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         BlondiesBreweryTaproomGigsSource(unredirectedClient),
         BlondiesBarGigsSource(unredirectedClient),
         HelgisGigsSource(unredirectedClient),
-        ElectricBallroomGigsSource(client, LocalDate.now().year),
+        ElectricBallroomGigsSource(client, LocalDate.now()),
         ElectricBrixtonGigsSource(client),
         DingwallsGigsSource(client, joinedActs),
         TheGarageGigsSource(pausing(altTicketsPause).then(client), joinedActs),
@@ -462,7 +462,7 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         AlexandraPalaceGigsSource(client, joinedActs),
         PaperDressVintageGigsSource(client, joinedActs),
         WindmillBrixtonGigsSource(client, joinedActs),
-        IslingtonAssemblyHallGigsSource(client, joinedActs, LocalDate.now().year),
+        IslingtonAssemblyHallGigsSource(client, joinedActs, LocalDate.now()),
         BarflyGigsSource(client, joinedActs),
         EventimApolloGigsSource(client),
         OvoArenaGigsSource(client, joinedActs),
@@ -470,8 +470,8 @@ private fun allSources(client: HttpHandler, unredirectedClient: HttpHandler): Li
         TheO2ArenaGigsSource(client, joinedActs),
         BritishAirwaysArcGigsSource(client, joinedActs),
         BushHallGigsSource(client),
-        TheLexingtonGigsSource(client, joinedActs, LocalDate.now().year),
-        NambuccaGigsSource(client, joinedActs, LocalDate.now().year),
+        TheLexingtonGigsSource(client, joinedActs, LocalDate.now()),
+        NambuccaGigsSource(client, joinedActs, LocalDate.now()),
         StrongroomGigsSource(unredirectedClient),
         ShacklewellArmsGigsSource(unredirectedClient),
         TroxyGigsSource(client),

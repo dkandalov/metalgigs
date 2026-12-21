@@ -5,11 +5,12 @@ import metalgigs.scrape.*
 import org.http4k.core.HttpHandler
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import java.time.LocalDate
 import java.time.Month
 
 val islingtonAssemblyHall = Venue(VenueId("islington-assembly-hall"), "Islington Assembly Hall")
 
-class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val year: Int) : GigsSource {
+class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val today: LocalDate) : GigsSource {
     override val venue = islingtonAssemblyHall
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Islington Assembly Hall", client)
 
@@ -17,7 +18,7 @@ class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private v
         val gigs = mutableListOf<Gig>()
         var pageUrl: String? = url
         var pagesFetched = 0
-        var currentYear = year
+        var currentYear = today.year
         var previousMonth: Month? = null
 
         while (pageUrl != null && pagesFetched < maxPages) {
@@ -28,7 +29,7 @@ class IslingtonAssemblyHallGigsSource(private val client: HttpHandler, private v
                 // falls mid-page-4.
                 // Why the year is counted forward: docs/adr/0010-a-date-is-read-per-venue-and-a-missing-year-is-inferred.md
                 val month = monthsByShortName.getValue(item.select(".event__item__date__month").text())
-                if (previousMonth != null && month < previousMonth) currentYear++
+                if (previousMonth == null) currentYear = yearOfFirstListed(month, today) else if (month < previousMonth) currentYear++
                 previousMonth = month
 
                 val link = item.select("a.event__item__title")

@@ -5,16 +5,17 @@ import metalgigs.scrape.*
 import org.http4k.core.HttpHandler
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import java.time.LocalDate
 import java.time.Month
 
 val electricBallroom = Venue(VenueId("electric-ballroom"), "Electric Ballroom")
 
-class ElectricBallroomGigsSource(private val client: HttpHandler, private val year: Int) : GigsSource {
+class ElectricBallroomGigsSource(private val client: HttpHandler, private val today: LocalDate) : GigsSource {
     override val venue = electricBallroom
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Electric Ballroom", client)
 
     private fun gigsListed(): List<Gig> {
-        var currentYear = year
+        var currentYear = today.year
         var previousMonth: Month? = null
 
         return Jsoup.parse(fetchPage(client, url), url)
@@ -22,7 +23,7 @@ class ElectricBallroomGigsSource(private val client: HttpHandler, private val ye
             .mapNotNull { item ->
                 val (day, monthName) = datePattern.find(item.select(".event-date").text())!!.destructured
                 val month = Month.valueOf(monthName.uppercase())
-                if (previousMonth != null && month < previousMonth) currentYear++
+                if (previousMonth == null) currentYear = yearOfFirstListed(month, today) else if (month < previousMonth) currentYear++
                 previousMonth = month
 
                 if (item.select(".buy-share-event a.button").attr("abs:href").startsWith(bongosBingo)) return@mapNotNull null

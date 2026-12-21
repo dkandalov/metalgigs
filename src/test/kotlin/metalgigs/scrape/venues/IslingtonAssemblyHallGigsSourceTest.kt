@@ -2,10 +2,15 @@ package metalgigs.scrape.venues
 
 import metalgigs.*
 import metalgigs.scrape.*
+import org.http4k.core.HttpHandler
+import org.http4k.core.Response
+import org.http4k.core.Status.Companion.OK
 import strikt.api.expectThat
+import strikt.assertions.containsExactly
 import strikt.assertions.hasSize
 import strikt.assertions.isEqualTo
 import strikt.assertions.isTrue
+import java.time.LocalDate
 import kotlin.test.Test
 
 // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
@@ -16,7 +21,7 @@ class IslingtonAssemblyHallGigsSourceTest {
     @Test
     fun `extracts gig events from Islington Assembly Hall's events page, following pagination`() {
         val events = assertScrapesGigs(
-            source = IslingtonAssemblyHallGigsSource(cachedClient(), JoinedActs.keptWhole, year = 2026),
+            source = IslingtonAssemblyHallGigsSource(cachedClient(), JoinedActs.keptWhole, today),
             size = 74,
             first = Gig(
                 GigId(islingtonAssemblyHall.id, GigUrl("https://islingtonassemblyhall.co.uk/events/horsegirl-21st-aug-islington-assembly-hall-london-tickets/")),
@@ -47,6 +52,21 @@ class IslingtonAssemblyHallGigsSourceTest {
         expectThat(events.filter { it.date.year == 2027 }).hasSize(13)
     }
 
+    // The listing opened on "Fri 15 Jan" on 2026-12-21, the venue's last gig of 2026 gone, and all
+    // 49 gigs were logged a year early.
+    @Test
+    fun `dates a listing that opens in January, read in December, in the year to come`() {
+        val html = """
+            <ul>${card("jan-gig", "15", "Jan")}${card("feb-gig", "02", "Feb")}</ul>
+            <div class="event__description"><p>Doors 7pm.</p></div>
+        """.trimIndent()
+        val site: HttpHandler = { Response(OK).body(html) }
+
+        val gigs = IslingtonAssemblyHallGigsSource(site, JoinedActs.keptWhole, LocalDate.of(2026, 12, 21)).latestGigs()
+
+        expectThat(gigs.map { it.date }).containsExactly(GigDate(2027, 1, 15), GigDate(2027, 2, 2))
+    }
+
     // the terms and levy paragraphs are verbatim from a real listing, where they close every one -
     // on the thinnest they were the whole description. The terms one is typed with a leading
     // asterisk on most listings and without it on others, so this has one of each.
@@ -65,7 +85,7 @@ class IslingtonAssemblyHallGigsSourceTest {
             <div class="entry__related"><li class="event__item"><a class="event__item__title">Some Other Gig</a></li></div>
         """.trimIndent()
 
-        val pageText = IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(gigPageOf(html))!!
+        val pageText = IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom metal night, with Kings Of Thrash in support.")).isTrue()
         // who booked the show is the one thing some of these listings say beyond the boilerplate
@@ -84,7 +104,17 @@ class IslingtonAssemblyHallGigsSourceTest {
         val page = gigPageOf("""<div class="event__description"><p>Action! Presents</p><p>Charlotte Wessels – The Obsession</p><p>Plus Special guest Melissa Bonny</p><p>After 16 years as the front woman for Delain, Charlotte Wessels started releasing music under her own name in 2020.</p></div>""")
         val unbilled = gigPageOf("""<div class="event__description"><p>They will be performing the album in its entirety, plus loads of other well-known F Mac classics.</p></div>""")
 
-        expectThat(IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).billedLineup(page)).isEqualTo(Lineup(listOf("Melissa Bonny")))
-        expectThat(IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).billedLineup(unbilled)).isEqualTo(Lineup.none)
+        expectThat(IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, today).billedLineup(page)).isEqualTo(Lineup(listOf("Melissa Bonny")))
+        expectThat(IslingtonAssemblyHallGigsSource(noHttp, JoinedActs.keptWhole, today).billedLineup(unbilled)).isEqualTo(Lineup.none)
     }
+
+    private fun card(slug: String, day: String, month: String) = """
+        <li class="event__item">
+            <a class="event__item__background" data-src="https://islingtonassemblyhall.co.uk/wp-content/uploads/$slug-750x450-c-center.jpg"></a>
+            <span class="event__item__date__numeric">$day</span><span class="event__item__date__month">$month</span>
+            <a class="event__item__title" href="https://islingtonassemblyhall.co.uk/events/$slug/">$slug</a>
+        </li>
+    """
+
+    private val today = LocalDate.of(2026, 8, 21)
 }

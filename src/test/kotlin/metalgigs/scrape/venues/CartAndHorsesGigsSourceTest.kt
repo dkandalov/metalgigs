@@ -10,6 +10,7 @@ import strikt.api.expectThrows
 import strikt.assertions.containsExactly
 import strikt.assertions.isEqualTo
 import strikt.assertions.isTrue
+import java.time.LocalDate
 import kotlin.test.Test
 
 // Why the calendar and the endpoint behind its More: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md
@@ -22,7 +23,7 @@ class CartAndHorsesGigsSourceTest {
     @Test
     fun `extracts gig events from the calendar and the batches behind its More`() {
         val events = assertScrapesGigs(
-            source = CartAndHorsesGigsSource(cachedClient(), JoinedActs.keptWhole, year = 2026),
+            source = CartAndHorsesGigsSource(cachedClient(), JoinedActs.keptWhole, today),
             size = 42,
             first = Gig(
                 GigId(cartAndHorses.id, GigUrl("https://www.cartandhorses.london/news-offers-events/569712-motorwrecked-alice-in-chains-uk-darkmoore/")),
@@ -64,7 +65,7 @@ class CartAndHorsesGigsSourceTest {
             asked,
         )
 
-        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, year = 2026).latestGigs()
+        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(events.map { it.title }).containsExactly(GigTitle("DEC GIG"), GigTitle("JAN GIG"), GigTitle("FEB GIG"))
         expectThat(events.map { it.date }).containsExactly(GigDate(2026, 12, 20), GigDate(2027, 1, 10), GigDate(2027, 2, 1))
@@ -74,6 +75,18 @@ class CartAndHorsesGigsSourceTest {
         )
     }
 
+    @Test
+    fun `dates a calendar that opens in January, read in December, in the year to come`() {
+        val client = calendarClient(
+            listing = entry("Jan", "10", "/news-offers-events/2-jan-gig/", "JAN GIG") + moreFrom(offset = 1),
+            batches = mapOf(1 to entry("Feb", "01", "/news-offers-events/3-feb-gig/", "FEB GIG")),
+        )
+
+        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, LocalDate.of(2026, 12, 21)).latestGigs()
+
+        expectThat(events.map { it.date }).containsExactly(GigDate(2027, 1, 10), GigDate(2027, 2, 1))
+    }
+
     // British Lion's six nights, listed on 2026-11-26 under 13 December alone
     @Test
     fun `dates a run of nights by its first, leaving when it ends out of the title`() {
@@ -81,7 +94,7 @@ class CartAndHorsesGigsSourceTest {
             listing = entry("Dec", "13", "/news-offers-events/1-residency/", """RESIDENCY<br /><small class="until">Until 18th December 2026</small>""") + moreFrom(offset = 1),
         )
 
-        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, year = 2026).latestGigs()
+        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(events.map { it.title to it.date }).containsExactly(GigTitle("RESIDENCY") to GigDate(2026, 12, 13))
     }
@@ -90,7 +103,7 @@ class CartAndHorsesGigsSourceTest {
     fun `takes a gig's poster from the upload its own page links`() {
         val client = calendarClient(listing = entry("Dec", "20", "/news-offers-events/1-dec-gig/", "DEC GIG") + moreFrom(offset = 1))
 
-        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, year = 2026).latestGigs()
+        val events = CartAndHorsesGigsSource(client, JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(events.map { it.posterUrl }).containsExactly(PosterUrl("https://www.useyourlocal.com/imgs/pub_events/default/poster.jpg"))
     }
@@ -99,7 +112,7 @@ class CartAndHorsesGigsSourceTest {
     fun `fails on a calendar with no More under it rather than reading the page as the whole of it`() {
         val client = calendarClient(listing = entry("Dec", "20", "/news-offers-events/1-dec-gig/", "DEC GIG"))
 
-        expectThrows<IllegalStateException> { CartAndHorsesGigsSource(client, JoinedActs.keptWhole, year = 2026).latestGigs() }
+        expectThrows<IllegalStateException> { CartAndHorsesGigsSource(client, JoinedActs.keptWhole, today).latestGigs() }
     }
 
     @Test
@@ -111,7 +124,7 @@ class CartAndHorsesGigsSourceTest {
             <footer>Opening times Mon: 12:00 - 00:00 Cart & Horses 1 Maryland Point</footer>
         """.trimIndent()
 
-        val pageText = CartAndHorsesGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(gigPageOf(html))!!
+        val pageText = CartAndHorsesGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("Doom Night")).isTrue()
         expectThat(pageText.contains("Doom metal night!")).isTrue()
@@ -121,7 +134,7 @@ class CartAndHorsesGigsSourceTest {
 
     @Test
     fun `takes a gig's lineup from a heading that bills its acts`() {
-        val gigs = CartAndHorsesGigsSource(cachedClient(), JoinedActs.keptWhole, year = 2026).latestGigs()
+        val gigs = CartAndHorsesGigsSource(cachedClient(), JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(gigs.first { it.title == GigTitle("VULGARIS + THE SLAUGHTERING + AHREMAN + DEATHSCRIPPTED") }.lineup)
             .isEqualTo(Lineup(listOf("VULGARIS", "THE SLAUGHTERING", "AHREMAN", "DEATHSCRIPPTED")))
@@ -161,4 +174,6 @@ class CartAndHorsesGigsSourceTest {
         """{"ajax_count":{"events":${Regex("<article").findAll(entries).count()}},"view":${jsonString(entries)}}"""
 
     private fun jsonString(text: String) = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\""
+
+    private val today = LocalDate.of(2026, 11, 26)
 }

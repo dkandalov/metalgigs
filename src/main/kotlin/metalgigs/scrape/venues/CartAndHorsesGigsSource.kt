@@ -9,19 +9,21 @@ import org.http4k.core.HttpHandler
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
+import java.time.LocalDate
 
 val cartAndHorses = Venue(VenueId("cart-and-horses"), "Cart & Horses")
 
 // Why the calendar and the endpoint behind its More: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md
-class CartAndHorsesGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val year: Int) : GigsSource {
+class CartAndHorsesGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val today: LocalDate) : GigsSource {
     override val venue = cartAndHorses
     override fun latestGigs(): List<Gig> {
-        var currentYear = year
+        var currentYear = today.year
         var previousMonth: String? = null
 
         return calendarEntries().map { entry ->
             val month = entry.selectFirst(".calendar-list__month")!!.text()
-            if (month == "Jan" && previousMonth != null && previousMonth != "Jan") currentYear++
+            if (previousMonth == null) currentYear = yearOfFirstListed(monthsByShortName.getValue(month), today)
+            else if (month == "Jan" && previousMonth != "Jan") currentYear++
             previousMonth = month
             val heading = entry.selectFirst(".calendar-list__title-text")!!
             val gigUrl = gigUrlFrom(heading.attr("abs:href"), "https://www.cartandhorses.london/")

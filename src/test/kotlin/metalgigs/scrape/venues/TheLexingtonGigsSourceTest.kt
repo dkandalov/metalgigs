@@ -9,6 +9,7 @@ import strikt.api.expectThat
 import strikt.assertions.isEqualTo
 import strikt.assertions.isFalse
 import strikt.assertions.isTrue
+import java.time.LocalDate
 import kotlin.test.Test
 
 // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
@@ -18,7 +19,7 @@ class TheLexingtonGigsSourceTest {
     @Test
     fun `extracts gig events from The Lexington's what's on page`() {
         assertScrapesGigs(
-            source = TheLexingtonGigsSource(cachedClient(), JoinedActs.keptWhole, 2026),
+            source = TheLexingtonGigsSource(cachedClient(), JoinedActs.keptWhole, today),
             size = 74,
             first = Gig(
                 GigId(theLexington.id, GigUrl("https://thelexington.co.uk/event.php?id=3825")),
@@ -44,7 +45,7 @@ class TheLexingtonGigsSourceTest {
     // 15 of the 97 cards listed on 2026-11-25 are club nights, and the venue says which on the card
     @Test
     fun `leaves the venue's club nights off, taking only what it lists as a gig`() {
-        val gigs = TheLexingtonGigsSource(fakeSite(clubCard("White Heat Club", "Sat 16th January")), JoinedActs.keptWhole, 2026).latestGigs()
+        val gigs = TheLexingtonGigsSource(fakeSite(clubCard("White Heat Club", "Sat 16th January")), JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(gigs.map { it.title.value }).isEqualTo(listOf("Wild Pink, newhvn"))
     }
@@ -53,7 +54,7 @@ class TheLexingtonGigsSourceTest {
     @Test
     fun `leaves off a night the venue labels as nothing`() {
         val quiz = unlabelledCard("Lexington Pop Quiz with Paul Guided Missile", "Mon 14th September")
-        val gigs = TheLexingtonGigsSource(fakeSite(quiz), JoinedActs.keptWhole, 2026).latestGigs()
+        val gigs = TheLexingtonGigsSource(fakeSite(quiz), JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(gigs.map { it.title }).isEqualTo(listOf(GigTitle("Wild Pink, newhvn")))
     }
@@ -61,7 +62,7 @@ class TheLexingtonGigsSourceTest {
     @Test
     fun `counts the year forward as the listing crosses into an earlier month`() {
         val january = gigCard(3801, "Sorry", "Sat 16th January")
-        val dates = TheLexingtonGigsSource(fakeSite(january), JoinedActs.keptWhole, 2026).latestGigs().map { it.date }
+        val dates = TheLexingtonGigsSource(fakeSite(january), JoinedActs.keptWhole, today).latestGigs().map { it.date }
 
         expectThat(dates).isEqualTo(listOf(GigDate(2026, 9, 7), GigDate(2027, 1, 16)))
     }
@@ -70,7 +71,7 @@ class TheLexingtonGigsSourceTest {
     @Test
     fun `fails rather than dating a gig on a day its own card contradicts`() {
         val misdated = fakeSite(gigCard(3801, "Sorry", "Fri 16th January"))
-        val failure = runCatching { TheLexingtonGigsSource(misdated, JoinedActs.keptWhole, 2026).latestGigs() }.exceptionOrNull()
+        val failure = runCatching { TheLexingtonGigsSource(misdated, JoinedActs.keptWhole, today).latestGigs() }.exceptionOrNull()
 
         expectThat(failure?.message.orEmpty().contains("no longer lands on the day the card prints")).isTrue()
     }
@@ -102,7 +103,7 @@ class TheLexingtonGigsSourceTest {
             </section>
         """.trimIndent()
 
-        val copy = TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf(html))!!
+        val copy = TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf(html))!!
 
         expectThat(copy).isEqualTo("8PM NEWHVN 9PM WILD PINK Still Coming Down is Wild Pink's sixth studio album. Out now.")
         // the date is already a field, and the price, ticket link and age policy say nothing about the act
@@ -117,14 +118,14 @@ class TheLexingtonGigsSourceTest {
     fun `reads an event page with no copy block as one that said nothing`() {
         val html = """<div class="event-details"><h1 class="serif-heading">Wild Pink, newhvn</h1></div>"""
 
-        expectThat(TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf(html))).isEqualTo("")
+        expectThat(TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf(html))).isEqualTo("")
     }
 
     // Why this copy is no copy: docs/adr/0007-a-description-is-the-gigs-own-copy.md
     @Test
     fun `reads copy that says only that the act plays live as no copy at all`() {
         fun copyOf(paragraph: String) =
-            TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, 2026).eventPageContent(gigPageOf("""<div class="event-details"><div class="event-desc">$paragraph</div></div>"""))
+            TheLexingtonGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf("""<div class="event-details"><div class="event-desc">$paragraph</div></div>"""))
 
         expectThat(copyOf("live")).isEqualTo("")
         expectThat(copyOf("play live")).isEqualTo("")
@@ -172,8 +173,10 @@ class TheLexingtonGigsSourceTest {
 
     @Test
     fun `takes a gig's lineup from a heading that bills its acts`() {
-        val gigs = TheLexingtonGigsSource(cachedClient(), JoinedActs.keptWhole, 2026).latestGigs()
+        val gigs = TheLexingtonGigsSource(cachedClient(), JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(gigs.first { it.title == GigTitle("Razors, Menace, Denizens") }.lineup).isEqualTo(Lineup(listOf("Razors", "Menace", "Denizens")))
     }
+
+    private val today = LocalDate.of(2026, 9, 7)
 }

@@ -5,23 +5,24 @@ import metalgigs.scrape.*
 import org.http4k.core.HttpHandler
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import java.time.LocalDate
 import java.time.Month
 
 val nambucca = Venue(VenueId("nambucca"), "Nambucca")
 
-class NambuccaGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val year: Int) : GigsSource {
+class NambuccaGigsSource(private val client: HttpHandler, private val joinedActs: JoinedActs, private val today: LocalDate) : GigsSource {
     override val venue = nambucca
 
     // Why the year is counted: docs/adr/0010-a-date-is-read-per-venue-and-a-missing-year-is-inferred.md
     override fun latestGigs(): List<Gig> {
-        var currentYear = year
+        var currentYear = today.year
         var previousMonth: Month? = null
 
         return Jsoup.parse(fetchPage(client, url), url)
             .select("ul.events_list li.single_event_list")
             .map { card ->
                 val month = monthsByShortName.getValue(card.attr("data-evmonth"))
-                if (previousMonth?.let { month < it } == true) currentYear++
+                if (previousMonth == null) currentYear = yearOfFirstListed(month, today) else if (month < previousMonth) currentYear++
                 previousMonth = month
                 val gigUrl = gigUrlFrom(card.select("> a").attr("abs:href"), eventsPath)
                 val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value), gigUrl.value)

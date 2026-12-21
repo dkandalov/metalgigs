@@ -1,6 +1,6 @@
 # 10. A date is read per venue, only ever the start date, and a year the listing never writes is inferred
 
-Accepted. Recorded 2026-08-25, describing the date handling across `scrape/venues`. Amended 2026-11-04: what this says of DHP describes a source ADR 14 retired. Amended 2026-11-15: Nambucca added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added.
+Accepted. Recorded 2026-08-25, describing the date handling across `scrape/venues`. Amended 2026-11-04: what this says of DHP describes a source ADR 14 retired. Amended 2026-11-15: Nambucca added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added. Amended 2026-12-21: a counted year starts from the first card's month, not from today's year.
 
 ## Context
 
@@ -37,13 +37,22 @@ suffixes are discarded everywhere.
 **Only the start date is used** wherever a listing writes a range - Alexandra Palace, Eventim Apollo,
 Roundhouse and The O2 all do.
 
-Two shapes of missing year are inferred, both from the listing's own order rather than from today:
+Two shapes of missing year are inferred, both from the listing's own order, today settling only where a count
+starts:
 
 **A year counted forward.** Cart & Horses, Electric Ballroom, Islington Assembly Hall, The Lexington and
 Nambucca print no year at all. Gigs are listed in date order, so the year increments as the listing crosses back into an
 earlier month. At
 Islington Assembly Hall the pages continue that order, so the count carries across pages rather than
 restarting - the boundary falls mid-page-4.
+
+The count starts at the first card, whose month is taken as the first such month no earlier than the month
+before today's (`yearOfFirstListed`). A listing opening on "Fri 15 Jan" on 21 December is next January's, and
+one still showing last night's gig on the first of a month is not put a year off. Until 2026-12-21 the count
+started from today's year whatever the first card said, which holds only while the venue still has a gig left
+this year: that morning Islington Assembly Hall's last gig of 2026 had been played, its listing opened on
+January, and all 49 of its gigs were logged a year early and dropped off the published page.
+`NothingSoonCheck` said so, as a note under the scrape.
 
 The Lexington is the one listing that can check the count it made, and does: its cards print the weekday
 ("Sun 6th September · 7pm"), which the inferred year either lands on or does not. That closes the gap this
@@ -85,12 +94,15 @@ now. Reading a venue's "on sale soon" strip leaves the same mark.
 The year inference depends on the listing staying in date order; a venue reordering its cards would date gigs a
 year out, and `NothingSoonCheck` is what would say so - except at The Lexington, where the card's own weekday
 says so first, and says it against the gig rather than against the listing. A multi-night run is one gig, dated from its first
-night. Every parser here is a venue-specific fact a redesign invalidates, and the quoted format is what a
+night. A counted listing whose first gig is eleven months off is read as last month's, and one still showing a
+gig from two months back as ten months ahead; neither has been seen. Every parser here is a venue-specific fact a redesign invalidates, and the quoted format is what a
 reader checks against the live page.
 
 ## Alternatives rejected
 
 **Parsing a human date where the site carries a machine one** - `data-chron` and `datetime` are the site's own
-answer. **Inferring a year from today** - the listings reach eighteen months ahead at OVO and to June 2027 at
-The Garage, so only the listing's order settles it. **Taking the year a range writes** - it is the end date's.
+answer. **Inferring every year from today** - the listings reach eighteen months ahead at OVO and to June 2027 at
+The Garage, so only the listing's order settles any card but the first. **Starting a count from today's year** -
+it is right until the venue's last gig of the year has gone, and then wrong for every card until 1 January.
+**Taking the year a range writes** - it is the end date's.
 **Waiting for the new-year case** - it would be noticed as wrong dates on the published page.

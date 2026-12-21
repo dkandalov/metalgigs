@@ -6,6 +6,7 @@ import strikt.api.expectThat
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNull
 import strikt.assertions.isTrue
+import java.time.LocalDate
 import kotlin.test.Test
 
 // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
@@ -14,7 +15,7 @@ class ElectricBallroomGigsSourceTest {
     @Test
     fun `extracts gig events from Electric Ballroom whats-on page`() {
         val gigs = assertScrapesGigs(
-            source = ElectricBallroomGigsSource(cachedClient(), year = 2026),
+            source = ElectricBallroomGigsSource(cachedClient(), today),
             size = 87,
             first = Gig(
                 GigId(electricBallroom.id, GigUrl("https://electricballroom.co.uk/lion-babe/")),
@@ -61,7 +62,7 @@ class ElectricBallroomGigsSourceTest {
             <footer><a>Facebook</a></footer>
         """.trimIndent()
 
-        val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(gigPageOf(html))!!
+        val pageText = ElectricBallroomGigsSource(noHttp, today).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText).isEqualTo("Doom metal night!")
     }
@@ -77,7 +78,7 @@ class ElectricBallroomGigsSourceTest {
         phrasings.forEach { policy ->
             val html = """<div class="article-content"><p>Doom metal night!</p><p>$policy</p></div>"""
 
-            val pageText = ElectricBallroomGigsSource(noHttp, year = 2026).eventPageContent(gigPageOf(html))!!
+            val pageText = ElectricBallroomGigsSource(noHttp, today).eventPageContent(gigPageOf(html))!!
 
             expectThat(pageText).isEqualTo("Doom metal night!")
         }
@@ -87,9 +88,11 @@ class ElectricBallroomGigsSourceTest {
     // redesign would leave no .article-content at all - only the second is a selector failure
     @Test
     fun `tells an empty Electric Ballroom content block from a missing one`() {
-        val source = ElectricBallroomGigsSource(noHttp, year = 2026)
+        val source = ElectricBallroomGigsSource(noHttp, today)
 
         expectThat(source.eventPageContent(gigPageOf("""<div class="article-content">   </div>"""))).isEqualTo("")
         expectThat(source.eventPageContent(gigPageOf("<article><h1>Doom Night</h1></article>"))).isNull()
     }
+
+    private val today = LocalDate.of(2026, 8, 13)
 }

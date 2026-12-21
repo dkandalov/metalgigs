@@ -11,6 +11,10 @@ import org.http4k.core.Status.Companion.OK
 import strikt.api.expectThat
 import strikt.assertions.contains
 import strikt.assertions.isEqualTo
+import java.time.LocalDate
+import java.time.Month.AUGUST
+import java.time.Month.DECEMBER
+import java.time.Month.JANUARY
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 
@@ -72,5 +76,19 @@ class GigsSourceTest {
             expectThat(assertFailsWith<IllegalStateException> { posterUrlFrom(GigUrl("https://example.com/gig"), missing) }.message.orEmpty())
                 .contains("https://example.com/gig")
         }
+    }
+
+    // Islington Assembly Hall's listing opened on "Fri 15 Jan" on 2026-12-21, its last gig of 2026 gone
+    @Test
+    fun `dates a listing's first card in the year to come once its month is behind today's`() {
+        expectThat(yearOfFirstListed(JANUARY, LocalDate.of(2026, 12, 21))).isEqualTo(2027)
+        expectThat(yearOfFirstListed(DECEMBER, LocalDate.of(2026, 12, 21))).isEqualTo(2026)
+        expectThat(yearOfFirstListed(AUGUST, LocalDate.of(2026, 8, 21))).isEqualTo(2026)
+    }
+
+    @Test
+    fun `dates a first card from the month just gone as a gig still listed, not one a year off`() {
+        expectThat(yearOfFirstListed(JANUARY, LocalDate.of(2027, 2, 1))).isEqualTo(2027)
+        expectThat(yearOfFirstListed(DECEMBER, LocalDate.of(2027, 1, 1))).isEqualTo(2026)
     }
 }

@@ -10,6 +10,7 @@ import strikt.assertions.containsExactly
 import strikt.assertions.isEqualTo
 import strikt.assertions.isNull
 import strikt.assertions.isTrue
+import java.time.LocalDate
 import kotlin.test.Test
 
 // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
@@ -22,7 +23,7 @@ class NambuccaGigsSourceTest {
     fun `extracts gig events from Nambucca's upcoming events page`() {
         val poster = PosterUrl("https://nambuccalondon.co.uk/wp-content/uploads/2026/11/860224164_1785884910211993_1942222572879509274_n-1.jpg")
         val events = assertScrapesGigs(
-            source = NambuccaGigsSource(cachedClient(), JoinedActs.keptWhole, year = 2026),
+            source = NambuccaGigsSource(cachedClient(), JoinedActs.keptWhole, today),
             size = 14,
             first = Gig(
                 GigId(nambucca.id, GigUrl("https://nambuccalondon.co.uk/js_events/some-weird-sin-simon-and-mauro-dj-set/")),
@@ -62,10 +63,27 @@ class NambuccaGigsSourceTest {
         """.trimIndent()
         val fakeClient: HttpHandler = { Response(OK).body(html) }
 
-        val events = NambuccaGigsSource(fakeClient, JoinedActs.keptWhole, year = 2026).latestGigs()
+        val events = NambuccaGigsSource(fakeClient, JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(events.map { it.date })
             .containsExactly(GigDate(2026, 12, 12), GigDate(2027, 1, 23), GigDate(2027, 3, 20))
+    }
+
+    @Test
+    fun `dates a listing that opens in January, read in December, in the year to come`() {
+        val html = """
+            <ul class="events_list">
+                ${card("jan-gig", "Jan", 23)}
+                ${card("mar-gig", "Mar", 20)}
+            </ul>
+            <div class="event_right"><img itemprop="image" src="https://example.com/poster.jpg"></div>
+            <div itemprop="description">Doom night, doors 7pm.</div>
+        """.trimIndent()
+        val fakeClient: HttpHandler = { Response(OK).body(html) }
+
+        val events = NambuccaGigsSource(fakeClient, JoinedActs.keptWhole, LocalDate.of(2026, 12, 21)).latestGigs()
+
+        expectThat(events.map { it.date }).containsExactly(GigDate(2027, 1, 23), GigDate(2027, 3, 20))
     }
 
     // Kate Gore's page, its video and its artwork side by side
@@ -79,7 +97,7 @@ class NambuccaGigsSourceTest {
             </div>
         """.trimIndent())
 
-        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).posterOn(page))
+        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, today).posterOn(page))
             .isEqualTo("https://nambuccalondon.co.uk/wp-content/uploads/2026/10/s.png")
     }
 
@@ -94,7 +112,7 @@ class NambuccaGigsSourceTest {
             </div>
         """.trimIndent())
 
-        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).posterOn(page))
+        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, today).posterOn(page))
             .isEqualTo("https://i.ytimg.com/vi/CtM4L4M8Pyk/hqdefault.jpg")
     }
 
@@ -102,7 +120,7 @@ class NambuccaGigsSourceTest {
     fun `finds no poster on a page with neither artwork nor video`() {
         val page = gigPageOf("""<img src="https://nambuccalondon.co.uk/wp-content/uploads/2026/07/title-1.png" class="custom-logo"><div class="event_right"></div>""")
 
-        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).posterOn(page)).isNull()
+        expectThat(NambuccaGigsSource(noHttp, JoinedActs.keptWhole, today).posterOn(page)).isNull()
     }
 
     @Test
@@ -121,7 +139,7 @@ class NambuccaGigsSourceTest {
             <footer>Copyright © 2026 Nambucca</footer>
         """.trimIndent()
 
-        val pageText = NambuccaGigsSource(noHttp, JoinedActs.keptWhole, year = 2026).eventPageContent(gigPageOf(html))!!
+        val pageText = NambuccaGigsSource(noHttp, JoinedActs.keptWhole, today).eventPageContent(gigPageOf(html))!!
 
         expectThat(pageText.contains("as part of The Misery Tour!")).isTrue()
         expectThat(pageText.contains("CRY-99 (emo gaze-pop)")).isTrue()
@@ -142,8 +160,10 @@ class NambuccaGigsSourceTest {
 
     @Test
     fun `takes a gig's lineup from a heading that bills its acts`() {
-        val gigs = NambuccaGigsSource(cachedClient(), JoinedActs.keptWhole, year = 2026).latestGigs()
+        val gigs = NambuccaGigsSource(cachedClient(), JoinedActs.keptWhole, today).latestGigs()
 
         expectThat(gigs.first { it.title == GigTitle("My Endless Winter + CRY-99") }.lineup).isEqualTo(Lineup(listOf("My Endless Winter", "CRY-99")))
     }
+
+    private val today = LocalDate.of(2026, 11, 20)
 }
