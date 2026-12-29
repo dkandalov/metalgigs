@@ -1,8 +1,9 @@
+| Union Chapel | nothing | the listing's data names each poster by its Directus asset id, and the card's own url asks for it 782 square without enlarging: on 2026-12-23 a 1593x1200 upload came back 782x782, an 846x482 one 782x482 and a 360x360 one as it was |
 # 9. A poster is taken at the largest size the listing already knows about, without another request
 
 Accepted. Recorded 2026-08-25, describing the poster handling across `scrape/venues`. Amended 2026-09-18: a
 Squarespace venue's poster is the image block in the gig's own copy, its card's thumbnail being the venue's
-featured image rather than the night's artwork. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-15: Nambucca added. Amended 2026-11-25: British Airways ARC added. Amended 2026-11-26: Cart & Horses added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added.
+featured image rather than the night's artwork. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-15: Nambucca added. Amended 2026-11-25: British Airways ARC added. Amended 2026-11-26: Cart & Horses added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added. Amended 2026-12-23: Union Chapel's site was rebuilt.
 
 ## Context
 
@@ -37,7 +38,7 @@ thumbnail from its own container, `.event-image` also holding an empty `img` for
 **Eventim Apollo** takes the first `<picture>`, the narrow-breakpoint one being a generic house image on some
 listings.
 
-Where a poster is not an `img`: a CSS `background-image` at Union Chapel, Scala, Electric Ballroom and Paper
+Where a poster is not an `img`: a CSS `background-image` at Scala, Electric Ballroom and Paper
 Dress Vintage; a lazy-loaded `data-src` on an anchor's background at Islington Assembly Hall, with no `src`
 until the theme's JavaScript runs; `data-image` at Squarespace venues, whose Events List block resolves `src`
 eagerly on some sites and not others.

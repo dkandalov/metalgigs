@@ -1,3 +1,0 @@
-GET https://unionchapel.org.uk/whats-on HTTP/1.1
-
-

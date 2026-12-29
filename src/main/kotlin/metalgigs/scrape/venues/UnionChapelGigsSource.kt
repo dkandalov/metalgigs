@@ -1,5 +1,10 @@
 package metalgigs.scrape.venues
 
+import com.ubertob.kondor.json.jsonnode.JsonNodeArray
+import com.ubertob.kondor.json.jsonnode.JsonNodeNumber
+import com.ubertob.kondor.json.jsonnode.JsonNodeObject
+import com.ubertob.kondor.json.jsonnode.JsonNodeString
+import com.ubertob.kondor.json.jsonnode.parseJsonNode
 import metalgigs.*
 import metalgigs.scrape.*
 import org.http4k.core.HttpHandler
@@ -13,58 +18,74 @@ class UnionChapelGigsSource(private val client: HttpHandler, private val joinedA
     override fun latestGigs() = gigsListed().withLineupsOnDiceAt("Union Chapel", client)
 
     private fun gigsListed() =
-        Jsoup.parse(fetchPage(client, url), url)
-            // every card carries its own sortable timestamp for the page's client-side sorting,
-            // which beats parsing the human date ("Thu 27 May 2027") printed alongside it
-            .select(".item[data-chron]")
-            .map { item ->
-                // matched on the path, since the other link on a card goes to whichever external
-                // ticketing site that gig happens to sell through
-                val gigUrl = gigUrlFrom(item.select("a[href*=/whats-on/]").attr("abs:href"), "https://unionchapel.org.uk/whats-on/")
-                val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value), gigUrl.value)
-                Gig(
-                    GigId(venue.id, gigUrl),
-                    // each card prints its title twice, once for the card and once for the hover
-                    // panel inside it, so this takes the first rather than both concatenated
-                    GigTitle(item.select(".card-title").first()!!.text()),
-                    GigDate(item.attr("data-chron").substringBefore(' ')),
-                    posterUrlFrom(gigUrl, backgroundImageUrlPattern.find(item.select(".card-image").attr("style"))?.groupValues?.get(1)),
-                    descriptionFrom(eventPageContent(eventPage), gigUrl),
-                    billedLineup(eventPage),
-                    status = null,
-                )
-            }
+        eventsListed(Jsoup.parse(fetchPage(client, url), url)).map { event ->
+            val gigUrl = GigUrl("$url/${event.slug}")
+            val eventPage = Jsoup.parse(fetchPage(client, gigUrl.value), gigUrl.value)
+            Gig(
+                GigId(venue.id, gigUrl),
+                titleFrom(event.name),
+                GigDate(event.startDate),
+                posterUrlFrom(gigUrl, event.imageId?.let(::cardImageUrl)),
+                descriptionFrom(eventPageContent(eventPage), gigUrl),
+                billedLineup(eventPage),
+                status = null,
+            )
+        }
 
-    private val url = "https://unionchapel.org.uk/whats-on"
+    private val url = "https://unionchapel.org.uk/venue/whats-on"
 
-    // e.g. background-image:url("...") - the poster is a css background rather than an img element
-    private val backgroundImageUrlPattern = Regex("""url\("([^"]+)"\)""")
+    // Why the poster is asked for this way: docs/adr/0009-a-poster-is-taken-at-the-size-the-source-already-has.md
+    private fun cardImageUrl(imageId: String) =
+        "https://unionchapel.pazaz.studio/assets/$imageId?format=webp&withoutEnlargement=true&width=782&height=782&quality=80"
+
+    // Why the page's embedded data is read: docs/adr/0008-a-venue-is-read-from-the-surface-its-own-page-reads-from.md
+    internal fun eventsListed(page: Document): List<ListedEvent> {
+        val data = page.selectFirst("script#__NUXT_DATA__")?.data()
+            ?: error("No __NUXT_DATA__ on $url - the listing no longer embeds its events")
+        val values = (parseJsonNode(data).orThrow() as JsonNodeArray).elements.toList()
+        fun JsonNodeObject.text(field: String) =
+            ((_fieldMap[field] as? JsonNodeNumber)?.let { values[it.num.toInt()] } as? JsonNodeString)?.text
+        fun JsonNodeObject.required(field: String) =
+            text(field) ?: error("An event in the data on $url has no $field - its shape has changed")
+
+        val events = values.filterIsInstance<JsonNodeObject>()
+            .filter { "slug" in it._fieldMap && "start_date" in it._fieldMap }
+            .map { ListedEvent(it.required("name"), it.required("slug"), it.required("start_date"), it.text("image_thumbnail")) }
+        check(events.isNotEmpty()) { "No events in the data on $url - its shape has changed" }
+        return events
+    }
+
+    internal data class ListedEvent(val name: String, val slug: String, val startDate: String, val imageId: String?)
 
     // Why the copy is scoped this way: docs/adr/0007-a-description-is-the-gigs-own-copy.md
     private val venueSections = Regex(
-        """^(book for a pre-show dinner|more information|for accessibility|the venue is seating only)""",
+        """^(book for a pre-show dinner|margins early dinners info|please note that margins|more information|for accessibility|the venue is seating only)""",
         RegexOption.IGNORE_CASE,
     )
     private val ticketingNotes = Regex(
-        """book now button above|set ticket reminder|scroll down for info on reserving""",
+        """book now button above|set ticket reminder|scroll down\W+for info""",
         RegexOption.IGNORE_CASE,
     )
 
     // A promoter types the bill as subheadings under the gig's name, one for "plus very special
     // guests" and the next for who they are, so the run of them is read as one line.
     internal fun billedLineup(page: Document): Lineup {
-        val underTheName = page.select("article.pt-4").firstOrNull()?.children().orEmpty()
-            .dropWhile { it.tagName() != "h1" }.drop(1)
+        val underTheName = page.select("$copyColumn > .prose-content").firstOrNull()?.children().orEmpty()
+            .dropWhile { !it.`is`("h2.h1") }.drop(1)
             .takeWhile { it.tagName() == "h3" }
+            .filterNot { ticketingNotes.containsMatchIn(it.text()) }
         return lineupBilledBy(underTheName.joinToString(" ") { it.text() }, joinedActs)
     }
 
     internal fun eventPageContent(page: Document) =
-        page.selectOrNull("article.pt-4") { article ->
-            val ownCopy = article.children()
+        page.selectOrNull(copyColumn) { column ->
+            val ownCopy = column.select("> .prose-content").flatMap { it.children() }
                 .takeWhile { !venueSections.containsMatchIn(it.text().trim()) }
                 .filterNot { ticketingNotes.containsMatchIn(it.text()) }
                 .joinToString(" ") { it.text() }
-            "$ownCopy ${page.select(".sidebar").text()}".trim()
+            "$ownCopy ${page.select("""#info aside h3:matchesOwn(^\s*When\s*$) + .prose-content""").text()}".trim()
         }
+
+    // The aside beside it holds blocks of the same class, so the column is named by where it sits.
+    private val copyColumn = "#info > div > div"
 }

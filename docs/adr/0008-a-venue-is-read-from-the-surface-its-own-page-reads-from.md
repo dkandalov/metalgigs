@@ -1,6 +1,7 @@
+| Union Chapel | the `__NUXT_DATA__` script on `/venue/whats-on` | the site rebuilt on Nuxt renders 36 cards and pages the rest in the browser, out of the data it embeds for hydration - 105 events on 2026-12-23. `?page=` is ignored, the Directus instance the site is built from answers 403, and the old `/whats-on` a 404, which failed the venue on 2026-12-23. The data is one flat array in which an object's values are the indexes their text sits at, so an event is any object there with a `slug` and a `start_date` |
 # 8. A venue is read from the surface its own page reads from, and paged by the link the page follows
 
-Accepted. Recorded 2026-08-25, describing the listing sources under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14); what this says of DHP's paging describes the retired source. Amended 2026-11-25: British Airways ARC added. Amended 2026-11-26: Cart & Horses added. Amended 2026-11-26: The Shacklewell Arms added to Dice's venues. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added to Dice's venues. Amended 2026-11-26: New River Studios added. Amended 2026-11-26: Oslo Hackney added to AltTickets' venues.
+Accepted. Recorded 2026-08-25, describing the listing sources under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14); what this says of DHP's paging describes the retired source. Amended 2026-11-25: British Airways ARC added. Amended 2026-11-26: Cart & Horses added. Amended 2026-11-26: The Shacklewell Arms added to Dice's venues. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added to Dice's venues. Amended 2026-11-26: New River Studios added. Amended 2026-11-26: Oslo Hackney added to AltTickets' venues. Amended 2026-12-23: Union Chapel's site was rebuilt.
 
 ## Context
 
@@ -61,8 +62,7 @@ does a name only we use ("Blondies Bar" for Dice's "Blondies"). Nor is a match t
 "EartH" on 2026-11-26 it answered 64 events there and Pitchfork's Dalston Takeover at "Various Venues: EartH,
 Shacklewell Arms, The Victoria, Cafe OTO, St Matthias Church", as Roundhouse's answers one at "Various Venues,
 Camden", so EartH keeps only what Dice files under its name and nothing else. AMG's site path is the venue id with dashes
-dropped, and only that - an Academy2 event names its own room, whose slug is no page. Union Chapel's cards
-carry their own sortable timestamp, which beats parsing the human date beside it.
+dropped, and only that - an Academy2 event names its own room, whose slug is no page.
 
 ### Paging follows the listing's own next link
 

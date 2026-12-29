@@ -1,6 +1,6 @@
 # 7. A description is the gig's own copy, scoped per venue, and cut by wording where markup will not do
 
-Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added. Amended 2026-12-15: The O2's copy block is optional, and OVO Arena's taken to be. Amended 2026-12-16: AltTickets strips a sold out gig's page.
+Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added. Amended 2026-12-15: The O2's copy block is optional, and OVO Arena's taken to be. Amended 2026-12-16: AltTickets strips a sold out gig's page. Amended 2026-12-23: Union Chapel's site was rebuilt.
 
 ## Context
 
@@ -35,7 +35,7 @@ the gigs it books without copy.
 | Squarespace | `.eventitem-column-content` less its button blocks | `article.eventitem` holds the date twice over, the postal address, Calendar and ICS links - longer than some blurbs; inside the column, a ticket button ("buy tickets" at The Black Heart, "TICKETS" at The Dome) is the whole text of a page whose promoter wrote nothing, so two such gigs carried one description word for word (2026-09-15) |
 | AltTickets | what follows `Event Information` in `.information.venue article`, plus the `Performing Artist(s)` block | the same article goes on to the ticket limit, the venue's address, its accessibility policy and how to claim a companion ticket, as bare text nodes among the headings, so the copy is walked node by node and stops at the bill or the address. A gig not on sale has no such article, and says "This event is not on sale yet" instead. Nor has one whose tickets have gone, on the night of the show or the day before, which failed The Garage's listing on four scrapes and Oslo Hackney's on two between 2026-12-05 and 2026-12-13. The one such page kept, Boston Manor's on 2026-12-13, held the heading and a "Sold Out" banner in `.tickets` where the tickets were, so any banner there is read as a page that said nothing, whatever it says. A url whose gig has gone answers 200 with "Sorry, we couldn't find the event you were looking for" and neither of these, and is still no copy found |
 | The Underworld | `article.event` less its footer | the sitewide "other events" widget |
-| Union Chapel | the article's children up to the first venue heading, plus the sidebar | see below |
+| Union Chapel | the copy column's blocks up to the first venue heading, plus the "When" box beside it | see below |
 | Scala | the lineup header box plus everything after "About &lt;artist&gt;" | see below |
 | Bush Hall | the event detail column, cut to its narratives section | See Tickets fills the same column with price rows, a low-income ticket FAQ, an accessibility link and the basket; the section's own header ("More information about X tickets") is See Tickets' words rather than the gig's |
 | The Lexington | the stage times and `.event-desc` of `.event-details` | the date and price sit in `.info-rows`, the ticket link in `.btn-row`, the venue's 18+ line in `.id-note`, and every page closes with a rail of its next five nights, other gigs' titles among them. The copy block is taken from the container holding it, the stage times beside it being rendered only where there are some |
@@ -61,7 +61,12 @@ Where markup cannot tell the difference, the cut is **by wording**:
 - **Union Chapel** has copy and venue sections as flat siblings, told apart only by each heading. Across six
   listings everything from "Book For A Pre-Show Dinner" on is the same ~1,850 characters of cafe, bar and
   access policy, longer than most gigs' copy. Remaining ticketing instructions sit *among* the copy, so they
-  go line by line.
+  go line by line. The site rebuilt by 2026-12-23 kept that copy as it was typed, in a column of `#info`
+  beside an aside, and the venue's part now opens with "Margins Early Dinners Info" on some pages and "Please
+  note that Margins will not be running before this event" on others. The aside's "When" box - date, doors,
+  curfew, age - stands where the sidebar did; its Accessibility box was the same one line on each page read. The
+  column is taken rather than the block inside it, so a page whose promoter wrote nothing reads as blank
+  rather than as a selector that stopped matching.
 - **Scala** leads with ticketing and access furniture and closes with calendar links; the copy follows the
   "About" heading on every listing read. Its date line goes with the furniture - the date is already a field,
   and as prose only reads as a second date.

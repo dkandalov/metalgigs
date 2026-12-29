@@ -1,6 +1,6 @@
 # 10. A date is read per venue, only ever the start date, and a year the listing never writes is inferred
 
-Accepted. Recorded 2026-08-25, describing the date handling across `scrape/venues`. Amended 2026-11-04: what this says of DHP describes a source ADR 14 retired. Amended 2026-11-15: Nambucca added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added. Amended 2026-12-21: a counted year starts from the first card's month, not from today's year.
+Accepted. Recorded 2026-08-25, describing the date handling across `scrape/venues`. Amended 2026-11-04: what this says of DHP describes a source ADR 14 retired. Amended 2026-11-15: Nambucca added. Amended 2026-11-26: Troxy added. Amended 2026-11-26: New River Studios added. Amended 2026-12-21: a counted year starts from the first card's month, not from today's year. Amended 2026-12-23: Union Chapel's site was rebuilt.
 
 ## Context
 
@@ -15,8 +15,8 @@ within one venue, and month abbreviation is inconsistent within one page.
 Each source parses its venue's format, quoted in the comment beside the pattern, and takes what the site gives
 over what it prints:
 
-- **Union Chapel** reads each card's sortable `data-chron`, put there for client-side sorting, rather than
-  parsing "Thu 27 May 2027" beside it.
+- **Union Chapel** reads each event's `start_date`, an ISO date in the data its listing embeds (ADR 8), rather
+  than parsing "Wed, 6 Jan 2027" on the card.
 - **Windmill Brixton** reads the date from the event's path, Music Glue putting it at the front of every url,
   a card printing "Sun, Aug 16" with no year near it.
 - **Paper Dress Vintage** reads the year off the `data-event-month` attribute wrapping each month's cards.
