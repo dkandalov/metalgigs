@@ -83,5 +83,6 @@ else
 fi
 
 # pushes any earlier unpushed commits too, not just this run's - that's the intent, and it's a
-# no-op when there's nothing ahead of the remote
-git push
+# no-op when there's nothing ahead of the remote. Git has no stall timeout of its own: a push whose
+# connection dropped waited 79 minutes on 2027-01-01, holding caffeinate and launchd's one instance.
+git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 push
