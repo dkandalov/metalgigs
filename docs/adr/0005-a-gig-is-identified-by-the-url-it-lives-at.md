@@ -7,7 +7,8 @@ Gigantic's ticket over any other. Amended 2026-11-04: AltTickets replaced DHP (A
 source can read a page served with a 200 as the venue saying not found. Amended 2026-11-22: a night a venue lists
 twice under one title is paired while both urls are still listed. Amended 2026-11-28: so is one listed twice under
 a rewritten title, where its picture was uploaded again. Amended 2026-11-28: a deleted page nothing
-stands in for is recorded as withdrawn.
+stands in for is recorded as withdrawn. Amended 2027-01-01: a night on the page twice under one description
+is named, and nothing is paired.
 
 ## Context
 
@@ -183,6 +184,17 @@ which its source skips on purpose, and five The Grace's from before it was read 
 every run, they would teach whoever reads the column to skip it. Tonight's gig is left out of that half for
 the reason it is never withdrawn. The second half is read from every gig held, since a gig a venue lists is
 always logged and one the log won't hold is a replacement standing where it shouldn't.
+
+A third thing is named from the page alone: a night it shows twice. Nambucca published its 2027-03-20 night
+again on 2026-12-01 as "Fallen Rituals, Nambucca London, 20/3/27" beside "Fallen Rituals Tour" and went on
+listing both - titles sharing exactly 0.40 of their words, under two different pictures, so neither rule for
+a night listed twice saw it. The two descriptions differ by one opening sentence. So two gigs on the page for
+one night with a poster url each, the shorter description nearly all found in the longer (ADR 4), are named
+as one night shown twice. The poster is what keeps sittings out, as it does above: a matinee and its evening
+share 0.88 to 1.00 of their copy and one poster url. The title is not asked: seven pairs of one gig under two urls share 0.9 of
+their copy and under 0.4 of their titles. It is said rather than paired because one such night has been seen, and it
+is settled by hand: a genre override takes one of the two off the page and the line stops. Cart and Horses'
+relistings rewrote their copy (0.06 to 0.34 shared), so this finds nothing the picture rule does.
 
 ## Consequences
 

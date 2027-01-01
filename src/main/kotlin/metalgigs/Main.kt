@@ -188,6 +188,9 @@ private fun disagreementsAfter(log: GigsLog, listings: Map<VenueId, List<Gig>>, 
         .onEach { (venueId, disagreement) ->
             disagreement.unlisted.forEach { println("  ${venueWithId(venueId)} no longer lists ${it.id.url}, which is still on the page") }
             disagreement.hidden.forEach { println("  ${venueWithId(venueId)} lists ${it.id.url}, which the log doesn't hold") }
+            disagreement.shownTwice.forEach { (one, other) ->
+                println("  ${venueWithId(venueId)} has ${one.date} on the page twice under one description, as ${one.id.url} and ${other.id.url}")
+            }
         }
 }
 
@@ -272,7 +275,8 @@ private fun problemsByVenue(
         corrections.replacements.groupingBy { it.replaced.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) relisted" } +
         corrections.withdrawals.groupingBy { it.id.venueId }.eachCount().map { (venueId, count) -> venueId to "$count gig(s) withdrawn" } +
         disagreements.filterValues { it.unlisted.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.unlisted.size} gig(s) on the page no longer listed" } +
-        disagreements.filterValues { it.hidden.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.hidden.size} listed gig(s) not held" }
+        disagreements.filterValues { it.hidden.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.hidden.size} listed gig(s) not held" } +
+        disagreements.filterValues { it.shownTwice.isNotEmpty() }.map { (venueId, it) -> venueId to "${it.shownTwice.size} night(s) on the page twice" }
     ).groupBy({ it.first }, { it.second })
 
 // Scoped by venue and forced the way scrape is, and for the same reason: a source that has changed

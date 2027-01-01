@@ -2,7 +2,8 @@
 
 Accepted. Recorded 2026-08-25, describing the constants in `validate/GigValidation.kt` and `scrape/GigCorrection.kt`.
 Amended 2026-11-22: what an identical title finds among gigs still listed. Amended 2026-11-28: what a picture
-uploaded again adds to 0.4 among gigs still listed.
+uploaded again adds to 0.4 among gigs still listed. Amended 2027-01-01: how much copy a night shown twice
+shares, in `scrape/ListingAgreement.kt`.
 
 ## Context
 
@@ -26,6 +27,7 @@ and how far the number sits from both the real data and the bug it catches.
 | `CONTAMINATED_WORD_FRACTION` | 0.5 | bugs clustered 0.91-1.00; a venue with only a recurring disclaimer sat at 0.76 |
 | `DAYS_A_LISTING_REACHES_INTO` | 14 | Roundhouse's soonest gig 18 days off with nothing wrong; real gaps of 32, 28, 27, 26 |
 | `LEAST_SIMILAR_TITLE` | 0.4 | real moves scored 0.44, 0.60, 0.86; nearest false pair 0.33 (1874 gigs, 2026-08-21) |
+| `LEAST_COPY_SHARED` | 0.9 | Nambucca's night listed twice 1.00; nearest pair of separate events listed together with a poster url each 0.71 (5273 gigs ever held, 2027-01-01) |
 
 **A cap is set where a bug cannot land near it.** A selector that swallowed a card or a page lands far
 beyond any title or description a promoter writes, so the margin between 103 and 200, or 7492 and 10,000,
@@ -54,6 +56,15 @@ Where a number cannot separate the cases, the answer is a different question rat
   each with a poster url of its own and the same pixels behind it. So 0.4 pairs a still-listed night only
   alongside a picture uploaded again (ADR 5), which takes the number out of the separating and leaves it
   ruling out a placeholder uploaded per gig.
+- *Shared copy cannot find a sitting.* It is measured as the share of the shorter description's five-word runs
+  the longer one holds too, a description under ten runs saying nothing. On 2027-01-01, of the pairs on one
+  night with a poster url each, 41 shared 0.9 or more: 25 the log already held as one gig and 16 it did not,
+  those being Nambucca's, bills Windmill Brixton rewrote, Barfly's gigs under dice.fm's url and its own, and
+  Union Chapel sittings at 0.90 and 0.91 pairing a url from before its site was rebuilt with one from after,
+  which no scrape listed together. Separate events listed together reached 0.71 (indigo at The O2's show and
+  its afterparty), then 0.59 and below for a festival's strands. But sittings under one poster url share 0.88
+  to 1.00, so the number separates nothing without the poster, and which pairs were listed together was read
+  off the pairs by hand, the log not recording it.
 - *A count cannot find a placeholder poster.* 20 sits deliberately above Live Nation's own
   `defualt-event-image-amg.jpg`, which stands in for 3 gigs at O2 Academy Islington - the same picture doing
   the same job as a residency's artwork, and a venue whose artwork is late is not a broken source.
