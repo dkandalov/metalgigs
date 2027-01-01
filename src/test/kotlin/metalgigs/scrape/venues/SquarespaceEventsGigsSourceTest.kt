@@ -88,6 +88,44 @@ class SquarespaceEventsGigsSourceTest {
     }
 
     @Test
+    fun `reads a listing-described gig as blank where its card prints an empty body for want of an excerpt`() {
+        val source = FiddlersElbowGigsSource(
+            servingCardWith("""<div class="eventlist-description"><div class="sqs-layout sqs-grid-12 columns-12 empty" data-layout-label="Post Body"></div></div>"""),
+        )
+
+        expectThat(source.latestGigs().single().description).isEqualTo(GigDescription(""))
+    }
+
+    @Test
+    fun `takes the body a card prints in its excerpt's place`() {
+        val source = FiddlersElbowGigsSource(
+            servingCardWith("""<div class="eventlist-description"><div class="sqs-layout"><p>Three bands and a raffle.</p></div></div>"""),
+        )
+
+        expectThat(source.latestGigs().single().description).isEqualTo(GigDescription("Three bands and a raffle."))
+    }
+
+    @Test
+    fun `fails the whole Fiddler's Elbow listing when a card carries neither an excerpt nor a body`() {
+        val source = FiddlersElbowGigsSource(servingCardWith(""))
+
+        assertFailsWith<IllegalStateException> { source.latestGigs() }
+    }
+
+    private fun servingCardWith(copy: String): HttpHandler = { _ ->
+        Response(OK).body(
+            """
+                <article class="eventlist-event eventlist-event--upcoming">
+                  <a href="/whos-playing/melody-of-music2112027" class="eventlist-column-thumbnail"><img src="https://example.com/poster.jpg"></a>
+                  <h1 class="eventlist-title"><a href="/whos-playing/melody-of-music2112027" class="eventlist-title-link">Melody Of Music</a></h1>
+                  <time class="event-date" datetime="2027-01-21">Thursday 21 January 2027</time>
+                  $copy
+                </article>
+            """,
+        )
+    }
+
+    @Test
     fun `skips a named Fiddler's Elbow gig whose card carries no thumbnail`() {
         val source = FiddlersElbowGigsSource(servingCardWithNoThumbnailAt("/whos-playing/s-for-sierra-ep-launch-party1992026"))
 

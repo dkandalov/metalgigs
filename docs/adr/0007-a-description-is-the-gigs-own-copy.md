@@ -1,6 +1,6 @@
 # 7. A description is the gig's own copy, scoped per venue, and cut by wording where markup will not do
 
-Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added. Amended 2026-12-15: The O2's copy block is optional, and OVO Arena's taken to be. Amended 2026-12-16: AltTickets strips a sold out gig's page. Amended 2026-12-23: Union Chapel's site was rebuilt.
+Accepted. Recorded 2026-08-25, describing the `eventPageContent` of every source under `scrape/venues`. Amended 2026-11-04: AltTickets replaced DHP (ADR 14). Amended 2026-11-25: The Lexington's site was redesigned. Amended 2026-11-26: Troxy added. Amended 2026-11-26: EartH added. Amended 2026-11-26: New River Studios added. Amended 2026-12-15: The O2's copy block is optional, and OVO Arena's taken to be. Amended 2026-12-16: AltTickets strips a sold out gig's page. Amended 2026-12-23: Union Chapel's site was rebuilt. Amended 2027-01-01: a Fiddler's Elbow card with no excerpt prints its body.
 
 ## Context
 
@@ -110,7 +110,9 @@ second time and carrying a second copy of the Squarespace selector to read it wi
 Where a source has a better description than the event page it takes it and saves the request: **Dice** takes
 `rawDescription`, the venue's own copy, not the sibling `description` that appends Dice's footer ("Presented
 by …", "This is an 18+ event"); **The Fiddler's Elbow** leaves event pages empty and puts everything in the
-listing excerpt, the one description read off a listing, so its failure names that; **AMG** carries copy in
+listing excerpt - or, for an event given none, the body its card prints in the excerpt's place, empty on the
+one such card of the six listed on 2027-01-01 - the one description read off a listing, so its failure names
+that; **AMG** carries copy in
 the listing call; **New River Studios'** events api carries each event's `description` as the markup the
 promoter typed, read as its text - 47 to 7212 characters across the 47 events of August to November 2026, none
 blank, and nothing of the venue's own repeated across the 11 listed on 2026-11-26. **AMG** also synthesises one where there is none - 32 of the 334 events those venues listed

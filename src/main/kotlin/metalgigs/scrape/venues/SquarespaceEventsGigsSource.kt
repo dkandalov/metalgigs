@@ -73,9 +73,12 @@ internal class SquarespaceEventsGigsSource(
                         GigDate(item.select("time.event-date").first()!!.attr("datetime")),
                         posterUrlFrom(gigUrl, eventPage?.let(::eventPagePoster) ?: item.squarespaceThumbnailUrl()),
                         when (eventPage) {
+                            // Squarespace prints an event's body where its excerpt would stand when it
+                            // has no excerpt, and prints that block empty when it has neither.
                             null -> GigDescription(
                                 item.select(".eventlist-excerpt").textOrNull()
-                                    ?: error("No excerpt on the listing for $gigUrl - the venue's listing selector may no longer match it")
+                                    ?: item.select(".eventlist-description").textOrNull()
+                                    ?: error("Neither an excerpt nor a body on the listing for $gigUrl - the venue's listing selector may no longer match it")
                             )
                             else -> descriptionFrom(eventPageContent(eventPage), gigUrl)
                         },
